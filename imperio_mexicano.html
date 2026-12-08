@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Análisis Retórico e Histórico — El Primer Imperio Mexicano</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #1e293b;
+      --primary-hover: #0f172a;
+      --accent: #0369a1;
+      --accent-soft: #f0f9ff;
+      --accent-border: #bae6fd;
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .student-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+
+    .student-pill strong {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-ghost:active {
+      background: var(--accent-soft);
+    }
+
+    /* Container */
+    .container {
+      max-width: 880px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+
+    /* Warning Banner */
+    .storage-warning {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 28px;
+    }
+
+    /* Roster Selection View */
+    .roster-header {
+      margin-bottom: 20px;
+    }
+
+    .roster-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .roster-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 18px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .student-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .student-btn:hover, .student-btn:active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .student-btn.teacher-card {
+      border-color: var(--amber-border);
+      background: var(--amber-soft);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    .badge-progress {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .badge-teacher {
+      background: #fef3c7;
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    /* Progress Stepper */
+    .progress-wrapper {
+      margin-bottom: 20px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .save-status {
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .step-dot {
+      flex: 1;
+      min-width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-dot.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .step-dot.completed:not(.active) {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    /* Clue Content */
+    .clue-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .clue-time {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .clue-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .clue-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .section-block {
+      margin-bottom: 24px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .section-label.video-label {
+      color: var(--accent);
+    }
+
+    .section-label.class-label {
+      color: var(--emerald);
+    }
+
+    .class-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      line-height: 1.5;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.12);
+    }
+
+    /* Navigation Footer */
+    .nav-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    /* Summary View */
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .summary-table th, .summary-table td {
+      border: 1px solid var(--border-strong);
+      padding: 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .summary-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .answer-text {
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+
+    .empty-text {
+      color: var(--text-light);
+      font-style: italic;
+    }
+
+    .ipad-tip {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: #0c4a6e;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Native Print / PDF Styles for iPad Safari */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 12mm;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+        font-size: 11pt;
+      }
+      .topbar, .no-print, .nav-actions, .ipad-tip, .storage-warning {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .print-only-header {
+        display: block !important;
+        margin-bottom: 14px;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 8px;
+      }
+      .summary-table th, .summary-table td {
+        border: 1px solid #64748b;
+        padding: 8px;
+        font-size: 9.5pt;
+        page-break-inside: avoid;
+      }
+      .summary-table tr {
+        page-break-inside: avoid;
+      }
+    }
+
+    .print-only-header {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-tag">Historia de México · 2.º de Secundaria</span>
+        <span class="brand-title">Tabla 2: El Primer Imperio Mexicano</span>
+      </div>
+      <div id="activeStudentBar" class="student-pill hidden">
+        <span>Alumno: <strong id="currentStudentName"></strong></span>
+        <button type="button" class="btn-ghost" onclick="switchStudent()">Cambiar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <div id="storageWarning" class="storage-warning hidden">
+      <strong>Aviso:</strong> Estás en navegación privada o tu navegador bloqueó el almacenamiento local. No cierres esta pestaña hasta descargar tu PDF.
+    </div>
+
+    <!-- VIEW 1: Student Roster Selection -->
+    <section id="rosterView" class="card">
+      <div class="roster-header">
+        <h1>Selecciona tu nombre</h1>
+        <p>Tu progreso se guarda automáticamente en este iPad. Si cierras o recargas la página, podrás continuar donde te quedaste.</p>
+      </div>
+
+      <input
+        type="text"
+        id="searchInput"
+        class="search-box"
+        placeholder="Buscar por nombre o apellido..."
+        oninput="renderRoster()"
+      />
+
+      <div id="rosterGrid" class="roster-grid"></div>
+    </section>
+
+    <!-- VIEW 2: Step-by-Step Interactive Clue Card -->
+    <section id="workspaceView" class="hidden">
+      <div class="progress-wrapper">
+        <div class="progress-meta">
+          <span id="stepCounter">Pista 1 de 8</span>
+          <span id="saveIndicator" class="save-status">● Guardado en este dispositivo</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 12.5%;"></div>
+        </div>
+        <div id="stepDots" class="step-dots"></div>
+      </div>
+
+      <div class="card">
+        <div class="clue-header">
+          <span id="clueTime" class="clue-time"></span>
+          <h2 id="clueTitle" class="clue-title"></h2>
+          <p id="clueDesc" class="clue-desc"></p>
+        </div>
+
+        <!-- Part A: Video Observation -->
+        <div class="section-block">
+          <div class="section-label video-label">
+            <span>1. Observación del video (Responde durante la pausa)</span>
+          </div>
+          <div id="videoQuestionsContainer"></div>
+        </div>
+
+        <!-- Part B: Class Analysis -->
+        <div class="section-block">
+          <div class="section-label class-label">
+            <span>2. Análisis en clase (Completar con el profesor)</span>
+          </div>
+          <div class="class-panel">
+            <div class="field-group">
+              <label class="field-label" for="inputTool">Nombre de la herramienta retórica o falacia:</label>
+              <input
+                type="text"
+                id="inputTool"
+                placeholder="Escribe aquí el nombre que analizamos en clase..."
+                oninput="saveCurrentStep()"
+              />
+            </div>
+            <div class="field-group">
+              <label class="field-label" id="labelNuance" for="inputNuance">Matiz histórico / Dato real:</label>
+              <textarea
+                id="inputNuance"
+                placeholder="Anota la explicación o el dato histórico..."
+                oninput="saveCurrentStep()"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="nav-actions">
+          <button type="button" id="btnPrev" class="btn btn-secondary" onclick="prevStep()">← Anterior</button>
+          <button type="button" id="btnSummaryShortcut" class="btn btn-secondary" onclick="showSummary()">Ver tabla completa</button>
+          <button type="button" id="btnNext" class="btn btn-primary" onclick="nextStep()">Siguiente →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Final Review & PDF Export -->
+    <section id="summaryView" class="card hidden">
+      <div class="print-only-header">
+        <h2 style="font-size: 16pt; margin-bottom: 4px;">ANÁLISIS RETÓRICO E HISTÓRICO — EL PRIMER IMPERIO MEXICANO</h2>
+        <p style="font-size: 11pt;">
+          <strong>Nombre del alumno:</strong> <span id="printStudentName"></span> &nbsp;|&nbsp;
+          <strong>Grado y Grupo:</strong> 2.º de Secundaria &nbsp;|&nbsp;
+          <strong>Fecha:</strong> <span id="printDate"></span>
+        </p>
+      </div>
+
+      <div class="summary-header no-print">
+        <div>
+          <h2 style="font-size: 22px; font-weight: 800;">Revisión final y descarga de PDF</h2>
+          <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">
+            Alumno: <strong id="summaryStudentName"></strong>
+          </p>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary" onclick="backToEditor()">← Seguir editando</button>
+          <button type="button" class="btn btn-success" onclick="exportPDF()">Guardar / Imprimir PDF</button>
+        </div>
+      </div>
+
+      <div class="ipad-tip no-print">
+        <strong>¿Cómo guardar el PDF en tu iPad?</strong> Al tocar <em>Guardar / Imprimir PDF</em>, se abrirá la vista de impresión. Haz el gesto de <strong>pellizcar hacia afuera (zoom)</strong> sobre la vista previa del documento y luego toca el ícono de <strong>Compartir → Guardar en Archivos</strong>.
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">Pista de observación</th>
+              <th style="width: 40%;">¿Qué pasa en el Imperio y qué dice el autor?</th>
+              <th style="width: 36%;">Lo que descubrimos en clase</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const STUDENTS = [
+      { id: "docente_prueba", name: "David Alejandro Santana Rodríguez (Prueba Docente)", isTeacher: true },
+      { id: "adrian_vilchis", name: "Adrian Vilchis Isabel" },
+      { id: "cienfuegos_arzate", name: "Cienfuegos Arzate Sofía Cristina" },
+      { id: "cuellar_maximiliano", name: "Cuellar Maximiliano" },
+      { id: "delamora_jimenez", name: "De la Mora Jiménez Montserrat" },
+      { id: "estrada_gomez", name: "Estrada Gómez Natalia Lissette" },
+      { id: "fuentes_rodriguez", name: "Fuentes Rodríguez Julián" },
+      { id: "garduno_pineda", name: "Garduño Pineda Germán" },
+      { id: "gomez_hernandez", name: "Gómez Hernández Baruc" },
+      { id: "gomez_posadas", name: "Gómez Posadas Melany Giselle" },
+      { id: "guadarrama_avila", name: "Guadarrama Ávila Daria Regina" },
+      { id: "macedo_garcia", name: "Macedo García Santiago" },
+      { id: "martinez_lopez", name: "Martínez López Norberto Michell" },
+      { id: "maya_medina", name: "Maya Medina Sophie Danielle" },
+      { id: "medina_quintero", name: "Medina Quintero Mia Rafaella" },
+      { id: "montes_marquez", name: "Montes Marquez Danna Gisel" },
+      { id: "ortega_vilchis", name: "Ortega Vilchis Constanza" },
+      { id: "reyes_ferreyra", name: "Reyes Ferreyra Athena" },
+      { id: "reynoso_gomez", name: "Reynoso Gómez Leonardo" },
+      { id: "salgado_ortiz", name: "Salgado Ortiz Isabella" },
+      { id: "velazquez_velazquez", name: "Velazquez Velázquez Alexia" },
+      { id: "zacapantzi_martinez", name: "Zacapantzi Martínez Santiago" }
+    ];
+
+    const CLUES = [
+      {
+        num: 1,
+        title: "1. Contar solo una parte de la historia",
+        desc: "Cuando alguien menciona un dato cierto, pero esconde otro importante para que su personaje se vea mejor.",
+        time: "La Conspiración de la Profesa · Min. 38:24 – 41:38",
+        questions: [
+          "1. ¿Por qué los españoles y criollos ricos de México decidieron apoyar la independencia en 1820?",
+          "2. ¿A quién querían traer para gobernar México?"
+        ],
+        nuanceLabel: "El dato que faltó contar:"
+      },
+      {
+        num: 2,
+        title: "2. Ridiculizar la otra versión",
+        desc: "Cuando el autor usa burlas o insultos contra quienes piensan distinto en lugar de dar argumentos.",
+        time: "El Abrazo de Acatempan · Min. 42:08 – 46:15",
+        questions: [
+          "1. Según el video, ¿quién ganó y quién se rindió entre Iturbide y Vicente Guerrero?",
+          "2. ¿Cómo llama el autor a quienes creen la versión de los libros escolares?"
+        ],
+        nuanceLabel: "¿Qué pasó realmente entre ambos ejércitos?:"
+      },
+      {
+        num: 3,
+        title: "3. Mezclar un dato verdadero con un 'falso secreto'",
+        desc: "Cuando el autor dice algo que sí es cierto para ganar tu confianza, pero agrega que la escuela te lo oculta a propósito.",
+        time: "El Plan de Iguala y la Bandera · Min. 46:16 – 51:35",
+        questions: [
+          "1. Dato histórico: ¿Qué tres garantías simbolizaban los colores verde, blanco y rojo de la bandera de 1821?",
+          "2. Postura del autor: ¿Por qué dice el autor que nunca te cuentan el origen del Día de la Bandera?"
+        ],
+        nuanceLabel: "Acierto histórico vs. Trampa retórica:"
+      },
+      {
+        num: 4,
+        title: "4. Burlarse con sarcasmos",
+        desc: "Cuando se exagera o caricaturiza una crítica histórica como si fuera un chiste o telenovela para no responderla en serio.",
+        time: "Los Tratados de Córdoba · Min. 51:36 – 56:08",
+        questions: [
+          "1. ¿Qué acordaron Iturbide y el último representante español, Juan O'Donojú, en Córdoba?",
+          "2. ¿A quién le ofrecieron primero la corona del Imperio Mexicano y qué dice el autor sobre quienes sospechan de Iturbide?"
+        ],
+        nuanceLabel: "El dato que conviene revisar:"
+      },
+      {
+        num: 5,
+        title: "5. Mostrar solo el lado festivo",
+        desc: "Cuando se describe un hecho histórico únicamente por su fiesta o desfile, sin mencionar los problemas que dejaba pendientes.",
+        time: "La Consumación y el Acta · Min. 56:09 – 1:00:20",
+        questions: [
+          "1. ¿Cómo fue la entrada de Iturbide a la Ciudad de México el 27 de septiembre de 1821?",
+          "2. ¿Por qué dice el autor que al día siguiente 'improvisaron' el Acta de Independencia?"
+        ],
+        nuanceLabel: "¿Qué problemas reales enfrentaba el nuevo país?:"
+      },
+      {
+        num: 6,
+        title: "6. Comparar épocas diferentes",
+        desc: "Cuando se mezclan problemas o temas políticos de hoy con hechos que ocurrieron hace 200 años.",
+        time: "La proclamación del Emperador · Min. 1:00:21 – 1:07:54",
+        questions: [
+          "1. Cuando el rey de España rechazó el trono, ¿cómo terminó siendo nombrado emperador Iturbide?",
+          "2. ¿Con qué institución del México actual compara el autor esa votación del Congreso?"
+        ],
+        nuanceLabel: "¿Por qué no fue una votación totalmente libre?:"
+      },
+      {
+        num: 7,
+        title: "7. Culpar a un solo 'villano secreto'",
+        desc: "Cuando se explica un problema muy complejo diciendo que todo fue culpa de una sola persona o grupo oculto.",
+        time: "La caída del Imperio · Min. 1:07:55 – 1:13:29",
+        questions: [
+          "1. Según el autor, ¿quién fue el verdadero culpable de que derrocaran a Iturbide y por qué lo hizo?",
+          "2. ¿Qué decidió hacer Iturbide cuando empezó la guerra en su contra?"
+        ],
+        nuanceLabel: "Otras causas reales de la caída del Imperio:"
+      },
+      {
+        num: 8,
+        title: "8. Apelar a la lástima o al enojo",
+        desc: "Cuando se usan palabras muy dramáticas para que sientas tristeza o rabia en lugar de analizar los hechos.",
+        time: "El final de Iturbide · Min. 1:13:30 – 1:17:54",
+        questions: [
+          "1. ¿Qué le pasó a Iturbide cuando regresó a México en 1824?",
+          "2. ¿Qué frase dramática usa el autor al final para describir lo que hicieron los mexicanos con él?"
+        ],
+        nuanceLabel: "Balance histórico sobre Iturbide:"
+      }
+    ];
+
+    const STORAGE_PREFIX = "imperio_mx_v2_";
+    const ACTIVE_USER_KEY = "imperio_mx_active_student";
+
+    let currentStudent = null;
+    let currentStep = 0;
+    let memoryFallback = {};
+    let storageAvailable = true;
+
+    function checkStorage() {
+      try {
+        const testKey = "__test_storage__";
+        localStorage.setItem(testKey, "1");
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getStudentData(studentId) {
+      if (!storageAvailable) {
+        return memoryFallback[studentId] || {};
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_PREFIX + studentId);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return memoryFallback[studentId] || {};
+      }
+    }
+
+    function saveStudentData(studentId, data) {
+      memoryFallback[studentId] = data;
+      if (!storageAvailable) return;
+      try {
+        localStorage.setItem(STORAGE_PREFIX + studentId, JSON.stringify(data));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage", e);
+      }
+    }
+
+    function hasProgress(studentId) {
+      const data = getStudentData(studentId);
+      return Object.values(data).some(step =>
+        step && typeof step === "object" && (
+          (step.q1 && step.q1.trim()) ||
+          (step.q2 && step.q2.trim()) ||
+          (step.tool && step.tool.trim()) ||
+          (step.nuance && step.nuance.trim())
+        )
+      );
+    }
+
+    function isStepStarted(studentData, stepIndex) {
+      const step = studentData[stepIndex] || {};
+      return Boolean(
+        (step.q1 && step.q1.trim()) ||
+        (step.q2 && step.q2.trim()) ||
+        (step.tool && step.tool.trim()) ||
+        (step.nuance && step.nuance.trim())
+      );
+    }
+
+    function renderRoster() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+      const grid = document.getElementById("rosterGrid");
+      grid.innerHTML = "";
+
+      const filtered = STUDENTS.filter(s => s.name.toLowerCase().includes(query));
+
+      filtered.forEach(student => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "student-btn" + (student.isTeacher ? " teacher-card" : "");
+        btn.onclick = () => selectStudent(student.id);
+
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = student.name;
+        btn.appendChild(nameSpan);
+
+        if (student.isTeacher) {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-teacher";
+          badge.textContent = "Docente";
+          btn.appendChild(badge);
+        } else if (hasProgress(student.id)) {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-progress";
+          badge.textContent = "Con avance";
+          btn.appendChild(badge);
+        }
+
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectStudent(studentId) {
+      const found = STUDENTS.find(s => s.id === studentId);
+      if (!found) return;
+
+      currentStudent = found;
+      if (storageAvailable) {
+        try {
+          localStorage.setItem(ACTIVE_USER_KEY, studentId);
+        } catch (e) {}
+      }
+
+      document.getElementById("currentStudentName").textContent = found.name;
+      document.getElementById("activeStudentBar").classList.remove("hidden");
+      document.getElementById("rosterView").classList.add("hidden");
+      document.getElementById("summaryView").classList.add("hidden");
+      document.getElementById("workspaceView").classList.remove("hidden");
+
+      const data = getStudentData(studentId);
+      currentStep = typeof data._lastStep === "number" ? data._lastStep : 0;
+      renderStep();
+    }
+
+    function switchStudent() {
+      if (storageAvailable) {
+        try {
+          localStorage.removeItem(ACTIVE_USER_KEY);
+        } catch (e) {}
+      }
+      currentStudent = null;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("activeStudentBar").classList.add("hidden");
+      document.getElementById("workspaceView").classList.add("hidden");
+      document.getElementById("summaryView").classList.add("hidden");
+      document.getElementById("rosterView").classList.remove("hidden");
+      renderRoster();
+    }
+
+    function renderStep() {
+      if (!currentStudent) return;
+
+      const clue = CLUES[currentStep];
+      const studentData = getStudentData(currentStudent.id);
+      const stepData = studentData[currentStep] || {};
+
+      // Progress UI
+      document.getElementById("stepCounter").textContent = `Pista ${currentStep + 1} de ${CLUES.length}`;
+      const pct = ((currentStep + 1) / CLUES.length) * 100;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+
+      // Step Dots
+      const dotsContainer = document.getElementById("stepDots");
+      dotsContainer.innerHTML = "";
+      CLUES.forEach((c, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.textContent = c.num;
+        dot.className = "step-dot";
+        if (idx === currentStep) dot.classList.add("active");
+        if (isStepStarted(studentData, idx)) dot.classList.add("completed");
+        dot.onclick = () => {
+          currentStep = idx;
+          renderStep();
+        };
+        dotsContainer.appendChild(dot);
+      });
+
+      // Header info
+      document.getElementById("clueTime").textContent = clue.time;
+      document.getElementById("clueTitle").textContent = clue.title;
+      document.getElementById("clueDesc").textContent = clue.desc;
+
+      // Video questions
+      const qContainer = document.getElementById("videoQuestionsContainer");
+      qContainer.innerHTML = "";
+
+      clue.questions.forEach((qText, qIdx) => {
+        const group = document.createElement("div");
+        group.className = "field-group";
+
+        const label = document.createElement("label");
+        label.className = "field-label";
+        label.textContent = qText;
+        label.setAttribute("for", `qInput_${qIdx}`);
+
+        const textarea = document.createElement("textarea");
+        textarea.id = `qInput_${qIdx}`;
+        textarea.placeholder = "Escribe tu respuesta aquí...";
+        textarea.value = stepData[`q${qIdx + 1}`] || "";
+        textarea.oninput = saveCurrentStep;
+
+        group.appendChild(label);
+        group.appendChild(textarea);
+        qContainer.appendChild(group);
+      });
+
+      // Class fields
+      document.getElementById("inputTool").value = stepData.tool || "";
+      document.getElementById("labelNuance").textContent = clue.nuanceLabel;
+      document.getElementById("inputNuance").value = stepData.nuance || "";
+
+      // Buttons
+      document.getElementById("btnPrev").disabled = currentStep === 0;
+      const btnNext = document.getElementById("btnNext");
+      if (currentStep === CLUES.length - 1) {
+        btnNext.textContent = "Finalizar y ver PDF →";
+        btnNext.className = "btn btn-success";
+      } else {
+        btnNext.textContent = "Siguiente →";
+        btnNext.className = "btn btn-primary";
+      }
+
+      // Save last visited step
+      studentData._lastStep = currentStep;
+      saveStudentData(currentStudent.id, studentData);
+    }
+
+    function saveCurrentStep() {
+      if (!currentStudent) return;
+
+      const studentData = getStudentData(currentStudent.id);
+      const q1El = document.getElementById("qInput_0");
+      const q2El = document.getElementById("qInput_1");
+
+      studentData[currentStep] = {
+        q1: q1El ? q1El.value : "",
+        q2: q2El ? q2El.value : "",
+        tool: document.getElementById("inputTool").value,
+        nuance: document.getElementById("inputNuance").value
+      };
+      studentData._lastStep = currentStep;
+
+      saveStudentData(currentStudent.id, studentData);
+
+      const indicator = document.getElementById("saveIndicator");
+      if (!storageAvailable) {
+        indicator.textContent = "● Guardado temporal (modo privado)";
+        return;
+      }
+
+      indicator.textContent = "● Guardando...";
+      clearTimeout(window._saveTimer);
+      window._saveTimer = setTimeout(() => {
+        indicator.textContent = "● Guardado en este dispositivo";
+      }, 400);
+    }
+
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        renderStep();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function nextStep() {
+      if (currentStep < CLUES.length - 1) {
+        currentStep++;
+        renderStep();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary() {
+      if (!currentStudent) return;
+
+      document.getElementById("workspaceView").classList.add("hidden");
+      document.getElementById("summaryView").classList.remove("hidden");
+
+      const cleanName = currentStudent.name.replace(" (Prueba Docente)", "");
+      document.getElementById("summaryStudentName").textContent = cleanName;
+      document.getElementById("printStudentName").textContent = cleanName;
+
+      const today = new Date().toLocaleDateString("es-MX", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+      document.getElementById("printDate").textContent = today;
+
+      const studentData = getStudentData(currentStudent.id);
+      const tbody = document.getElementById("summaryTableBody");
+      tbody.innerHTML = "";
+
+      CLUES.forEach((clue, idx) => {
+        const s = studentData[idx] || {};
+        const tr = document.createElement("tr");
+
+        // Col 1
+        const td1 = document.createElement("td");
+        td1.innerHTML = `<strong>${clue.title}</strong><br><span style="font-size:12px; color:#475569;">${clue.desc}</span>`;
+
+        // Col 2
+        const td2 = document.createElement("td");
+        td2.innerHTML = `
+          <div style="font-size:11px; font-weight:700; color:#0369a1; margin-bottom:4px;">${clue.time}</div>
+          <strong>${clue.questions[0]}</strong>
+          <div class="answer-text">${s.q1 && s.q1.trim() ? escapeHtml(s.q1) : '<span class="empty-text">Sin responder</span>'}</div>
+          <strong>${clue.questions[1]}</strong>
+          <div class="answer-text" style="margin-bottom:0;">${s.q2 && s.q2.trim() ? escapeHtml(s.q2) : '<span class="empty-text">Sin responder</span>'}</div>
+        `;
+
+        // Col 3
+        const td3 = document.createElement("td");
+        td3.innerHTML = `
+          <strong>Herramienta retórica:</strong>
+          <div class="answer-text">${s.tool && s.tool.trim() ? escapeHtml(s.tool) : '<span class="empty-text">Pendiente</span>'}</div>
+          <strong>${clue.nuanceLabel}</strong>
+          <div class="answer-text" style="margin-bottom:0;">${s.nuance && s.nuance.trim() ? escapeHtml(s.nuance) : '<span class="empty-text">Pendiente</span>'}</div>
+        `;
+
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        tbody.appendChild(tr);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function backToEditor() {
+      document.getElementById("summaryView").classList.add("hidden");
+      document.getElementById("workspaceView").classList.remove("hidden");
+      renderStep();
+    }
+
+    function exportPDF() {
+      const cleanName = currentStudent
+        ? currentStudent.name.replace(" (Prueba Docente)", "").replace(/\s+/g, "_")
+        : "Alumno";
+      const originalTitle = document.title;
+      document.title = `Analisis_Imperio_${cleanName}`;
+      window.print();
+      setTimeout(() => {
+        document.title = originalTitle;
+      }, 1000);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Initialize
+    (function init() {
+      storageAvailable = checkStorage();
+      if (!storageAvailable) {
+        document.getElementById("storageWarning").classList.remove("hidden");
+      }
+
+      let savedId = null;
+      if (storageAvailable) {
+        try {
+          savedId = localStorage.getItem(ACTIVE_USER_KEY);
+        } catch (e) {}
+      }
+
+      if (savedId && STUDENTS.some(s => s.id === savedId)) {
+        selectStudent(savedId);
+      } else {
+        renderRoster();
+      }
+    })();
+  </script>
+</body>
+</html>
