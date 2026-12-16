@@ -1,0 +1,3589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Repaso interactivo · Historia 3.º</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f8f7f4;
+      --bg-card: #ffffff;
+      --ink-main: #181a1f;
+      --ink-muted: #5a6270;
+      --accent-dark: #1f2937;
+      --accent-gold: #a17428;
+      --accent-green: #1e6b52;
+      --accent-red: #992b37;
+      --border-soft: #e5e2da;
+      --yellow-bg: #fef9c3;
+      --yellow-border: #eab308;
+      --yellow-ink: #422006;
+      --shadow-clean: 0 2px 14px rgba(15, 23, 42, 0.05);
+      --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ENCABEZADO MINIMALISTA */
+    header.minimal-header {
+      background-color: #ffffff;
+      color: var(--ink-main);
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .header-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--ink-main);
+    }
+
+    .header-subtitle {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hud-badge {
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-main);
+    }
+
+    .save-indicator {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+      font-size: 0.76rem;
+    }
+
+    /* BARRA DE MODO PROFESOR */
+    .teacher-bar {
+      background: #181a1f;
+      color: #f3f4f6;
+      padding: 9px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 63px;
+      z-index: 95;
+      border-bottom: 2px solid var(--accent-gold);
+    }
+
+    .teacher-bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .teacher-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .teacher-pill:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .teacher-pill.active-stage {
+      background: var(--accent-gold);
+      color: #fff;
+      border-color: var(--accent-gold);
+    }
+
+    .teacher-pill.view-toggle {
+      background: #fef08a;
+      color: #422006;
+      border-color: #eab308;
+    }
+
+    .teacher-pill.view-toggle.student-sim {
+      background: #dbeafe;
+      color: #1e3a8a;
+      border-color: #60a5fa;
+    }
+
+    .teacher-pill.danger {
+      background: var(--accent-red);
+      border-color: #fca5a5;
+    }
+
+    .teacher-hint-box {
+      background: #faf5e8;
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 0 6px 6px 0;
+      padding: 10px 14px;
+      margin: 12px 0;
+      color: #4b3610;
+      font-size: 0.88rem;
+    }
+
+    /* CONTENEDOR Y TARJETAS */
+    .container {
+      max-width: 880px;
+      margin: 28px auto;
+      padding: 0 16px 56px;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: #e7e5df;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent-dark);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: var(--shadow-clean);
+      margin-bottom: 20px;
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      color: var(--ink-main);
+      margin-top: 0;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 2.15rem;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: 1.65rem;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    h3 {
+      font-size: 1.18rem;
+      margin-bottom: 8px;
+    }
+
+    .chapter-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .btn-help-mini {
+      background: var(--yellow-bg);
+      color: var(--yellow-ink);
+      border: 1px solid var(--yellow-border);
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-help-mini:hover {
+      background: #fef08a;
+    }
+
+    /* VENTANA FLOTANTE AMARILLA DE INDICACIONES CON MOVIMIENTO */
+    .instruction-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 26, 31, 0.48);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 250;
+      animation: fadeInBg 0.25s ease forwards;
+    }
+
+    .instruction-float-card {
+      background: var(--yellow-bg);
+      color: var(--yellow-ink);
+      border: 2px solid var(--yellow-border);
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      padding: 26px 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.22);
+      animation: floatPopIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards, gentleFloat 3.6s ease-in-out 0.45s infinite;
+    }
+
+    .instruction-float-card .inst-tag {
+      display: inline-block;
+      background: #fde047;
+      color: #422006;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .instruction-float-card h2 {
+      color: #422006;
+      margin-bottom: 10px;
+      font-size: 1.6rem;
+    }
+
+    .instruction-float-card p, .instruction-float-card li {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #422006;
+    }
+
+    .instruction-float-card ul {
+      margin: 10px 0 18px;
+      padding-left: 20px;
+    }
+
+    .instruction-float-card li {
+      margin-bottom: 6px;
+    }
+
+    @keyframes fadeInBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes floatPopIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* CAJA AMARILLA INLINE EN INICIO */
+    .intro-yellow-note {
+      background: var(--yellow-bg);
+      border: 1.5px solid var(--yellow-border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin: 18px 0;
+      color: var(--yellow-ink);
+      font-size: 0.92rem;
+    }
+
+    .intro-yellow-note ol {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .intro-yellow-note li {
+      margin-bottom: 6px;
+    }
+
+    .resume-banner {
+      background: #f0f7ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+
+    .blocked-banner {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 16px 0;
+      color: #7f1d1d;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin: 20px 0 14px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+      .teacher-bar { top: 0; position: relative; }
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink-main);
+      font-size: 0.86rem;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #d4d0c7;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      font-family: var(--font-sans);
+      background: #fff;
+      color: var(--ink-main);
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-dark);
+    }
+
+    /* BOTONES MINIMALISTAS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--accent-dark); color: #fff; }
+    .btn-primary:hover { background: #111827; }
+
+    .btn-secondary { background: #f1efe9; color: var(--ink-main); border: 1px solid #dad6cc; }
+    .btn-secondary:hover { background: #e6e2d8; }
+
+    .btn-gold { background: var(--accent-gold); color: #fff; }
+    .btn-gold:hover { background: #8a621f; }
+
+    .btn-emerald { background: var(--accent-green); color: #fff; }
+    .btn-emerald:hover { background: #16523e; }
+
+    .btn-crimson { background: var(--accent-red); color: #fff; }
+    .btn-crimson:hover { background: #7a212b; }
+
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+
+    .alert-msg {
+      padding: 11px 15px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .alert-info { background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db; }
+
+    /* RETO 1: SOPA DE LETRAS 16x16 (COMPATIBLE CON SAFARI iOS/macOS) */
+    .wordsearch-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 468px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 780px) {
+      .wordsearch-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .ws-grid-wrap {
+      width: 100%;
+      max-width: 468px;
+      margin: 0 auto;
+    }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      grid-template-rows: repeat(16, minmax(0, 1fr));
+      gap: 2px;
+      background: #e5e2da;
+      padding: 4px;
+      border-radius: 8px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .ws-cell {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: #fff;
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      display: -webkit-flex;
+      display: flex;
+      -webkit-align-items: center;
+      align-items: center;
+      -webkit-justify-content: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: clamp(0.58rem, 2.15vw, 0.82rem);
+      line-height: 1;
+      cursor: pointer;
+      border-radius: 3px;
+      -webkit-appearance: none;
+      appearance: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    @media (max-width: 480px) {
+      .ws-grid { gap: 1.5px; padding: 3px; }
+    }
+
+    .ws-cell.selected { background: #fde047; color: #422006; }
+    .ws-cell.teacher-reveal { background: #fef3c7; color: #92400e; box-shadow: inset 0 0 0 1px var(--accent-gold); }
+    .ws-cell.found { background: var(--accent-green); color: #fff; }
+
+    .ws-word-list { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .ws-word-chip {
+      padding: 5px 10px;
+      background: #f6f4ef;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .ws-word-chip.done {
+      text-decoration: line-through;
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    /* RETO 2: PISTAS */
+    .clue-box {
+      background: #faf9f6;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .clue-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-gold);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .concept-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .concept-pill {
+      padding: 8px 13px;
+      background: #faf9f6;
+      border: 1px solid #d4d0c7;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--ink-main);
+    }
+
+    .concept-pill:hover { border-color: var(--accent-dark); background: #f1efe9; }
+    .concept-pill.used { opacity: 0.32; pointer-events: none; text-decoration: line-through; }
+    .concept-pill.teacher-target { border-color: var(--accent-gold); background: #fef3c7; color: #78350f; }
+
+    /* RETO 3: CRONOLOGÍA */
+    .chrono-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 720px) { .chrono-container { grid-template-columns: 1fr; } }
+
+    .chrono-item {
+      padding: 11px 14px;
+      background: #faf9f6;
+      border: 1px solid #dad6cc;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chrono-item:hover { border-color: var(--accent-dark); background: #f3f1ec; }
+
+    .chrono-slot {
+      padding: 10px 14px;
+      background: #fff;
+      border: 1px dashed #c8c3b8;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .chrono-slot.filled { border-style: solid; border-color: var(--accent-dark); background: #f8fafc; }
+    .chrono-slot.correct { border-color: var(--accent-green); background: #ecfdf5; color: #065f46; }
+    .chrono-slot.wrong { border-color: var(--accent-red); background: #fef2f2; color: #991b1b; }
+
+    /* RETOS 4 Y 5: MINIJUEGOS NAVALES */
+    .arcade-wrap { text-align: center; margin-top: 10px; }
+
+    .arcade-phase-pill {
+      display: inline-block;
+      background: var(--accent-dark);
+      color: #fef08a;
+      padding: 5px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .arcade-hud {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-weight: 600;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    canvas.arcade-canvas {
+      background: #173c56;
+      border: 2px solid var(--accent-dark);
+      border-radius: 10px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .lane-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 500px;
+      margin: 12px auto 0;
+    }
+
+    .lane-btn {
+      padding: 14px 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: var(--accent-dark);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .lane-btn:active { background: var(--accent-gold); }
+    .lane-btn.fire-btn { background: var(--accent-red); }
+    .lane-btn.fire-btn:active { background: #7a212b; }
+
+    /* RETOS 6 Y 7 */
+    .statement-card {
+      background: #faf9f6;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 26px 22px;
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      line-height: 1.45;
+      text-align: center;
+      margin: 16px 0;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-strip-wrap {
+      width: 100%;
+      height: 6px;
+      background: #e7e5df;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .timer-strip-fill {
+      height: 100%;
+      background: var(--accent-red);
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .cat-grid .cat-btn:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 600px) { .cat-grid { grid-template-columns: 1fr; } }
+
+    .cat-btn {
+      padding: 13px 16px;
+      background: #fff;
+      color: var(--ink-main);
+      border: 1.5px solid #d4d0c7;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-btn:hover { border-color: var(--accent-dark); background: #faf9f6; }
+    .cat-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* RETO 8: COLUMNAS */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 720px) { .match-grid { grid-template-columns: 1fr; } }
+
+    .match-card {
+      padding: 11px 14px;
+      border: 1px solid #dad6cc;
+      border-radius: 8px;
+      background: #faf9f6;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.87rem;
+      transition: all 0.12s ease;
+    }
+
+    .match-card:hover { border-color: var(--accent-dark); }
+    .match-card.active { background: #fef9c3; border-color: var(--yellow-border); font-weight: 600; }
+    .match-card.matched { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; pointer-events: none; }
+    .match-card.error-flash { background: #fef2f2; border-color: #fca5a5; }
+
+    /* RESULTADOS Y TABLA */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .summary-box {
+      background: #faf9f6;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .summary-box .big-num {
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      display: block;
+      margin-top: 4px;
+    }
+
+    table.ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.88rem;
+    }
+
+    table.ranking-table th, table.ranking-table td {
+      border-bottom: 1px solid var(--border-soft);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    table.ranking-table th {
+      color: var(--ink-muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* MODALES */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 26, 31, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 220;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .sol-section {
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sol-list { margin: 0; padding-left: 20px; font-size: 0.88rem; }
+    .sol-list li { margin-bottom: 6px; }
+
+    @media print {
+      header.minimal-header, .progress-bar-wrap, .teacher-bar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="minimal-header">
+  <div class="brand-wrap">
+    <span class="header-title">Repaso interactivo</span>
+    <span class="header-subtitle">Historia · 3.º</span>
+  </div>
+  <div class="hud-stats" id="hudStats">
+    <div class="hud-badge">⏱ <span id="timerDisplay">00:00</span></div>
+    <div class="hud-badge">★ <span id="scoreDisplay">0</span> pts</div>
+    <div class="hud-badge"><span id="stageDisplay">0 / 8</span></div>
+    <div class="hud-badge save-indicator hidden" id="saveIndicator">Guardado</div>
+  </div>
+</header>
+
+<!-- BARRA DE MODO PROFESOR (CON INTERCALADOR VISTA PROFESOR / VISTA ALUMNO) -->
+<div id="teacherBar" class="teacher-bar hidden">
+  <div class="teacher-bar-group">
+    <button class="teacher-pill view-toggle" id="btnViewMode" onclick="toggleStudentSimulation()">👁 Vista: Profesor</button>
+    <button class="teacher-pill" id="tNav0" onclick="teacherJump(0)">Inicio</button>
+    <button class="teacher-pill" id="tNav1" onclick="teacherJump(1)">R1</button>
+    <button class="teacher-pill" id="tNav2" onclick="teacherJump(2)">R2</button>
+    <button class="teacher-pill" id="tNav3" onclick="teacherJump(3)">R3</button>
+    <button class="teacher-pill" id="tNav4" onclick="teacherJump(4)">R4</button>
+    <button class="teacher-pill" id="tNav5" onclick="teacherJump(5)">R5</button>
+    <button class="teacher-pill" id="tNav6" onclick="teacherJump(6)">R6</button>
+    <button class="teacher-pill" id="tNav7" onclick="teacherJump(7)">R7</button>
+    <button class="teacher-pill" id="tNav8" onclick="teacherJump(8)">R8</button>
+    <button class="teacher-pill" id="tNav9" onclick="teacherJump(9)">Final</button>
+  </div>
+  <div class="teacher-bar-group">
+    <button class="teacher-pill" onclick="openSolucionarioModal()">Solucionario</button>
+    <button class="teacher-pill danger" onclick="clearAllDeviceData()">Reiniciar</button>
+    <button class="teacher-pill danger" onclick="exitTeacherMode()">Salir</button>
+  </div>
+</div>
+
+<!-- VENTANA FLOTANTE AMARILLA DE INDICACIONES -->
+<div id="instructionOverlay" class="instruction-backdrop hidden">
+  <div class="instruction-float-card">
+    <span class="inst-tag" id="instTag">Indicaciones</span>
+    <h2 id="instTitle">Título del reto</h2>
+    <div id="instBody"></div>
+    <div style="text-align:right; margin-top:14px;">
+      <button class="btn btn-primary" onclick="closeInstructionOverlay()">Entendido, pasar al ejercicio →</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="globalProgress"></div>
+  </div>
+
+  <!-- PANTALLA 0: INICIO -->
+  <section id="screenIntro" class="card">
+    <span class="chapter-tag">Historia · 3.º de Secundaria</span>
+    <h1>Repaso interactivo</h1>
+
+    <div class="intro-yellow-note">
+      <strong>Indicaciones generales:</strong>
+      <ol>
+        <li>Completarás <strong>8 retos secuenciales</strong> sobre la Era de los Descubrimientos, el Absolutismo, la Ilustración y la idea de progreso, incluyendo <strong>dos minijuegos navales</strong>. Antes de cada ejercicio aparecerá una ventana flotante con sus instrucciones claras.</li>
+        <li>Tu avance se <strong>guarda automáticamente</strong> en este navegador; si cierras la pestaña podrás continuar donde te quedaste.</li>
+        <li>Dispones únicamente de <strong>2 intentos</strong> en este navegador. Al finalizar obtendrás tu puntuación total.</li>
+      </ol>
+    </div>
+
+    <div id="resumeBanner" class="resume-banner hidden">
+      <h3 style="margin-bottom:4px;">Avance guardado</h3>
+      <p id="resumeSummary" style="margin:0 0 12px; font-size:0.9rem;"></p>
+      <button class="btn btn-emerald" onclick="resumeSavedProgress()">Continuar donde me quedé →</button>
+    </div>
+
+    <div id="blockedBanner" class="blocked-banner hidden">
+      <h3 style="margin-bottom:4px; color:#7f1d1d;">Límite de intentos alcanzado</h3>
+      <p style="margin:0; font-size:0.9rem;">Ya se completaron los <strong>2 intentos permitidos</strong> en este navegador. Puedes consultar los resultados guardados.</p>
+    </div>
+
+    <div id="introFormArea">
+      <div class="form-grid">
+        <div>
+          <label for="studentName">Nombre completo</label>
+          <input type="text" id="studentName" placeholder="Escribe tu nombre completo" autocomplete="off" />
+        </div>
+        <div>
+          <label for="studentGroup">Grupo</label>
+          <select id="studentGroup">
+            <option value="3° A">3.º A</option>
+            <option value="3° B">3.º B</option>
+            <option value="3° C">3.º C</option>
+            <option value="3° D">3.º D</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="attemptStatusBox" style="margin-bottom: 12px; font-size:0.86rem; color: var(--ink-muted);"></div>
+      <div id="introError" class="alert-msg alert-error hidden"></div>
+    </div>
+
+    <div class="action-row" style="justify-content: space-between; align-items:center; margin-top: 14px;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnStartEval" onclick="startEvaluation()">Comenzar</button>
+        <button class="btn btn-secondary" onclick="showRankingModal()">Resultados guardados</button>
+      </div>
+      <button class="btn btn-secondary" style="font-size:0.82rem; padding:8px 13px;" onclick="promptTeacherMode()">Modo Profesor</button>
+    </div>
+  </section>
+
+  <!-- RETO 1: SOPA DE LETRAS (16x16, 18 TÉRMINOS) -->
+  <section id="screenReto1" class="card hidden">
+    <div class="card-top-row">
+      <span class="chapter-tag">Reto 1 de 8</span>
+      <button class="btn-help-mini" onclick="openStageInstructions(1)">Ver indicaciones</button>
+    </div>
+    <h2>Sopa de letras conceptual</h2>
+    <div id="teacherHintR1" class="teacher-hint-box hidden"></div>
+    <div class="wordsearch-layout">
+      <div class="ws-grid-wrap"><div id="wsGrid" class="ws-grid"></div></div>
+      <div>
+        <p style="margin-top:0; font-size:0.88rem; font-weight:600; color:var(--ink-muted);">Términos (<span id="wsFoundCount">0</span>/18)</p>
+        <div id="wsWordList" class="ws-word-list"></div>
+        <div id="wsFeedback" class="alert-msg hidden"></div>
+        <div style="margin-top: 16px;">
+          <button class="btn btn-emerald hidden" id="btnNextR1" onclick="goToStage(2)">Continuar al Reto 2 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RETO 2: PISTAS (16 REACTIVOS + 4 DISTRACTORES) -->
+  <section id="screenReto2" class="card hidden">
+    <div class="card-top-row">
+      <span class="chapter-tag">Reto 2 de 8 · Reactivo <span id="r2Index">1</span> de 16</span>
+      <button class="btn-help-mini" onclick="openStageInstructions(2)">Ver indicaciones</button>
+    </div>
+    <h2>Identificación por pistas</h2>
+    <div id="teacherHintR2" class="teacher-hint-box hidden"></div>
+    <div id="r2CluesContainer"></div>
+
+    <div class="action-row" style="justify-content: flex-start; margin: 12px 0;">
+      <button class="btn btn-secondary" id="btnMoreClue" onclick="revealNextClue()">Solicitar pista 2 (70 pts)</button>
+      <button class="btn btn-gold hidden" id="btnTeacherR2Prev" onclick="teacherNavR2(-1)">◀ Anterior</button>
+      <button class="btn btn-gold hidden" id="btnTeacherR2Next" onclick="teacherNavR2(1)">Siguiente ▶</button>
+    </div>
+
+    <label>Selecciona el concepto o personaje (incluye distractores):</label>
+    <div id="r2ConceptBank" class="concept-bank"></div>
+    <div id="r2Feedback" class="alert-msg hidden"></div>
+    <div class="action-row" style="justify-content: flex-start; margin-top: 14px;">
+      <button class="btn btn-emerald hidden" id="btnNextR2" onclick="goToStage(3)">Continuar al Reto 3 →</button>
+    </div>
+  </section>
+
+  <!-- RETO 3: CRONOLOGÍA (12 ACONTECIMIENTOS SIN FECHAS VISIBLES) -->
+  <section id="screenReto3" class="card hidden">
+    <div class="card-top-row">
+      <span class="chapter-tag">Reto 3 de 8</span>
+      <button class="btn-help-mini" onclick="openStageInstructions(3)">Ver indicaciones</button>
+    </div>
+    <h2>Ordenamiento cronológico</h2>
+    <div id="teacherHintR3" class="teacher-hint-box hidden"></div>
+
+    <div class="chrono-container">
+      <div>
+        <h3>Acontecimientos</h3>
+        <div id="chronoPool"></div>
+      </div>
+      <div>
+        <h3>Secuencia ordenada (1 al 12)</h3>
+        <div id="chronoSlots"></div>
+      </div>
+    </div>
+
+    <div class="action-row" style="margin-top: 16px;">
+      <button class="btn btn-primary" id="btnCheckChrono" onclick="checkChronology()">Verificar secuencia</button>
+      <button class="btn btn-gold hidden" id="btnTeacherAutoChrono" onclick="teacherAutoFillChrono()">Autocompletar</button>
+      <button class="btn btn-emerald hidden" id="btnNextR3" onclick="goToStage(4)">Continuar al Reto 4 →</button>
+    </div>
+    <div id="r3Feedback" class="alert-msg hidden"></div>
+  </section>
+
+  <!-- RETO 4: MINIJUEGO ARCADE 1 — ESCAPE EN BARCO -->
+  <section id="screenReto4" class="card hidden">
+    <div class="card-top-row">
+      <span class="chapter-tag">Reto 4 de 8</span>
+      <button class="btn-help-mini" onclick="openStageInstructions(4)">Ver indicaciones</button>
+    </div>
+    <h2>Travesía Oceánica · Escape del Bloqueo</h2>
+    <div id="teacherHintR4" class="teacher-hint-box hidden"></div>
+
+    <div class="arcade-wrap">
+      <div class="arcade-phase-pill" id="shipPhaseLabel">Etapa I (Siglo XV): Ruta de las Especias</div>
+      <div class="arcade-hud">
+        <span>Casco: <span id="shipLives">❤️❤️❤️❤️</span></span>
+        <span>Tiempo: <span id="shipTimeLeft">02:00</span></span>
+        <span>Avance: <span id="shipProgress">0</span>%</span>
+        <span>Cargamento: <span id="shipScore">0</span> pts</span>
+      </div>
+      <canvas id="shipEscapeCanvas" class="arcade-canvas" width="500" height="390"></canvas>
+      <div class="lane-controls">
+        <button class="lane-btn" onclick="moveEscapeShip(-1)">◀ Babor</button>
+        <button class="lane-btn" id="btnStartShipEscape" onclick="startShipEscapeGame()">Zarpar</button>
+        <button class="lane-btn" onclick="moveEscapeShip(1)">Estribor ▶</button>
+      </div>
+      <div id="r4Feedback" class="alert-msg hidden"></div>
+      <div class="action-row" style="margin-top: 14px;">
+        <button class="btn btn-emerald hidden" id="btnNextR4" onclick="goToStage(5)">Continuar al Reto 5 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RETO 5: MINIJUEGO ARCADE 2 — COMBATE NAVAL (BARCO QUE DISPARA) -->
+  <section id="screenReto5" class="card hidden">
+    <div class="card-top-row">
+      <span class="chapter-tag">Reto 5 de 8</span>
+      <button class="btn-help-mini" onclick="openStageInstructions(5)">Ver indicaciones</button>
+    </div>
+    <h2>Combate en Alta Mar · Defensa de la Flota</h2>
+    <div id="teacherHintR5" class="teacher-hint-box hidden"></div>
+
+    <div class="arcade-wrap">
+      <div class="arcade-phase-pill" id="cannonPhaseLabel">Oleada I: Defensa de la Flota de Indias</div>
+      <div class="arcade-hud">
+        <span>Casco: <span id="cannonLives">❤️❤️❤️❤️</span></span>
+        <span>Tiempo: <span id="cannonTimeLeft">01:30</span></span>
+        <span>Avance: <span id="cannonProgress">0</span>%</span>
+        <span>Puntos: <span id="cannonScore">0</span> pts</span>
+      </div>
+      <canvas id="cannonCanvas" class="arcade-canvas" width="500" height="400"></canvas>
+      <div style="margin-top:10px;">
+        <button class="btn btn-primary" id="btnStartCannon" onclick="startCannonGame()">Iniciar combate</button>
+      </div>
+      <div class="lane-controls">
+        <button class="lane-btn" id="btnCannonLeft">◀ Izquierda</button>
+        <button class="lane-btn fire-btn" id="btnCannonFire" onclick="firePlayerCannon()">🔥 Disparar</button>
+        <button class="lane-btn" id="btnCannonRight">Derecha ▶</button>
+      </div>
+      <div id="r5Feedback" class="alert-msg hidden"></div>
+      <div class="action-row" style="margin-top: 14px;">
+        <button class="btn btn-emerald hidden" id="btnNextR5" onclick="goToStage(6)">Continuar al Reto 6 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RETO 6: VERDADERO O FALSO CONTRARRELOJ (16 ENUNCIADOS, 12 SEGUNDOS) -->
+  <section id="screenReto6" class="card hidden">
+    <div class="card-top-row">
+      <span class="chapter-tag">Reto 6 de 8 · Enunciado <span id="r6Index">1</span> de 16</span>
+      <button class="btn-help-mini" onclick="openStageInstructions(6)">Ver indicaciones</button>
+    </div>
+    <h2>Verdadero o Falso</h2>
+    <div id="teacherHintR6" class="teacher-hint-box hidden"></div>
+
+    <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; color:var(--ink-muted); margin-bottom:5px;">
+      <span>Tiempo del enunciado</span>
+      <span id="r6TimerText">12 s</span>
+    </div>
+    <div class="timer-strip-wrap">
+      <div class="timer-strip-fill" id="r6TimerBar"></div>
+    </div>
+
+    <div class="statement-card" id="r6Statement"></div>
+
+    <div class="action-row">
+      <button class="btn btn-emerald" id="btnR6True" onclick="answerR6(true)">Verdadero</button>
+      <button class="btn btn-crimson" id="btnR6False" onclick="answerR6(false)">Falso</button>
+    </div>
+
+    <div id="r6Feedback" class="alert-msg hidden"></div>
+    <div class="action-row" style="margin-top: 14px;">
+      <button class="btn btn-gold hidden" id="btnTeacherR6Prev" onclick="teacherNavR6(-1)">◀ Anterior</button>
+      <button class="btn btn-gold hidden" id="btnTeacherR6Next" onclick="teacherNavR6(1)">Siguiente ▶</button>
+      <button class="btn btn-primary hidden" id="btnR6NextItem" onclick="nextR6Item()">Siguiente →</button>
+      <button class="btn btn-emerald hidden" id="btnNextR6" onclick="goToStage(7)">Continuar al Reto 7 →</button>
+    </div>
+  </section>
+
+  <!-- RETO 7: CLASIFICACIÓN ANALÍTICA (16 CASOS, 5 CATEGORÍAS) -->
+  <section id="screenReto7" class="card hidden">
+    <div class="card-top-row">
+      <span class="chapter-tag">Reto 7 de 8 · Caso <span id="r7Index">1</span> de 16</span>
+      <button class="btn-help-mini" onclick="openStageInstructions(7)">Ver indicaciones</button>
+    </div>
+    <h2>Clasificación analítica</h2>
+    <div id="teacherHintR7" class="teacher-hint-box hidden"></div>
+
+    <div class="statement-card" id="r7Statement"></div>
+
+    <div class="cat-grid" id="r7Buttons">
+      <button class="cat-btn" onclick="answerR7('renacimiento')">Renacimiento, Humanismo e Imprenta</button>
+      <button class="cat-btn" onclick="answerR7('mercantilismo')">Mercantilismo, Finanzas y Eurocentrismo</button>
+      <button class="cat-btn" onclick="answerR7('atlantico')">13 Colonias y Mundo Atlántico</button>
+      <button class="cat-btn" onclick="answerR7('absolutismo')">Absolutismo y Parlamentarismo</button>
+      <button class="cat-btn" onclick="answerR7('ilustracion')">Ilustración e Idea de Progreso</button>
+    </div>
+
+    <div id="r7Feedback" class="alert-msg hidden"></div>
+    <div class="action-row" style="margin-top: 14px;">
+      <button class="btn btn-gold hidden" id="btnTeacherR7Prev" onclick="teacherNavR7(-1)">◀ Anterior</button>
+      <button class="btn btn-gold hidden" id="btnTeacherR7Next" onclick="teacherNavR7(1)">Siguiente ▶</button>
+      <button class="btn btn-primary hidden" id="btnR7NextItem" onclick="nextR7Item()">Siguiente caso →</button>
+      <button class="btn btn-emerald hidden" id="btnNextR7" onclick="goToStage(8)">Continuar al Reto 8 →</button>
+    </div>
+  </section>
+
+  <!-- RETO 8: RELACIÓN DE COLUMNAS (14 PARES) -->
+  <section id="screenReto8" class="card hidden">
+    <div class="card-top-row">
+      <span class="chapter-tag">Reto 8 de 8 · <span id="r8MatchedCount">0</span> de 14 pares</span>
+      <button class="btn-help-mini" onclick="openStageInstructions(8)">Ver indicaciones</button>
+    </div>
+    <h2>Relación de columnas</h2>
+    <div id="teacherHintR8" class="teacher-hint-box hidden"></div>
+
+    <div class="match-grid">
+      <div>
+        <h3>Concepto o pensador</h3>
+        <div id="r8LeftCol"></div>
+      </div>
+      <div>
+        <h3>Descripción</h3>
+        <div id="r8RightCol"></div>
+      </div>
+    </div>
+
+    <div id="r8Feedback" class="alert-msg hidden"></div>
+    <div class="action-row" style="margin-top: 16px;">
+      <button class="btn btn-primary hidden" id="btnFinishEval" onclick="finishEvaluation()">Ver puntuación final</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA FINAL -->
+  <section id="screenResults" class="card hidden">
+    <span class="chapter-tag">Comprobante · 3.º de Secundaria</span>
+    <h1>Puntuación final</h1>
+    <p id="resultStudentLine" style="font-size:1rem; font-weight:600; margin-bottom:2px;"></p>
+    <p id="resultTimestampLine" style="font-size:0.84rem; color:var(--ink-muted); margin-top:0;"></p>
+
+    <div class="summary-grid">
+      <div class="summary-box">
+        Puntaje de retos
+        <span class="big-num" id="resBaseScore">0</span>
+      </div>
+      <div class="summary-box">
+        Bono de rapidez
+        <span class="big-num" id="resTimeBonus" style="color:var(--accent-green);">+0</span>
+      </div>
+      <div class="summary-box">
+        Tiempo total
+        <span class="big-num" id="resTotalTime">00:00</span>
+      </div>
+      <div class="summary-box" style="background:var(--yellow-bg); border-color:var(--yellow-border);">
+        Puntuación total
+        <span class="big-num" id="resFinalScore" style="color:var(--yellow-ink);">0</span>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h3 style="margin:0;">Intentos registrados</h3>
+        <select id="resultsGroupFilter" style="width:auto; padding:7px 12px;" onchange="renderRankingTable('resultsRankingBody', this.value)">
+          <option value="ALL">Todos</option>
+          <option value="3° A">3.º A</option>
+          <option value="3° B">3.º B</option>
+          <option value="3° C">3.º C</option>
+          <option value="3° D">3.º D</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Estudiante</th>
+              <th>Grupo</th>
+              <th>Total</th>
+              <th>Tiempo</th>
+              <th>Intento</th>
+            </tr>
+          </thead>
+          <tbody id="resultsRankingBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="action-row no-print" style="margin-top: 22px; justify-content: flex-start;">
+      <button class="btn btn-primary" onclick="window.print()">Imprimir / PDF</button>
+      <button class="btn btn-secondary" onclick="resetToIntro()">Volver al inicio</button>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL HISTORIAL -->
+<div id="rankingModal" class="modal-backdrop hidden">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0;">Resultados guardados</h2>
+      <button class="btn btn-secondary" style="padding:7px 13px;" onclick="closeRankingModal()">Cerrar</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <select id="modalGroupFilter" style="width:auto; padding:7px 12px;" onchange="renderRankingTable('modalRankingBody', this.value)">
+        <option value="ALL">Todos</option>
+        <option value="3° A">3.º A</option>
+        <option value="3° B">3.º B</option>
+        <option value="3° C">3.º C</option>
+        <option value="3° D">3.º D</option>
+      </select>
+      <button class="btn btn-crimson" style="padding:7px 12px; font-size:0.82rem;" onclick="clearTeacherRecordsWithPass()">Reiniciar (Docente)</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Estudiante</th>
+            <th>Grupo</th>
+            <th>Total</th>
+            <th>Tiempo</th>
+            <th>Intento</th>
+          </tr>
+        </thead>
+        <tbody id="modalRankingBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SOLUCIONARIO -->
+<div id="solucionarioModal" class="modal-backdrop hidden">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-soft); padding-bottom:10px;">
+      <h2 style="margin:0;">Solucionario completo · 3.º</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" onclick="window.print()">Imprimir</button>
+        <button class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem;" onclick="closeSolucionarioModal()">Cerrar</button>
+      </div>
+    </div>
+    <div id="solucionarioBody"></div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     CONSTANTES, ESTADO Y GUARDADO AUTOMÁTICO (HISTORIA 3.º)
+  ========================================================= */
+  const STORAGE_RECORDS_KEY = "historia3_repaso_records_v1";
+  const STORAGE_PROGRESS_KEY = "historia3_repaso_progress_v1";
+  const STORAGE_DEVICE_ATTEMPTS_KEY = "historia3_repaso_attempts_v1";
+  const MAX_ATTEMPTS = 2;
+  const TOTAL_STAGES = 8;
+  const TEACHER_PASS = "PIFAS";
+
+  let teacherMode = false;
+  let teacherSimulateStudent = false;
+  let pendingR6StartAfterInst = false;
+
+  let currentStudent = { name: "", group: "3° A", attemptNum: 1 };
+  let totalScore = 0;
+  let elapsedSeconds = 0;
+  let globalTimerInterval = null;
+  let currentStage = 0;
+  let saveToastTimeout = null;
+
+  function isTeacherViewActive() {
+    return teacherMode && !teacherSimulateStudent;
+  }
+
+  function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  function addScore(pts) {
+    totalScore = Math.max(0, totalScore + pts);
+    document.getElementById("scoreDisplay").textContent = totalScore;
+  }
+
+  /* --- Persistencia localStorage + cookie --- */
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+    return match ? decodeURIComponent(match[2]) : null;
+  }
+
+  function setCookie(name, value, days) {
+    try {
+      const d = new Date();
+      d.setTime(d.getTime() + days * 86400000);
+      document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+    } catch (e) {}
+  }
+
+  function getDeviceCompletedAttempts() {
+    let fromLS = 0;
+    try { fromLS = parseInt(localStorage.getItem(STORAGE_DEVICE_ATTEMPTS_KEY) || "0", 10) || 0; } catch (e) {}
+    const fromCookie = parseInt(getCookie(STORAGE_DEVICE_ATTEMPTS_KEY) || "0", 10) || 0;
+    return Math.max(fromLS, fromCookie);
+  }
+
+  function setDeviceCompletedAttempts(n) {
+    try { localStorage.setItem(STORAGE_DEVICE_ATTEMPTS_KEY, String(n)); } catch (e) {}
+    setCookie(STORAGE_DEVICE_ATTEMPTS_KEY, String(n), 180);
+  }
+
+  function getRecords() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_RECORDS_KEY)) || []; } catch (e) { return []; }
+  }
+
+  function saveRecord(rec) {
+    if (teacherMode) return;
+    const records = getRecords();
+    records.push(rec);
+    try { localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records)); } catch (e) {}
+  }
+
+  function getSavedProgress() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_PROGRESS_KEY)); } catch (e) { return null; }
+  }
+
+  function clearSavedProgress() {
+    try { localStorage.removeItem(STORAGE_PROGRESS_KEY); } catch (e) {}
+  }
+
+  function saveActiveProgress() {
+    if (teacherMode || currentStage < 1 || currentStage > TOTAL_STAGES) return;
+    const snapshot = {
+      version: 1,
+      savedAt: new Date().toISOString(),
+      student: currentStudent,
+      totalScore,
+      elapsedSeconds,
+      currentStage,
+      r1: { grid: wsGridData, coords: wsWordCoords, found: Array.from(wsFoundWords), wordOrder: wsWordOrder },
+      r2: { queue: r2Queue, idx: r2CurrentIdx, clueLevel: r2ClueLevel, used: Array.from(r2UsedConcepts), bankOrder: r2BankOrder },
+      r3: { pool: r3Pool, slots: r3Slots, checked: r3Checked },
+      r4: { checkpointProgress: shipCheckpointProgress, checkpointLoot: shipCheckpointLoot, finished: shipFinished },
+      r5: { checkpointProgress: cannonCheckpointProgress, checkpointScore: cannonCheckpointScore, finished: cannonFinished },
+      r6: { queue: r6Queue, idx: r6Idx },
+      r7: { queue: r7Queue, idx: r7Idx },
+      r8: { leftOrder: r8LeftOrder, rightOrder: r8RightOrder, matchedIds: Array.from(r8MatchedIds) }
+    };
+    try {
+      localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(snapshot));
+      const el = document.getElementById("saveIndicator");
+      el.classList.remove("hidden");
+      clearTimeout(saveToastTimeout);
+      saveToastTimeout = setTimeout(() => el.classList.add("hidden"), 2000);
+    } catch (e) {}
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !teacherMode && currentStage >= 1 && currentStage <= TOTAL_STAGES) saveActiveProgress();
+  });
+  window.addEventListener("beforeunload", () => {
+    if (!teacherMode && currentStage >= 1 && currentStage <= TOTAL_STAGES) saveActiveProgress();
+  });
+
+  /* =========================================================
+     VENTANA FLOTANTE AMARILLA DE INDICACIONES POR RETO
+  ========================================================= */
+  const STAGE_INSTRUCTIONS = {
+    1: {
+      tag: "Reto 1 de 8 · Indicaciones",
+      title: "Sopa de letras conceptual",
+      body: `<p>Localiza los <strong>18 conceptos históricos</strong> ocultos en la cuadrícula de 16×16. Pueden aparecer en sentido horizontal, vertical, diagonal o invertido.</p>
+             <ul>
+               <li>Toca primero la <strong>primera letra</strong> y luego la <strong>última letra</strong> de cada palabra.</li>
+               <li>Cada término localizado suma <strong>+25 puntos</strong>.</li>
+             </ul>`
+    },
+    2: {
+      tag: "Reto 2 de 8 · Indicaciones",
+      title: "Identificación por pistas",
+      body: `<p>Analiza la pista inicial y selecciona el concepto o personaje correspondiente en el banco inferior (hay <strong>4 distractores</strong> que no pertenecen a ningún reactivo).</p>
+             <ul>
+               <li>Acertar con la 1.ª pista otorga <strong>100 puntos</strong>; con la 2.ª pista <strong>70 puntos</strong>; con la 3.ª pista <strong>40 puntos</strong>.</li>
+               <li>Cada selección incorrecta resta <strong>20 puntos</strong>.</li>
+             </ul>`
+    },
+    3: {
+      tag: "Reto 3 de 8 · Indicaciones",
+      title: "Ordenamiento cronológico",
+      body: `<p>Ordena los <strong>12 acontecimientos históricos</strong> desde el más antiguo (Posición 1) hasta el más reciente (Posición 12).</p>
+             <ul>
+               <li>Toca un evento de la izquierda para colocarlo en la secuencia.</li>
+               <li>Si deseas corregir, toca un espacio ocupado para devolverlo.</li>
+             </ul>`
+    },
+    4: {
+      tag: "Reto 4 de 8 · Indicaciones",
+      title: "Travesía Oceánica · Escape del Bloqueo",
+      body: `<p>Navega con tu barco a través de <strong>4 carriles oceánicos</strong> durante <strong>2 minutos</strong> cruzando cuatro etapas históricas de dificultad creciente.</p>
+             <ul>
+               <li><strong>Recoge:</strong> 🧭 Brújula (+25) · 🌶️ Especias (+40) · 🪙 Doblón (+15) · 🗺️ Carta náutica (+1 casco).</li>
+               <li><strong>Esquiva:</strong> 🪨 Arrecife · 🌪️ Tormenta · 🏴‍☠️ Corsario · 💣 Barril de pólvora.</li>
+               <li>Muévete con Babor/Estribor, tocando el carril en pantalla o con las flechas del teclado.</li>
+             </ul>`
+    },
+    5: {
+      tag: "Reto 5 de 8 · Indicaciones",
+      title: "Combate en Alta Mar · Defensa de la Flota",
+      body: `<p>Defiende tu ruta mercante disparando los cañones de tu fragata durante <strong>90 segundos</strong> en <strong>3 oleadas progresivas</strong>.</p>
+             <ul>
+               <li><strong>Destruye:</strong> 🏴‍☠️ Bergantín (+25) · 🚢 Galeón reforzado (+50, requiere 2 impactos) · 💣 Brulote veloz (+35).</li>
+               <li><strong>Rescata sin disparar:</strong> 📦 Bote de suministros aliado (tócalo con tu barco para ganar +40 pts y reparar casco; dispararle resta -15 pts).</li>
+               <li>Esquiva los cañonazos enemigos. Muévete con los botones, arrastrando sobre el agua o con A/D y flechas; dispara con <strong>🔥 Disparar</strong> o la barra espaciadora.</li>
+             </ul>`
+    },
+    6: {
+      tag: "Reto 6 de 8 · Indicaciones",
+      title: "Verdadero o Falso contrarreloj",
+      body: `<p>Lee cada afirmación histórica y decide si es <strong>Verdadera</strong> o <strong>Falsa</strong> antes de que se agote el reloj.</p>
+             <ul>
+               <li>Tienes <strong>12 segundos</strong> por enunciado (el reloj iniciará al cerrar esta ventana).</li>
+               <li>Acertar con rapidez otorga bono extra; responder mal resta <strong>10 puntos</strong>.</li>
+             </ul>`
+    },
+    7: {
+      tag: "Reto 7 de 8 · Indicaciones",
+      title: "Clasificación analítica",
+      body: `<p>Analiza cada situación, testimonio o proceso e infiere a cuál de los <strong>cinco ejes temáticos</strong> corresponde.</p>
+             <ul>
+               <li>Cada clasificación correcta suma <strong>+40 puntos</strong>; cada error resta <strong>10 puntos</strong>.</li>
+             </ul>`
+    },
+    8: {
+      tag: "Reto 8 de 8 · Indicaciones",
+      title: "Relación de columnas",
+      body: `<p>Vincula los <strong>14 conceptos o pensadores</strong> de la columna izquierda con su descripción correspondiente en la columna derecha.</p>
+             <ul>
+               <li>Toca primero un elemento a la izquierda y después su pareja a la derecha.</li>
+               <li>Al completar los 14 pares podrás consultar tu puntuación final.</li>
+             </ul>`
+    }
+  };
+
+  function openStageInstructions(stage) {
+    const info = STAGE_INSTRUCTIONS[stage];
+    if (!info) return;
+    document.getElementById("instTag").textContent = info.tag;
+    document.getElementById("instTitle").textContent = info.title;
+    document.getElementById("instBody").innerHTML = info.body;
+    document.getElementById("instructionOverlay").classList.remove("hidden");
+  }
+
+  function closeInstructionOverlay() {
+    document.getElementById("instructionOverlay").classList.add("hidden");
+    if (pendingR6StartAfterInst && currentStage === 6 && !isTeacherViewActive()) {
+      pendingR6StartAfterInst = false;
+      startR6Countdown();
+    }
+  }
+
+  /* =========================================================
+     NAVEGACIÓN Y PANTALLA DE INICIO
+  ========================================================= */
+  function updateIntroState() {
+    const completed = getDeviceCompletedAttempts();
+    const saved = getSavedProgress();
+    const resumeBanner = document.getElementById("resumeBanner");
+    const blockedBanner = document.getElementById("blockedBanner");
+    const formArea = document.getElementById("introFormArea");
+    const btnStart = document.getElementById("btnStartEval");
+    const statusBox = document.getElementById("attemptStatusBox");
+
+    if (saved && saved.currentStage >= 1 && saved.currentStage <= TOTAL_STAGES && completed < MAX_ATTEMPTS && !teacherMode) {
+      resumeBanner.classList.remove("hidden");
+      document.getElementById("resumeSummary").innerHTML =
+        `<strong>${escapeHtml(saved.student.name)}</strong> (${escapeHtml(saved.student.group)}) · Intento ${saved.student.attemptNum}/${MAX_ATTEMPTS} · Reto ${saved.currentStage} de ${TOTAL_STAGES} · ${saved.totalScore} pts.`;
+      blockedBanner.classList.add("hidden");
+      formArea.classList.add("hidden");
+      btnStart.classList.add("hidden");
+      return;
+    } else {
+      resumeBanner.classList.add("hidden");
+    }
+
+    if (completed >= MAX_ATTEMPTS && !teacherMode) {
+      blockedBanner.classList.remove("hidden");
+      formArea.classList.add("hidden");
+      btnStart.classList.add("hidden");
+      return;
+    }
+
+    blockedBanner.classList.add("hidden");
+    formArea.classList.remove("hidden");
+    btnStart.classList.remove("hidden");
+    const left = Math.max(0, MAX_ATTEMPTS - completed);
+    statusBox.textContent = `Intentos utilizados en este navegador: ${completed} de ${MAX_ATTEMPTS} (restantes: ${left}).`;
+  }
+
+  function showScreen(id) {
+    const screens = [
+      "screenIntro", "screenReto1", "screenReto2", "screenReto3",
+      "screenReto4", "screenReto5", "screenReto6", "screenReto7",
+      "screenReto8", "screenResults"
+    ];
+    screens.forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function startGlobalTimer() {
+    if (globalTimerInterval) clearInterval(globalTimerInterval);
+    globalTimerInterval = setInterval(() => {
+      elapsedSeconds++;
+      document.getElementById("timerDisplay").textContent = formatTime(elapsedSeconds);
+      if (elapsedSeconds % 10 === 0 && !teacherMode && currentStage >= 1 && currentStage <= TOTAL_STAGES) {
+        saveActiveProgress();
+      }
+    }, 1000);
+  }
+
+  function startEvaluation() {
+    const nameInput = document.getElementById("studentName").value.trim();
+    const groupInput = document.getElementById("studentGroup").value;
+    const errBox = document.getElementById("introError");
+
+    if (!teacherMode) {
+      const completed = getDeviceCompletedAttempts();
+      if (completed >= MAX_ATTEMPTS) { updateIntroState(); return; }
+      if (nameInput.length < 4) {
+        errBox.textContent = "Escribe tu nombre completo antes de comenzar.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      currentStudent = { name: nameInput, group: groupInput, attemptNum: completed + 1 };
+    } else {
+      currentStudent = { name: nameInput || "Docente (Revisión)", group: groupInput, attemptNum: 1 };
+    }
+
+    errBox.classList.add("hidden");
+    totalScore = 0;
+    elapsedSeconds = 0;
+    document.getElementById("scoreDisplay").textContent = "0";
+    document.getElementById("timerDisplay").textContent = "00:00";
+
+    startGlobalTimer();
+    goToStage(1);
+  }
+
+  function resumeSavedProgress() {
+    const saved = getSavedProgress();
+    if (!saved) { updateIntroState(); return; }
+
+    currentStudent = saved.student;
+    totalScore = saved.totalScore || 0;
+    elapsedSeconds = saved.elapsedSeconds || 0;
+    document.getElementById("scoreDisplay").textContent = totalScore;
+    document.getElementById("timerDisplay").textContent = formatTime(elapsedSeconds);
+
+    startGlobalTimer();
+
+    const st = saved.currentStage;
+    currentStage = st;
+    document.getElementById("stageDisplay").textContent = `${st} / ${TOTAL_STAGES}`;
+    document.getElementById("globalProgress").style.width = `${Math.min(100, Math.round(((st - 1) / TOTAL_STAGES) * 100))}%`;
+
+    if (st === 1) { restoreReto1(saved.r1); showScreen("screenReto1"); }
+    else if (st === 2) { restoreReto2(saved.r2); showScreen("screenReto2"); }
+    else if (st === 3) { restoreReto3(saved.r3); showScreen("screenReto3"); }
+    else if (st === 4) { restoreReto4(saved.r4); showScreen("screenReto4"); }
+    else if (st === 5) { restoreReto5(saved.r5); showScreen("screenReto5"); }
+    else if (st === 6) { pendingR6StartAfterInst = false; restoreReto6(saved.r6); showScreen("screenReto6"); }
+    else if (st === 7) { restoreReto7(saved.r7); showScreen("screenReto7"); }
+    else if (st === 8) { restoreReto8(saved.r8); showScreen("screenReto8"); }
+  }
+
+  function stopAllActiveLoops() {
+    clearInterval(r6Interval);
+    cancelAnimationFrame(shipAnimId);
+    shipRunning = false;
+    cancelAnimationFrame(cannonAnimId);
+    cannonRunning = false;
+    cannonKeys.left = false;
+    cannonKeys.right = false;
+  }
+
+  function goToStage(stage) {
+    stopAllActiveLoops();
+    pendingR6StartAfterInst = false;
+
+    currentStage = stage;
+    document.getElementById("stageDisplay").textContent = stage <= TOTAL_STAGES ? `${stage} / ${TOTAL_STAGES}` : "Final";
+    document.getElementById("globalProgress").style.width = stage === 0 ? "0%" : `${Math.min(100, Math.round(((stage - 1) / TOTAL_STAGES) * 100))}%`;
+    updateTeacherBarActive();
+
+    if (stage === 0) {
+      showScreen("screenIntro");
+      updateIntroState();
+      return;
+    }
+    if (stage === 9) {
+      if (!currentStudent.name) currentStudent = { name: "Docente (Vista previa)", group: "3° A", attemptNum: 1 };
+      finishEvaluation();
+      return;
+    }
+
+    if (stage === 1) { initReto1(); showScreen("screenReto1"); }
+    else if (stage === 2) { initReto2(); showScreen("screenReto2"); }
+    else if (stage === 3) { initReto3(); showScreen("screenReto3"); }
+    else if (stage === 4) { initReto4(); showScreen("screenReto4"); }
+    else if (stage === 5) { initReto5(); showScreen("screenReto5"); }
+    else if (stage === 6) { pendingR6StartAfterInst = !isTeacherViewActive(); initReto6(); showScreen("screenReto6"); }
+    else if (stage === 7) { initReto7(); showScreen("screenReto7"); }
+    else if (stage === 8) { initReto8(); showScreen("screenReto8"); }
+
+    saveActiveProgress();
+
+    if (!isTeacherViewActive()) {
+      openStageInstructions(stage);
+    }
+  }
+
+  /* =========================================================
+     MODO PROFESOR (INTERCALAR VISTA PROFESOR / VISTA ALUMNO)
+  ========================================================= */
+  function promptTeacherMode() {
+    const code = prompt("Ingresa la clave docente:");
+    if (code === null) return;
+    if (code.trim().toUpperCase() === TEACHER_PASS) {
+      teacherMode = true;
+      teacherSimulateStudent = false;
+      document.getElementById("teacherBar").classList.remove("hidden");
+      updateViewToggleBtn();
+      updateIntroState();
+      updateTeacherBarActive();
+      refreshTeacherOverlays();
+    } else {
+      alert("Clave incorrecta.");
+    }
+  }
+
+  function toggleStudentSimulation() {
+    teacherSimulateStudent = !teacherSimulateStudent;
+    updateViewToggleBtn();
+    refreshTeacherOverlays();
+    if (currentStage === 3) renderReto3();
+    if (currentStage === 6 && !isTeacherViewActive() && !r6Locked && r6Idx < r6Queue.length) {
+      startR6Countdown();
+    } else if (currentStage === 6 && isTeacherViewActive()) {
+      clearInterval(r6Interval);
+      document.getElementById("r6TimerText").textContent = "Pausado (Profesor)";
+    }
+  }
+
+  function updateViewToggleBtn() {
+    const btn = document.getElementById("btnViewMode");
+    if (teacherSimulateStudent) {
+      btn.textContent = "🎓 Vista: Alumno";
+      btn.classList.add("student-sim");
+    } else {
+      btn.textContent = "👁 Vista: Profesor";
+      btn.classList.remove("student-sim");
+    }
+  }
+
+  function exitTeacherMode() {
+    teacherMode = false;
+    teacherSimulateStudent = false;
+    document.getElementById("teacherBar").classList.add("hidden");
+    resetToIntro();
+  }
+
+  function teacherJump(stage) {
+    if (!teacherMode) return;
+    goToStage(stage);
+  }
+
+  function updateTeacherBarActive() {
+    for (let i = 0; i <= 9; i++) {
+      const btn = document.getElementById(`tNav${i}`);
+      if (btn) btn.classList.toggle("active-stage", currentStage === i);
+    }
+  }
+
+  function refreshTeacherOverlays() {
+    if (currentStage === 1) applyTeacherOverlayR1();
+    if (currentStage === 2) applyTeacherOverlayR2();
+    if (currentStage === 3) applyTeacherOverlayR3();
+    if (currentStage === 4) applyTeacherOverlayR4();
+    if (currentStage === 5) applyTeacherOverlayR5();
+    if (currentStage === 6) applyTeacherOverlayR6();
+    if (currentStage === 7) applyTeacherOverlayR7();
+    if (currentStage === 8) applyTeacherOverlayR8();
+  }
+
+  function clearAllDeviceData() {
+    if (confirm("¿Reiniciar avance guardado, intentos bloqueados y resultados en este navegador?")) {
+      try {
+        localStorage.removeItem(STORAGE_RECORDS_KEY);
+        localStorage.removeItem(STORAGE_PROGRESS_KEY);
+        localStorage.removeItem(STORAGE_DEVICE_ATTEMPTS_KEY);
+      } catch (e) {}
+      setCookie(STORAGE_DEVICE_ATTEMPTS_KEY, "0", -1);
+      alert("Datos del navegador reiniciados.");
+      updateIntroState();
+    }
+  }
+
+  function openSolucionarioModal() {
+    const body = document.getElementById("solucionarioBody");
+    let html = "";
+    html += `<div class="sol-section"><h3>Reto 1 · Sopa de letras (18 términos)</h3><p style="margin:0; font-size:0.88rem;">${WS_WORDS.map(w => w.label).join(" · ")}</p></div>`;
+    html += `<div class="sol-section"><h3>Reto 2 · Identificación por pistas (16 reactivos)</h3><ol class="sol-list">`;
+    R2_DATA.forEach(item => {
+      html += `<li><strong>${escapeHtml(item.concept)}</strong> — ${escapeHtml(item.clues[0])}</li>`;
+    });
+    html += `</ol><p style="margin:8px 0 0; font-size:0.84rem; color:#5a6270;"><em>Distractores: ${R2_DISTRACTORS.join(", ")}.</em></p></div>`;
+    html += `<div class="sol-section"><h3>Reto 3 · Ordenamiento cronológico (12 eventos)</h3><ol class="sol-list">`;
+    R3_EVENTS.forEach(ev => {
+      html += `<li><strong>[${ev.year}]</strong> ${escapeHtml(ev.text)}</li>`;
+    });
+    html += `</ol></div>`;
+    html += `<div class="sol-section"><h3>Reto 4 · Travesía Oceánica (Escape en barco)</h3><p style="margin:0; font-size:0.88rem;">2 minutos divididos en 4 etapas históricas sobre 4 carriles marítimos con dificultad progresiva.</p></div>`;
+    html += `<div class="sol-section"><h3>Reto 5 · Combate en Alta Mar (Barco que dispara)</h3><p style="margin:0; font-size:0.88rem;">90 segundos en 3 oleadas progresivas: destruir barcos enemigos, esquivar proyectiles y rescatar suministros aliados sin dispararles.</p></div>`;
+    html += `<div class="sol-section"><h3>Reto 6 · Verdadero o Falso (16 enunciados)</h3><ol class="sol-list">`;
+    R6_STATEMENTS.forEach(st => {
+      html += `<li>${escapeHtml(st.text)} → <strong>${st.answer ? "VERDADERO" : "FALSO"}</strong></li>`;
+    });
+    html += `</ol></div>`;
+    html += `<div class="sol-section"><h3>Reto 7 · Clasificación analítica (16 casos)</h3><ol class="sol-list">`;
+    R7_CARDS.forEach(c => {
+      html += `<li>${escapeHtml(c.text)} → <strong>${R7_LABELS[c.cat]}</strong></li>`;
+    });
+    html += `</ol></div>`;
+    html += `<div class="sol-section" style="border-bottom:none;"><h3>Reto 8 · Relación de columnas (14 pares)</h3><ol class="sol-list">`;
+    R8_PAIRS.forEach(p => {
+      html += `<li><strong>${escapeHtml(p.left)}:</strong> ${escapeHtml(p.right)}</li>`;
+    });
+    html += `</ol></div>`;
+    body.innerHTML = html;
+    document.getElementById("solucionarioModal").classList.remove("hidden");
+  }
+
+  function closeSolucionarioModal() {
+    document.getElementById("solucionarioModal").classList.add("hidden");
+  }
+
+  /* =========================================================
+     RETO 1: SOPA DE LETRAS (16x16, 18 TÉRMINOS)
+  ========================================================= */
+  const WS_SIZE = 16;
+  const WS_WORDS = [
+    { word: "RENACIMIENTO", label: "Renacimiento" },
+    { word: "HUMANISMO", label: "Humanismo" },
+    { word: "BURGUESIA", label: "Burguesía" },
+    { word: "IMPRENTA", label: "Imprenta" },
+    { word: "MERCANTILISMO", label: "Mercantilismo" },
+    { word: "ESPECIAS", label: "Especias" },
+    { word: "TORDESILLAS", label: "Tordesillas" },
+    { word: "TULIPOMANIA", label: "Tulipomanía" },
+    { word: "EUROCENTRISMO", label: "Eurocentrismo" },
+    { word: "ABSOLUTISMO", label: "Absolutismo" },
+    { word: "VERSALLES", label: "Versalles" },
+    { word: "LEVIATAN", label: "Leviatán" },
+    { word: "PARLAMENTO", label: "Parlamento" },
+    { word: "RACIONALISMO", label: "Racionalismo" },
+    { word: "ENCICLOPEDIA", label: "Enciclopedia" },
+    { word: "MONTESQUIEU", label: "Montesquieu" },
+    { word: "ROUSSEAU", label: "Rousseau" },
+    { word: "PROGRESO", label: "Progreso" }
+  ];
+
+  let wsGridData = [];
+  let wsWordCoords = {};
+  let wsWordOrder = [];
+  let wsFoundWords = new Set();
+  let wsStartCell = null;
+
+  function generateWordSearch() {
+    const directions = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0]];
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const grid = Array.from({ length: WS_SIZE }, () => Array(WS_SIZE).fill(""));
+      const coordsMap = {};
+      let allPlaced = true;
+      const sortedWords = WS_WORDS.slice().sort((a, b) => b.word.length - a.word.length);
+      for (const item of sortedWords) {
+        const w = item.word;
+        let placed = false;
+        for (let tries = 0; tries < 350; tries++) {
+          const [dr, dc] = directions[Math.floor(Math.random() * directions.length)];
+          const r0 = Math.floor(Math.random() * WS_SIZE);
+          const c0 = Math.floor(Math.random() * WS_SIZE);
+          const rEnd = r0 + dr * (w.length - 1);
+          const cEnd = c0 + dc * (w.length - 1);
+          if (rEnd < 0 || rEnd >= WS_SIZE || cEnd < 0 || cEnd >= WS_SIZE) continue;
+          let fits = true;
+          for (let i = 0; i < w.length; i++) {
+            const ch = grid[r0 + dr * i][c0 + dc * i];
+            if (ch !== "" && ch !== w[i]) { fits = false; break; }
+          }
+          if (fits) {
+            const cList = [];
+            for (let i = 0; i < w.length; i++) {
+              const rr = r0 + dr * i;
+              const cc = c0 + dc * i;
+              grid[rr][cc] = w[i];
+              cList.push([rr, cc]);
+            }
+            coordsMap[w] = cList;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) { allPlaced = false; break; }
+      }
+      if (allPlaced) {
+        const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+        for (let r = 0; r < WS_SIZE; r++) {
+          for (let c = 0; c < WS_SIZE; c++) {
+            if (grid[r][c] === "") grid[r][c] = letters[Math.floor(Math.random() * letters.length)];
+          }
+        }
+        wsWordCoords = coordsMap;
+        return grid;
+      }
+    }
+    wsWordCoords = {};
+    return Array.from({ length: WS_SIZE }, () => Array(WS_SIZE).fill("A"));
+  }
+
+  function initReto1() {
+    wsGridData = generateWordSearch();
+    wsFoundWords = new Set();
+    wsWordOrder = shuffle(WS_WORDS);
+    wsStartCell = null;
+    renderReto1UI();
+  }
+
+  function restoreReto1(r1State) {
+    if (!r1State || !r1State.grid || r1State.grid.length !== WS_SIZE) { initReto1(); return; }
+    wsGridData = r1State.grid;
+    wsWordCoords = r1State.coords || {};
+    wsFoundWords = new Set(r1State.found || []);
+    wsWordOrder = (r1State.wordOrder && r1State.wordOrder.length) ? r1State.wordOrder : WS_WORDS.slice();
+    wsStartCell = null;
+    renderReto1UI();
+  }
+
+  function renderReto1UI() {
+    document.getElementById("wsFoundCount").textContent = wsFoundWords.size;
+    document.getElementById("wsFeedback").classList.add("hidden");
+    const gridEl = document.getElementById("wsGrid");
+    gridEl.innerHTML = "";
+    for (let r = 0; r < WS_SIZE; r++) {
+      for (let c = 0; c < WS_SIZE; c++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "ws-cell";
+        cell.textContent = wsGridData[r][c];
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+        cell.onclick = () => onWsCellClick(r, c, cell);
+        gridEl.appendChild(cell);
+      }
+    }
+    wsFoundWords.forEach(w => {
+      if (wsWordCoords[w]) {
+        wsWordCoords[w].forEach(([rr, cc]) => {
+          const el = getWsCellEl(rr, cc);
+          if (el) el.classList.add("found");
+        });
+      }
+    });
+    const listEl = document.getElementById("wsWordList");
+    listEl.innerHTML = "";
+    wsWordOrder.forEach(item => {
+      const chip = document.createElement("span");
+      chip.className = "ws-word-chip" + (wsFoundWords.has(item.word) ? " done" : "");
+      chip.id = `chip_${item.word}`;
+      chip.textContent = item.label;
+      listEl.appendChild(chip);
+    });
+    applyTeacherOverlayR1();
+  }
+
+  function applyTeacherOverlayR1() {
+    const hint = document.getElementById("teacherHintR1");
+    document.querySelectorAll(".ws-cell").forEach(c => c.classList.remove("teacher-reveal"));
+    document.getElementById("btnNextR1").classList.toggle("hidden", !teacherMode && wsFoundWords.size < WS_WORDS.length);
+    if (isTeacherViewActive()) {
+      hint.innerHTML = `<strong>Vista Profesor:</strong> Ubicación de los 18 términos resaltada en dorado.`;
+      hint.classList.remove("hidden");
+      Object.values(wsWordCoords).forEach(coords => {
+        coords.forEach(([r, c]) => {
+          const el = getWsCellEl(r, c);
+          if (el && !el.classList.contains("found")) el.classList.add("teacher-reveal");
+        });
+      });
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function getWsCellEl(r, c) {
+    return document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
+  }
+
+  function onWsCellClick(r, c, cellEl) {
+    if (wsFoundWords.size >= WS_WORDS.length) return;
+    if (!wsStartCell) {
+      wsStartCell = { r, c, el: cellEl };
+      cellEl.classList.add("selected");
+      return;
+    }
+    const r0 = wsStartCell.r, c0 = wsStartCell.c;
+    wsStartCell.el.classList.remove("selected");
+    wsStartCell = null;
+    if (r0 === r && c0 === c) return;
+
+    const dr = r - r0, dc = c - c0;
+    const steps = Math.max(Math.abs(dr), Math.abs(dc));
+    if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) {
+      showWsFeedback("Selecciona en línea recta: horizontal, vertical o diagonal.", "error");
+      return;
+    }
+    const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+    const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+    let str = "";
+    const coords = [];
+    for (let i = 0; i <= steps; i++) {
+      const rr = r0 + stepR * i, cc = c0 + stepC * i;
+      str += wsGridData[rr][cc];
+      coords.push([rr, cc]);
+    }
+    const revStr = str.split("").reverse().join("");
+    const match = WS_WORDS.find(item => (item.word === str || item.word === revStr) && !wsFoundWords.has(item.word));
+    if (match) {
+      wsFoundWords.add(match.word);
+      wsWordCoords[match.word] = coords;
+      coords.forEach(([rr, cc]) => {
+        const el = getWsCellEl(rr, cc);
+        el.classList.remove("teacher-reveal");
+        el.classList.add("found");
+      });
+      const chip = document.getElementById(`chip_${match.word}`);
+      if (chip) chip.classList.add("done");
+      document.getElementById("wsFoundCount").textContent = wsFoundWords.size;
+      addScore(25);
+      saveActiveProgress();
+      showWsFeedback(`Correcto: "${match.label}" (+25 pts).`, "success");
+      if (wsFoundWords.size === WS_WORDS.length) {
+        showWsFeedback("Completaste los 18 términos. Puedes avanzar al Reto 2.", "success");
+        document.getElementById("btnNextR1").classList.remove("hidden");
+      }
+    } else {
+      showWsFeedback("La selección no coincide con ningún término pendiente.", "error");
+    }
+  }
+
+  function showWsFeedback(msg, type) {
+    const fb = document.getElementById("wsFeedback");
+    fb.textContent = msg;
+    fb.className = `alert-msg ${type === "success" ? "alert-success" : "alert-error"}`;
+    fb.classList.remove("hidden");
+  }
+
+  /* =========================================================
+     RETO 2: PISTAS PROGRESIVAS (16 REACTIVOS + 4 DISTRACTORES)
+  ========================================================= */
+  const R2_DATA = [
+    {
+      concept: "Antropocentrismo",
+      clues: [
+        "Cambio de mentalidad surgido en el Renacimiento que desplazó el enfoque puramente teocéntrico de la Edad Media.",
+        "Sin abandonar la fe religiosa, depositó mayor confianza en la razón humana y en la observación directa del mundo.",
+        "Se vinculó al humanismo y al estudio de textos clásicos de Grecia y Roma para comprender al ser humano."
+      ]
+    },
+    {
+      concept: "Imprenta de Gutenberg",
+      clues: [
+        "Innovación técnica aparecida hacia 1450 que multiplicó la circulación del conocimiento fuera de los monasterios.",
+        "Permitió publicar obras en lenguas locales como español, francés o alemán y reproducir mapas y tablas astronómicas sin errores de copiado.",
+        "Se compara a menudo con internet por haber abaratado el acceso a la información y acelerado la difusión de nuevas ideas."
+      ]
+    },
+    {
+      concept: "Mecenazgo burgués",
+      clues: [
+        "Práctica renacentista sostenida por familias adineradas cuyo capital provenía del comercio, los talleres y los bancos.",
+        "Consistía en financiar obras de pintores, escultores y arquitectos en las principales ciudades europeas.",
+        "Su propósito principal era obtener prestigio cultural, fama e influencia política comparable a la de la antigua nobleza."
+      ]
+    },
+    {
+      concept: "Intercambio Colombino",
+      clues: [
+        "Proceso biológico y cultural desencadenado entre Europa, América y África a partir de los viajes oceánicos del siglo XVI.",
+        "Llevó cultivos como la papa, el maíz, el cacao y el tomate hacia Europa, transformando su alimentación.",
+        "Introdujo en América ganado, trigo, caña de azúcar y epidemias que redujeron drásticamente a la población indígena."
+      ]
+    },
+    {
+      concept: "Tratado de Tordesillas",
+      clues: [
+        "Acuerdo diplomático firmado a finales del siglo XV para evitar un conflicto directo por las nuevas rutas oceánicas.",
+        "Trazó una línea imaginaria en el océano Atlántico que repartió las tierras por descubrir y conquistar.",
+        "Fue pactado entre los reinos de Castilla (España) y Portugal en 1494."
+      ]
+    },
+    {
+      concept: "Comercio Triangular",
+      clues: [
+        "Circuito comercial que conectó tres continentes a través del océano Atlántico entre los siglos XVI y XVIII.",
+        "Enviaba armas, telas y alcohol desde Europa a factorías africanas a cambio de personas capturadas.",
+        "Tras el brutal «Paso Medio» hacia América, regresaba a Europa cargado con azúcar, tabaco y metales preciosos."
+      ]
+    },
+    {
+      concept: "Compañía Neerlandesa (VOC)",
+      clues: [
+        "Organización mercantil fundada en 1602 que reunió capital de cientos de inversionistas para costear expediciones a Asia.",
+        "Resolvió la larga espera de los viajes emitiendo acciones que podían revenderse en un mercado secundario.",
+        "Su funcionamiento dio origen a la Bolsa de Ámsterdam y consolidó el dominio marítimo holandés."
+      ]
+    },
+    {
+      concept: "Tulipomanía",
+      clues: [
+        "Fenómeno financiero ocurrido en Holanda entre 1636 y 1637 que se convirtió en un célebre ejemplo de burbuja especulativa.",
+        "Las personas compraban contratos de bulbos que aún no habían florecido solo con la apuesta de revenderlos más caros.",
+        "Variedades escasas como «Semper Augustus» valieron lo mismo que una casa antes del desplome súbito de febrero de 1637."
+      ]
+    },
+    {
+      concept: "Eurocentrismo",
+      clues: [
+        "Perspectiva histórica construida a partir del dominio naval, comercial y militar de las potencias europeas.",
+        "Confundió la ventaja técnica con una supuesta superioridad cultural y sirvió para justificar conquistas bajo la idea de llevar «civilización».",
+        "Se refleja incluso en mapas como el planisferio de Mercator y suele omitir aportes científicos de Asia, África y América."
+      ]
+    },
+    {
+      concept: "Luis XIV (El Rey Sol)",
+      clues: [
+        "Monarca que gobernó Francia durante 72 años y encarnó la máxima expresión del absolutismo por derecho divino.",
+        "Concentró el poder tras la obra de los cardenales Richelieu y Mazarino y convirtió la vida de la corte en un ceremonial rígido desde el «lever».",
+        "Hizo construir el Palacio de Versalles para mantener a los nobles ocupados en fiestas y dependientes de su favor."
+      ]
+    },
+    {
+      concept: "Thomas Hobbes",
+      clues: [
+        "Filósofo inglés que justificó la necesidad de un gobernante con autoridad total tras observar las guerras civiles europeas.",
+        "Sostuvo que sin un poder fuerte los seres humanos viven en un «estado de naturaleza» marcado por la guerra de todos contra todos.",
+        "En su libro «Leviatán» (1651) propuso un contrato social donde la población cede su libertad a cambio de paz y seguridad."
+      ]
+    },
+    {
+      concept: "Revolución Gloriosa",
+      clues: [
+        "Movimiento político inglés de 1688 que puso un límite definitivo al poder absoluto de la Corona.",
+        "Logró destituir al rey Jacobo II sin derramar sangre gracias a la acción del Parlamento.",
+        "Obligó a los nuevos monarcas a firmar la Declaración de Derechos (Bill of Rights), inaugurando la monarquía parlamentaria."
+      ]
+    },
+    {
+      concept: "John Locke",
+      clues: [
+        "Pensador inglés que afirmó que la mente humana al nacer es como una hoja en blanco que se llena mediante la experiencia.",
+        "Defendió que todas las personas nacen iguales y poseen derechos naturales inalienables a la vida, la libertad y la propiedad.",
+        "Sostuvo que si un gobernante abusa y rompe el acuerdo civil, el pueblo tiene derecho a retirarle su apoyo y elegir a otro."
+      ]
+    },
+    {
+      concept: "Voltaire",
+      clues: [
+        "Escritor francés de estilo irónico que fue encarcelado dos veces en la Bastilla por burlarse de la nobleza y los abusos del poder.",
+        "Combatió la tortura y el fanatismo religioso, defendiendo la libertad de expresión y la separación entre Iglesia y Estado.",
+        "Autor de la frase: «Juzga a un hombre por sus preguntas más que por sus respuestas»."
+      ]
+    },
+    {
+      concept: "La Enciclopedia",
+      clues: [
+        "Obra monumental de 28 tomos publicada durante más de dos décadas con la participación de más de cien colaboradores.",
+        "Fue impulsada por Denis Diderot y el matemático D'Alembert a pesar de la censura y prohibiciones oficiales.",
+        "Su meta fue reunir ordenadamente las ciencias, las artes y los oficios para vencer la ignorancia y difundir la razón."
+      ]
+    },
+    {
+      concept: "Idea de Progreso",
+      clues: [
+        "Nueva concepción moderna del tiempo que rompió con el eterno retorno antiguo y el providencialismo medieval.",
+        "Secularizó el futuro al representarlo como una línea ascendente e infinita construida por el ser humano mediante ciencia y educación.",
+        "El Marqués de Condorcet afirmó en 1795 que el perfeccionamiento de las facultades humanas no tenía límites."
+      ]
+    }
+  ];
+
+  const R2_DISTRACTORS = [
+    "Leyes suntuarias",
+    "Oliver Cromwell",
+    "Jean-Jacques Rousseau",
+    "Immanuel Kant"
+  ];
+
+  let r2Queue = [], r2CurrentIdx = 0, r2ClueLevel = 1, r2UsedConcepts = new Set(), r2BankOrder = [];
+
+  function initReto2() {
+    r2Queue = isTeacherViewActive() ? R2_DATA.slice() : shuffle(R2_DATA);
+    r2CurrentIdx = 0; r2ClueLevel = 1; r2UsedConcepts = new Set();
+    r2BankOrder = shuffle(R2_DATA.map(d => d.concept).concat(R2_DISTRACTORS));
+    renderR2ConceptBank();
+    renderR2Question(false);
+  }
+
+  function restoreReto2(s) {
+    if (!s || !s.queue || !s.queue.length) { initReto2(); return; }
+    r2Queue = s.queue; r2CurrentIdx = s.idx || 0; r2ClueLevel = s.clueLevel || 1;
+    r2UsedConcepts = new Set(s.used || []);
+    r2BankOrder = (s.bankOrder && s.bankOrder.length) ? s.bankOrder : R2_DATA.map(d => d.concept).concat(R2_DISTRACTORS);
+    renderR2ConceptBank();
+    renderR2Question(true);
+  }
+
+  function renderR2ConceptBank() {
+    const bank = document.getElementById("r2ConceptBank");
+    bank.innerHTML = "";
+    r2BankOrder.forEach(concept => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "concept-pill" + (r2UsedConcepts.has(concept) ? " used" : "");
+      btn.textContent = concept;
+      btn.dataset.concept = concept;
+      btn.onclick = () => selectR2Concept(concept, btn);
+      bank.appendChild(btn);
+    });
+  }
+
+  function renderR2Question(preserve) {
+    if (r2CurrentIdx >= r2Queue.length) {
+      document.getElementById("r2CluesContainer").innerHTML = `<div class="alert-msg alert-success">Completaste las 16 identificaciones.</div>`;
+      document.getElementById("btnMoreClue").classList.add("hidden");
+      document.getElementById("btnNextR2").classList.remove("hidden");
+      applyTeacherOverlayR2();
+      return;
+    }
+    if (!preserve) r2ClueLevel = isTeacherViewActive() ? 3 : 1;
+    document.getElementById("r2Index").textContent = r2CurrentIdx + 1;
+    document.getElementById("r2Feedback").classList.add("hidden");
+    const btnMore = document.getElementById("btnMoreClue");
+    btnMore.classList.remove("hidden");
+    btnMore.disabled = (r2ClueLevel >= 3);
+    btnMore.textContent = r2ClueLevel === 1 ? "Solicitar pista 2 (70 pts)" : (r2ClueLevel === 2 ? "Solicitar pista 3 (40 pts)" : "Todas las pistas mostradas");
+    renderR2Clues();
+    applyTeacherOverlayR2();
+  }
+
+  function applyTeacherOverlayR2() {
+    const hint = document.getElementById("teacherHintR2");
+    document.getElementById("btnTeacherR2Prev").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnTeacherR2Next").classList.toggle("hidden", !teacherMode);
+    document.querySelectorAll("#r2ConceptBank .concept-pill").forEach(b => b.classList.remove("teacher-target"));
+    document.getElementById("btnNextR2").classList.toggle("hidden", !teacherMode && r2CurrentIdx < r2Queue.length);
+
+    if (isTeacherViewActive() && r2CurrentIdx < r2Queue.length) {
+      const target = r2Queue[r2CurrentIdx].concept;
+      hint.innerHTML = `<strong>Respuesta (${r2CurrentIdx + 1}/16):</strong> ${escapeHtml(target)}`;
+      hint.classList.remove("hidden");
+      document.querySelectorAll("#r2ConceptBank .concept-pill").forEach(b => {
+        if (b.dataset.concept === target) b.classList.add("teacher-target");
+      });
+      if (r2ClueLevel < 3) { r2ClueLevel = 3; renderR2Clues(); }
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function teacherNavR2(delta) {
+    r2CurrentIdx = Math.max(0, Math.min(r2Queue.length - 1, r2CurrentIdx + delta));
+    renderR2Question(false);
+  }
+
+  function renderR2Clues() {
+    const item = r2Queue[r2CurrentIdx];
+    const container = document.getElementById("r2CluesContainer");
+    container.innerHTML = "";
+    for (let i = 0; i < r2ClueLevel; i++) {
+      const box = document.createElement("div");
+      box.className = "clue-box";
+      box.innerHTML = `<span class="clue-badge">Pista ${i + 1} de 3</span>${item.clues[i]}`;
+      container.appendChild(box);
+    }
+  }
+
+  function revealNextClue() {
+    if (r2ClueLevel >= 3) return;
+    r2ClueLevel++;
+    renderR2Clues();
+    const btnMore = document.getElementById("btnMoreClue");
+    if (r2ClueLevel === 2) btnMore.textContent = "Solicitar pista 3 (40 pts)";
+    else { btnMore.textContent = "Todas las pistas mostradas"; btnMore.disabled = true; }
+    saveActiveProgress();
+  }
+
+  function selectR2Concept(concept, btnEl) {
+    if (r2CurrentIdx >= r2Queue.length) return;
+    const target = r2Queue[r2CurrentIdx].concept;
+    const fb = document.getElementById("r2Feedback");
+    if (concept === target) {
+      const pts = r2ClueLevel === 1 ? 100 : (r2ClueLevel === 2 ? 70 : 40);
+      addScore(pts);
+      r2UsedConcepts.add(concept);
+      btnEl.classList.add("used");
+      fb.textContent = `Correcto: "${target}" (+${pts} pts).`;
+      fb.className = "alert-msg alert-success";
+      fb.classList.remove("hidden");
+      r2CurrentIdx++;
+      r2ClueLevel = 1;
+      saveActiveProgress();
+      setTimeout(() => renderR2Question(false), 700);
+    } else {
+      addScore(-20);
+      saveActiveProgress();
+      fb.textContent = `"${concept}" no corresponde (-20 pts).`;
+      fb.className = "alert-msg alert-error";
+      fb.classList.remove("hidden");
+    }
+  }
+
+  /* =========================================================
+     RETO 3: ORDENAMIENTO CRONOLÓGICO (12 EVENTOS SIN FECHAS)
+  ========================================================= */
+  const R3_EVENTS = [
+    { id: 1, year: "1215", text: "El rey Juan de Inglaterra firma la Carta Magna, comprometiéndose a consultar a los nobles antes de gobernar." },
+    { id: 2, year: "1450–1453", text: "Invención de la imprenta de Gutenberg y caída de Constantinopla en manos del Imperio otomano." },
+    { id: 3, year: "1486", text: "Giovanni Pico della Mirandola redacta el «Discurso sobre la dignidad del hombre» defendiendo la libertad humana." },
+    { id: 4, year: "1494", text: "Castilla y Portugal firman el Tratado de Tordesillas para dividirse el Atlántico y las tierras por explorar." },
+    { id: 5, year: "1602", text: "Creación de la Compañía Neerlandesa de las Indias Orientales (VOC) y apertura de la Bolsa de Ámsterdam." },
+    { id: 6, year: "1636–1637", text: "Auge especulativo y desplome repentino de la burbuja económica conocida como la Tulipomanía en Holanda." },
+    { id: 7, year: "1643", text: "Ascenso al trono de Francia del niño Luis XIV, poco después de la muerte del cardenal Richelieu." },
+    { id: 8, year: "1649", text: "Decapitación del rey Carlos I tras su choque con el Parlamento inglés y ascenso de Oliver Cromwell como protector." },
+    { id: 9, year: "1651", text: "Publicación del «Leviatán» de Thomas Hobbes y aprobación de las Actas de Navegación por Inglaterra." },
+    { id: 10, year: "1667", text: "Tratado de Breda: Holanda cede Nueva Ámsterdam a Inglaterra a cambio de la isla de Run y la nuez moscada." },
+    { id: 11, year: "1688", text: "Revolución Gloriosa en Inglaterra y firma de la Declaración de Derechos que consolida la monarquía parlamentaria." },
+    { id: 12, year: "1784–1795", text: "Immanuel Kant publica «¿Qué es la Ilustración?» y Condorcet formula la idea moderna de progreso indefinido." }
+  ];
+
+  let r3Pool = [], r3Slots = Array(12).fill(null), r3Checked = false;
+
+  function initReto3() {
+    r3Pool = shuffle(R3_EVENTS);
+    r3Slots = Array(12).fill(null);
+    r3Checked = false;
+    document.getElementById("btnCheckChrono").classList.remove("hidden");
+    document.getElementById("r3Feedback").classList.add("hidden");
+    renderReto3();
+    applyTeacherOverlayR3();
+  }
+
+  function restoreReto3(s) {
+    if (!s || !Array.isArray(s.slots) || s.slots.length !== 12) { initReto3(); return; }
+    r3Pool = s.pool || []; r3Slots = s.slots; r3Checked = !!s.checked;
+    document.getElementById("btnCheckChrono").classList.toggle("hidden", r3Checked);
+    document.getElementById("r3Feedback").classList.add("hidden");
+    renderReto3();
+    applyTeacherOverlayR3();
+  }
+
+  function applyTeacherOverlayR3() {
+    const hint = document.getElementById("teacherHintR3");
+    document.getElementById("btnTeacherAutoChrono").classList.toggle("hidden", !isTeacherViewActive() || r3Checked);
+    document.getElementById("btnNextR3").classList.toggle("hidden", !teacherMode && !r3Checked);
+    if (isTeacherViewActive()) {
+      const listHtml = R3_EVENTS.map(e => `<strong>${e.id}. [${e.year}]</strong> ${escapeHtml(e.text)}`).join("<br/>");
+      hint.innerHTML = `<strong>Secuencia correcta (Vista Profesor):</strong><br/>${listHtml}`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function teacherAutoFillChrono() {
+    r3Pool = [];
+    r3Slots = R3_EVENTS.slice();
+    renderReto3();
+  }
+
+  function renderReto3() {
+    const poolEl = document.getElementById("chronoPool");
+    const slotsEl = document.getElementById("chronoSlots");
+    poolEl.innerHTML = "";
+    slotsEl.innerHTML = "";
+
+    r3Pool.forEach(ev => {
+      const div = document.createElement("div");
+      div.className = "chrono-item";
+      const teacherNum = isTeacherViewActive() ? `<strong>(#${ev.id})</strong> ` : "";
+      div.innerHTML = `<span>${teacherNum}${ev.text}</span><span style="color:var(--ink-muted);">+</span>`;
+      if (!r3Checked) div.onclick = () => placeInNextSlot(ev.id);
+      poolEl.appendChild(div);
+    });
+
+    r3Slots.forEach((ev, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "chrono-slot" + (ev ? " filled" : "");
+      if (r3Checked && ev) slot.classList.add(ev.id === idx + 1 ? "correct" : "wrong");
+      if (ev) {
+        const yearTag = r3Checked ? `<strong>[${ev.year}]</strong> ` : "";
+        slot.innerHTML = `<span><strong>${idx + 1}.</strong> ${yearTag}${ev.text}</span>${!r3Checked ? '<span style="color:var(--accent-red);">✕</span>' : ''}`;
+        if (!r3Checked) slot.onclick = () => removeFromSlot(idx);
+      } else {
+        slot.innerHTML = `<span style="color:#9ca3af;">Posición ${idx + 1}</span>`;
+      }
+      slotsEl.appendChild(slot);
+    });
+  }
+
+  function placeInNextSlot(evId) {
+    const emptyIdx = r3Slots.findIndex(s => s === null);
+    if (emptyIdx === -1) return;
+    const itemIdx = r3Pool.findIndex(e => e.id === evId);
+    if (itemIdx === -1) return;
+    r3Slots[emptyIdx] = r3Pool.splice(itemIdx, 1)[0];
+    renderReto3();
+    saveActiveProgress();
+  }
+
+  function removeFromSlot(slotIdx) {
+    const ev = r3Slots[slotIdx];
+    if (!ev) return;
+    r3Slots[slotIdx] = null;
+    r3Pool.push(ev);
+    renderReto3();
+    saveActiveProgress();
+  }
+
+  function checkChronology() {
+    const fb = document.getElementById("r3Feedback");
+    if (r3Slots.some(s => s === null)) {
+      fb.textContent = "Coloca los 12 acontecimientos antes de verificar.";
+      fb.className = "alert-msg alert-error";
+      fb.classList.remove("hidden");
+      return;
+    }
+    r3Checked = true;
+    let correctCount = 0;
+    r3Slots.forEach((ev, idx) => { if (ev.id === idx + 1) correctCount++; });
+    const pts = correctCount * 40;
+    addScore(pts);
+    renderReto3();
+    applyTeacherOverlayR3();
+    saveActiveProgress();
+    fb.innerHTML = `Lograste <strong>${correctCount} de 12</strong> posiciones exactas (+${pts} pts).`;
+    fb.className = `alert-msg ${correctCount >= 8 ? "alert-success" : "alert-info"}`;
+    fb.classList.remove("hidden");
+    document.getElementById("btnCheckChrono").classList.add("hidden");
+    document.getElementById("btnNextR3").classList.remove("hidden");
+  }
+
+  /* =========================================================
+     RETO 4: MINIJUEGO ARCADE 1 — TRAVESÍA OCEÁNICA (ESCAPE EN BARCO)
+     4 carriles, 2 minutos, 4 etapas progresivas
+  ========================================================= */
+  const SHIP_DURATION = 120;
+  const SHIP_LANES = 4;
+  const SHIP_PHASES = [
+    { name: "Etapa I (Siglo XV): Ruta de las Especias", coast: "#173c56", sea: "#1e5173", wave: "rgba(255,255,255,0.22)", baseSpeed: 210, spawnInterval: 0.72, multiChance: 0.14 },
+    { name: "Etapa II (Siglo XVI): Travesía Atlántica", coast: "#134252", sea: "#196175", wave: "rgba(255,255,255,0.26)", baseSpeed: 260, spawnInterval: 0.58, multiChance: 0.28 },
+    { name: "Etapa III (Siglo XVII): Bloqueo y Actas de Navegación", coast: "#1e2f42", sea: "#28435e", wave: "rgba(226,232,240,0.28)", baseSpeed: 315, spawnInterval: 0.48, multiChance: 0.44 },
+    { name: "Etapa IV (Siglo XVIII): Mares de la Ilustración", coast: "#13223b", sea: "#1b3358", wave: "rgba(253,224,71,0.25)", baseSpeed: 365, spawnInterval: 0.40, multiChance: 0.58 }
+  ];
+
+  let shipAnimId = null, shipRunning = false, shipFinished = false, shipLane = 1, shipLives = 4;
+  let shipLoot = 0, shipElapsed = 0, shipCheckpointProgress = 0, shipCheckpointLoot = 0, shipLastCheckpointStep = 0;
+  let shipEntities = [], shipPopups = [], shipWaveOffset = 0, shipInvuln = 0, shipSpawnTimer = 0, shipLastTime = 0;
+  let shipCurrentPhaseIdx = 0, shipPhaseBannerTimer = 0;
+
+  function getShipPhaseIdx(pct) { return pct < 25 ? 0 : (pct < 50 ? 1 : (pct < 75 ? 2 : 3)); }
+
+  function initReto4() {
+    cancelAnimationFrame(shipAnimId);
+    shipRunning = false; shipFinished = false; shipLane = 1; shipLives = 4;
+    shipLoot = 0; shipElapsed = 0; shipCheckpointProgress = 0; shipCheckpointLoot = 0; shipLastCheckpointStep = 0;
+    shipEntities = []; shipPopups = []; shipInvuln = 0; shipCurrentPhaseIdx = 0; shipPhaseBannerTimer = 0;
+    updateShipEscapeHUD();
+    document.getElementById("btnStartShipEscape").disabled = false;
+    document.getElementById("btnStartShipEscape").textContent = "Zarpar";
+    document.getElementById("r4Feedback").classList.add("hidden");
+    const nextBtn = document.getElementById("btnNextR4");
+    nextBtn.onclick = () => goToStage(5);
+    drawShipEscapeFrame();
+    applyTeacherOverlayR4();
+  }
+
+  function restoreReto4(s) {
+    initReto4();
+    if (!s) return;
+    shipCheckpointProgress = s.checkpointProgress || 0;
+    shipCheckpointLoot = s.checkpointLoot || 0;
+    shipFinished = !!s.finished;
+    shipElapsed = (shipCheckpointProgress / 100) * SHIP_DURATION;
+    shipLoot = shipCheckpointLoot;
+    shipLastCheckpointStep = Math.floor(shipCheckpointProgress / 10);
+    shipCurrentPhaseIdx = getShipPhaseIdx(shipCheckpointProgress);
+    updateShipEscapeHUD();
+    drawShipEscapeFrame();
+    if (shipFinished) {
+      document.getElementById("btnStartShipEscape").textContent = "Completado ✔";
+      document.getElementById("btnStartShipEscape").disabled = true;
+      document.getElementById("btnNextR4").classList.remove("hidden");
+    } else if (shipCheckpointProgress > 0) {
+      document.getElementById("btnStartShipEscape").textContent = `Reanudar (${Math.floor(shipCheckpointProgress)}%)`;
+    }
+  }
+
+  function applyTeacherOverlayR4() {
+    const hint = document.getElementById("teacherHintR4");
+    document.getElementById("btnNextR4").classList.toggle("hidden", !teacherMode && !shipFinished);
+    if (isTeacherViewActive()) {
+      hint.innerHTML = `<strong>Vista Profesor:</strong> Minijuego de escape marítimo en 4 carriles (2 min, 4 etapas). Puedes probarlo o avanzar.`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function updateShipEscapeHUD() {
+    const pct = Math.min(100, (shipElapsed / SHIP_DURATION) * 100);
+    const rem = Math.max(0, SHIP_DURATION - shipElapsed);
+    document.getElementById("shipLives").textContent = shipLives > 0 ? "❤️".repeat(shipLives) : "💔";
+    document.getElementById("shipTimeLeft").textContent = formatTime(Math.ceil(rem));
+    document.getElementById("shipProgress").textContent = Math.floor(pct);
+    document.getElementById("shipScore").textContent = shipLoot;
+    document.getElementById("shipPhaseLabel").textContent = SHIP_PHASES[shipCurrentPhaseIdx].name;
+  }
+
+  function startShipEscapeGame() {
+    if (shipRunning || shipFinished) return;
+    shipLane = 1; shipLives = 4;
+    shipElapsed = (shipCheckpointProgress / 100) * SHIP_DURATION;
+    shipLoot = shipCheckpointLoot;
+    shipEntities = []; shipPopups = []; shipInvuln = 0; shipSpawnTimer = 0;
+    shipCurrentPhaseIdx = getShipPhaseIdx(shipCheckpointProgress);
+    shipPhaseBannerTimer = 2.6;
+    shipRunning = true;
+    shipLastTime = performance.now();
+    updateShipEscapeHUD();
+    document.getElementById("btnStartShipEscape").disabled = true;
+    document.getElementById("btnStartShipEscape").textContent = "Navegando...";
+    document.getElementById("r4Feedback").classList.add("hidden");
+    if (!teacherMode) document.getElementById("btnNextR4").classList.add("hidden");
+    shipAnimId = requestAnimationFrame(shipEscapeLoop);
+  }
+
+  function moveEscapeShip(dir) {
+    if (shipRunning) shipLane = Math.max(0, Math.min(SHIP_LANES - 1, shipLane + dir));
+  }
+
+  document.getElementById("shipEscapeCanvas").addEventListener("pointerdown", (e) => {
+    if (!shipRunning) return;
+    const rect = e.target.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    const seaStart = 44 / 500, seaEnd = 456 / 500;
+    const norm = Math.max(0, Math.min(0.999, (relX - seaStart) / (seaEnd - seaStart)));
+    shipLane = Math.floor(norm * SHIP_LANES);
+  });
+
+  function spawnShipEscapeWave(phase) {
+    const obstacles = ["reef", "storm", "pirate", "mine"];
+    const pickObs = () => obstacles[Math.floor(Math.random() * (shipCurrentPhaseIdx >= 1 ? obstacles.length : 2))];
+    if (Math.random() < phase.multiChance) {
+      const safeLane = Math.floor(Math.random() * SHIP_LANES);
+      const blockCount = shipCurrentPhaseIdx >= 2 && Math.random() < 0.55 ? 3 : 2;
+      const otherLanes = shuffle([0, 1, 2, 3].filter(l => l !== safeLane)).slice(0, blockCount);
+      otherLanes.forEach(l => shipEntities.push({ lane: l, y: -35, type: pickObs() }));
+      if (Math.random() < 0.52) {
+        shipEntities.push({ lane: safeLane, y: -35, type: Math.random() < 0.42 ? "spice" : "compass" });
+      }
+    } else {
+      const lane = Math.floor(Math.random() * SHIP_LANES);
+      const roll = Math.random();
+      let type = "compass";
+      if (roll < 0.48) type = pickObs();
+      else if (roll < 0.72) type = "compass";
+      else if (roll < 0.86) type = "coin";
+      else if (roll < 0.96) type = "spice";
+      else type = (shipLives < 4) ? "map" : "spice";
+      shipEntities.push({ lane, y: -35, type });
+    }
+  }
+
+  function shipEscapeLoop(ts) {
+    if (!shipRunning) return;
+    const dt = Math.min(0.05, (ts - shipLastTime) / 1000);
+    shipLastTime = ts;
+    shipElapsed = Math.min(SHIP_DURATION, shipElapsed + dt);
+    const pct = (shipElapsed / SHIP_DURATION) * 100;
+    const newPhaseIdx = getShipPhaseIdx(pct);
+    if (newPhaseIdx !== shipCurrentPhaseIdx) { shipCurrentPhaseIdx = newPhaseIdx; shipPhaseBannerTimer = 3.0; }
+
+    const step10 = Math.floor(pct / 10);
+    if (step10 > shipLastCheckpointStep && step10 < 10) {
+      shipLastCheckpointStep = step10;
+      shipCheckpointProgress = step10 * 10;
+      shipCheckpointLoot = shipLoot;
+      saveActiveProgress();
+    }
+
+    const phase = SHIP_PHASES[shipCurrentPhaseIdx];
+    const speed = phase.baseSpeed + (pct % 25) * 1.6;
+    shipWaveOffset = (shipWaveOffset + dt * speed) % 46;
+    if (shipInvuln > 0) shipInvuln -= dt;
+    if (shipPhaseBannerTimer > 0) shipPhaseBannerTimer -= dt;
+
+    shipSpawnTimer += dt;
+    if (shipSpawnTimer >= phase.spawnInterval) { shipSpawnTimer = 0; spawnShipEscapeWave(phase); }
+
+    const playerY = 325;
+    for (let i = shipEntities.length - 1; i >= 0; i--) {
+      const ent = shipEntities[i];
+      ent.y += speed * dt;
+      if (ent.lane === shipLane && Math.abs(ent.y - playerY) < 34) {
+        if (ent.type === "compass") { shipLoot += 25; shipPopups.push({ lane: ent.lane, y: playerY - 22, text: "+25", color: "#fde68a", life: 0.8 }); shipEntities.splice(i, 1); continue; }
+        else if (ent.type === "coin") { shipLoot += 15; shipPopups.push({ lane: ent.lane, y: playerY - 22, text: "+15", color: "#fef3c7", life: 0.8 }); shipEntities.splice(i, 1); continue; }
+        else if (ent.type === "spice") { shipLoot += 40; shipPopups.push({ lane: ent.lane, y: playerY - 22, text: "+40", color: "#86efac", life: 0.9 }); shipEntities.splice(i, 1); continue; }
+        else if (ent.type === "map") { shipLives = Math.min(4, shipLives + 1); shipLoot += 20; shipPopups.push({ lane: ent.lane, y: playerY - 22, text: "+1 ❤️", color: "#86efac", life: 1.0 }); shipEntities.splice(i, 1); continue; }
+        else if (shipInvuln <= 0) {
+          shipLives--; shipInvuln = 1.15;
+          shipPopups.push({ lane: ent.lane, y: playerY - 22, text: "-1 ❤️", color: "#fca5a5", life: 0.9 });
+          shipEntities.splice(i, 1);
+          if (shipLives <= 0) { updateShipEscapeHUD(); endShipEscapeGame(false); return; }
+          continue;
+        }
+      }
+      if (ent.y > 420) shipEntities.splice(i, 1);
+    }
+
+    for (let i = shipPopups.length - 1; i >= 0; i--) {
+      shipPopups[i].y -= dt * 45;
+      shipPopups[i].life -= dt;
+      if (shipPopups[i].life <= 0) shipPopups.splice(i, 1);
+    }
+
+    updateShipEscapeHUD();
+    drawShipEscapeFrame();
+    if (shipElapsed >= SHIP_DURATION) { endShipEscapeGame(true); return; }
+    shipAnimId = requestAnimationFrame(shipEscapeLoop);
+  }
+
+  function drawShipEscapeFrame() {
+    const canvas = document.getElementById("shipEscapeCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const phase = SHIP_PHASES[shipCurrentPhaseIdx];
+
+    ctx.fillStyle = phase.coast; ctx.fillRect(0, 0, W, H);
+    const seaX = 44, seaW = W - 88, laneW = seaW / SHIP_LANES;
+    ctx.fillStyle = phase.sea; ctx.fillRect(seaX, 0, seaW, H);
+
+    ctx.font = "18px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (let y = -20; y < H + 50; y += 92) {
+      const yy = (y + shipWaveOffset * 2) % (H + 92) - 20;
+      ctx.fillText("🌊", 22, yy);
+      ctx.fillText("🌊", W - 22, (yy + 46) % (H + 92) - 20);
+    }
+
+    ctx.strokeStyle = phase.wave; ctx.lineWidth = 2;
+    ctx.setLineDash([16, 30]); ctx.lineDashOffset = -shipWaveOffset;
+    for (let i = 1; i < SHIP_LANES; i++) {
+      ctx.beginPath(); ctx.moveTo(seaX + laneW * i, 0); ctx.lineTo(seaX + laneW * i, H); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    ctx.font = "28px sans-serif";
+    const icons = { reef: "🪨", storm: "🌪️", pirate: "🏴‍☠️", mine: "💣", compass: "🧭", coin: "🪙", spice: "🌶️", map: "🗺️" };
+    shipEntities.forEach(ent => ctx.fillText(icons[ent.type] || "🧭", seaX + laneW * ent.lane + laneW / 2, ent.y));
+
+    const px = seaX + laneW * shipLane + laneW / 2, py = 325;
+    if (shipInvuln <= 0 || Math.floor(shipInvuln * 12) % 2 === 0) {
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(px - 10, py + 24); ctx.lineTo(px - 18, py + 44); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px + 10, py + 24); ctx.lineTo(px + 18, py + 44); ctx.stroke();
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.beginPath(); ctx.arc(px, py, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.font = "28px sans-serif"; ctx.fillText("⛵", px, py + 1);
+    }
+
+    ctx.font = "bold 15px sans-serif";
+    shipPopups.forEach(p => { ctx.fillStyle = p.color; ctx.fillText(p.text, seaX + laneW * p.lane + laneW / 2, p.y); });
+
+    if (shipPhaseBannerTimer > 0) {
+      ctx.fillStyle = "rgba(24, 26, 31, 0.9)"; ctx.fillRect(18, 16, W - 36, 40);
+      ctx.strokeStyle = "#eab308"; ctx.lineWidth = 1.5; ctx.strokeRect(18, 16, W - 36, 40);
+      ctx.fillStyle = "#fef08a"; ctx.font = "bold 13px sans-serif"; ctx.fillText(phase.name, W / 2, 36);
+    }
+  }
+
+  function endShipEscapeGame(completed) {
+    shipRunning = false; cancelAnimationFrame(shipAnimId); drawShipEscapeFrame();
+    const fb = document.getElementById("r4Feedback");
+    const btnStart = document.getElementById("btnStartShipEscape");
+    if (completed) {
+      const bonus = shipLives * 40, earned = shipLoot + bonus;
+      if (!shipFinished) { addScore(earned); shipFinished = true; shipCheckpointProgress = 100; shipCheckpointLoot = shipLoot; saveActiveProgress(); }
+      fb.innerHTML = `Travesía completada. Cargamento: ${shipLoot} pts + Bono casco (${bonus} pts) = <strong>+${earned} pts</strong>.`;
+      fb.className = "alert-msg alert-success"; fb.classList.remove("hidden");
+      btnStart.textContent = "Completado ✔"; btnStart.disabled = true;
+      document.getElementById("btnNextR4").classList.remove("hidden");
+    } else {
+      const pct = Math.floor((shipElapsed / SHIP_DURATION) * 100);
+      fb.innerHTML = `Barco averiado al ${pct}%. Puedes reintentar desde tu punto de control (${shipCheckpointProgress}%) o avanzar con ${shipLoot} pts.`;
+      fb.className = "alert-msg alert-error"; fb.classList.remove("hidden");
+      btnStart.textContent = `Reintentar (${shipCheckpointProgress}%)`; btnStart.disabled = false;
+      const nextBtn = document.getElementById("btnNextR4");
+      nextBtn.classList.remove("hidden");
+      nextBtn.onclick = () => { if (!shipFinished) { addScore(shipLoot); shipFinished = true; saveActiveProgress(); } goToStage(5); };
+    }
+  }
+
+  /* =========================================================
+     RETO 5: MINIJUEGO ARCADE 2 — COMBATE EN ALTA MAR (BARCO QUE DISPARA)
+     90 segundos, 3 oleadas progresivas
+  ========================================================= */
+  const CANNON_DURATION = 90;
+  const CANNON_WAVES = [
+    { name: "Oleada I: Defensa de la Flota de Indias", bgTop: "#0f2d46", bgBot: "#1a4d70", spawnEvery: 1.15, enemySpeed: 88, fireChance: 0.0 },
+    { name: "Oleada II: Rivalidad Naval Anglo-Holandesa", bgTop: "#13293d", bgBot: "#1f425e", spawnEvery: 0.90, enemySpeed: 112, fireChance: 0.25 },
+    { name: "Oleada III: Asedio Corsario en el Atlántico", bgTop: "#0f172a", bgBot: "#1e3a5f", spawnEvery: 0.72, enemySpeed: 136, fireChance: 0.42 }
+  ];
+
+  let cannonAnimId = null, cannonRunning = false, cannonFinished = false;
+  let cannonPlayerX = 250, cannonLives = 4, cannonScore = 0, cannonElapsed = 0;
+  let cannonCheckpointProgress = 0, cannonCheckpointScore = 0, cannonLastCheckpointStep = 0;
+  let cannonBullets = [], cannonEnemyBullets = [], cannonEnemies = [], cannonPopups = [];
+  let cannonSpawnTimer = 0, cannonCooldown = 0, cannonInvuln = 0, cannonWaveOffset = 0, cannonLastTime = 0;
+  let cannonWaveIdx = 0, cannonBannerTimer = 0;
+  const cannonKeys = { left: false, right: false };
+
+  function getCannonWaveIdx(pct) { return pct < 34 ? 0 : (pct < 68 ? 1 : 2); }
+
+  function initReto5() {
+    cancelAnimationFrame(cannonAnimId);
+    cannonRunning = false; cannonFinished = false;
+    cannonPlayerX = 250; cannonLives = 4; cannonScore = 0; cannonElapsed = 0;
+    cannonCheckpointProgress = 0; cannonCheckpointScore = 0; cannonLastCheckpointStep = 0;
+    cannonBullets = []; cannonEnemyBullets = []; cannonEnemies = []; cannonPopups = [];
+    cannonSpawnTimer = 0; cannonCooldown = 0; cannonInvuln = 0; cannonWaveIdx = 0; cannonBannerTimer = 0;
+    updateCannonHUD();
+    document.getElementById("btnStartCannon").disabled = false;
+    document.getElementById("btnStartCannon").textContent = "Iniciar combate";
+    document.getElementById("r5Feedback").classList.add("hidden");
+    const nextBtn = document.getElementById("btnNextR5");
+    nextBtn.onclick = () => goToStage(6);
+    drawCannonFrame();
+    applyTeacherOverlayR5();
+  }
+
+  function restoreReto5(s) {
+    initReto5();
+    if (!s) return;
+    cannonCheckpointProgress = s.checkpointProgress || 0;
+    cannonCheckpointScore = s.checkpointScore || 0;
+    cannonFinished = !!s.finished;
+    cannonElapsed = (cannonCheckpointProgress / 100) * CANNON_DURATION;
+    cannonScore = cannonCheckpointScore;
+    cannonLastCheckpointStep = Math.floor(cannonCheckpointProgress / 15);
+    cannonWaveIdx = getCannonWaveIdx(cannonCheckpointProgress);
+    updateCannonHUD();
+    drawCannonFrame();
+    if (cannonFinished) {
+      document.getElementById("btnStartCannon").textContent = "Completado ✔";
+      document.getElementById("btnStartCannon").disabled = true;
+      document.getElementById("btnNextR5").classList.remove("hidden");
+    } else if (cannonCheckpointProgress > 0) {
+      document.getElementById("btnStartCannon").textContent = `Reanudar (${Math.floor(cannonCheckpointProgress)}%)`;
+    }
+  }
+
+  function applyTeacherOverlayR5() {
+    const hint = document.getElementById("teacherHintR5");
+    document.getElementById("btnNextR5").classList.toggle("hidden", !teacherMode && !cannonFinished);
+    if (isTeacherViewActive()) {
+      hint.innerHTML = `<strong>Vista Profesor:</strong> Minijuego de combate naval con cañones (90 s, 3 oleadas). Puedes probarlo o avanzar.`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function updateCannonHUD() {
+    const pct = Math.min(100, (cannonElapsed / CANNON_DURATION) * 100);
+    const rem = Math.max(0, CANNON_DURATION - cannonElapsed);
+    document.getElementById("cannonLives").textContent = cannonLives > 0 ? "❤️".repeat(cannonLives) : "💔";
+    document.getElementById("cannonTimeLeft").textContent = formatTime(Math.ceil(rem));
+    document.getElementById("cannonProgress").textContent = Math.floor(pct);
+    document.getElementById("cannonScore").textContent = cannonScore;
+    document.getElementById("cannonPhaseLabel").textContent = CANNON_WAVES[cannonWaveIdx].name;
+  }
+
+  function startCannonGame() {
+    if (cannonRunning || cannonFinished) return;
+    cannonPlayerX = 250; cannonLives = 4;
+    cannonElapsed = (cannonCheckpointProgress / 100) * CANNON_DURATION;
+    cannonScore = cannonCheckpointScore;
+    cannonBullets = []; cannonEnemyBullets = []; cannonEnemies = []; cannonPopups = [];
+    cannonSpawnTimer = 0.2; cannonCooldown = 0; cannonInvuln = 0;
+    cannonWaveIdx = getCannonWaveIdx(cannonCheckpointProgress);
+    cannonBannerTimer = 2.6;
+    cannonRunning = true;
+    cannonLastTime = performance.now();
+    updateCannonHUD();
+    document.getElementById("btnStartCannon").disabled = true;
+    document.getElementById("btnStartCannon").textContent = "En combate...";
+    document.getElementById("r5Feedback").classList.add("hidden");
+    if (!teacherMode) document.getElementById("btnNextR5").classList.add("hidden");
+    cannonAnimId = requestAnimationFrame(cannonLoop);
+  }
+
+  function firePlayerCannon() {
+    if (!cannonRunning || cannonCooldown > 0) return;
+    cannonBullets.push({ x: cannonPlayerX, y: 332, vy: -460 });
+    cannonCooldown = 0.26;
+  }
+
+  (function bindCannonControls() {
+    const btnL = document.getElementById("btnCannonLeft");
+    const btnR = document.getElementById("btnCannonRight");
+    const startL = (e) => { e.preventDefault(); cannonKeys.left = true; };
+    const stopL = () => { cannonKeys.left = false; };
+    const startR = (e) => { e.preventDefault(); cannonKeys.right = true; };
+    const stopR = () => { cannonKeys.right = false; };
+
+    btnL.addEventListener("pointerdown", startL);
+    btnL.addEventListener("pointerup", stopL);
+    btnL.addEventListener("pointerleave", stopL);
+    btnL.addEventListener("pointercancel", stopL);
+
+    btnR.addEventListener("pointerdown", startR);
+    btnR.addEventListener("pointerup", stopR);
+    btnR.addEventListener("pointerleave", stopR);
+    btnR.addEventListener("pointercancel", stopR);
+
+    const canvas = document.getElementById("cannonCanvas");
+    let dragging = false;
+    const setShipFromPointer = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      cannonPlayerX = Math.max(36, Math.min(canvas.width - 36, x));
+    };
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!cannonRunning) return;
+      dragging = true;
+      setShipFromPointer(e);
+      firePlayerCannon();
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!cannonRunning || !dragging) return;
+      setShipFromPointer(e);
+    });
+    window.addEventListener("pointerup", () => { dragging = false; cannonKeys.left = false; cannonKeys.right = false; });
+  })();
+
+  document.addEventListener("keydown", (e) => {
+    if (currentStage === 4 && shipRunning) {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); moveEscapeShip(-1); }
+      else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); moveEscapeShip(1); }
+    } else if (currentStage === 5 && cannonRunning) {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); cannonKeys.left = true; }
+      else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); cannonKeys.right = true; }
+      else if (e.key === " " || e.key === "ArrowUp" || e.key === "w" || e.key === "W") { e.preventDefault(); firePlayerCannon(); }
+    }
+  });
+  document.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") cannonKeys.left = false;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") cannonKeys.right = false;
+  });
+
+  function spawnCannonEntity(wave) {
+    const x = 44 + Math.random() * (500 - 88);
+    const roll = Math.random();
+    if (roll < 0.14) {
+      cannonEnemies.push({ x, y: -28, type: "supply", hp: 1, maxHp: 1, speed: wave.enemySpeed * 0.9, shootCd: 99 });
+    } else if (roll < 0.56) {
+      cannonEnemies.push({ x, y: -28, type: "brig", hp: 1, maxHp: 1, speed: wave.enemySpeed, shootCd: 1.5 + Math.random() * 1.4 });
+    } else if (roll < 0.82) {
+      cannonEnemies.push({ x, y: -28, type: "galleon", hp: 2, maxHp: 2, speed: wave.enemySpeed * 0.78, shootCd: 1.2 + Math.random() * 1.2 });
+    } else {
+      cannonEnemies.push({ x, y: -28, type: "fireship", hp: 1, maxHp: 1, speed: wave.enemySpeed * 1.38, shootCd: 99 });
+    }
+  }
+
+  function cannonLoop(ts) {
+    if (!cannonRunning) return;
+    const dt = Math.min(0.05, (ts - cannonLastTime) / 1000);
+    cannonLastTime = ts;
+    cannonElapsed = Math.min(CANNON_DURATION, cannonElapsed + dt);
+    const pct = (cannonElapsed / CANNON_DURATION) * 100;
+    const newWaveIdx = getCannonWaveIdx(pct);
+    if (newWaveIdx !== cannonWaveIdx) { cannonWaveIdx = newWaveIdx; cannonBannerTimer = 2.8; }
+
+    const step15 = Math.floor(pct / 15);
+    if (step15 > cannonLastCheckpointStep && step15 < 6) {
+      cannonLastCheckpointStep = step15;
+      cannonCheckpointProgress = step15 * 15;
+      cannonCheckpointScore = cannonScore;
+      saveActiveProgress();
+    }
+
+    const wave = CANNON_WAVES[cannonWaveIdx];
+    cannonWaveOffset = (cannonWaveOffset + dt * 95) % 44;
+    if (cannonCooldown > 0) cannonCooldown -= dt;
+    if (cannonInvuln > 0) cannonInvuln -= dt;
+    if (cannonBannerTimer > 0) cannonBannerTimer -= dt;
+
+    const moveSpeed = 310;
+    if (cannonKeys.left) cannonPlayerX = Math.max(36, cannonPlayerX - moveSpeed * dt);
+    if (cannonKeys.right) cannonPlayerX = Math.min(464, cannonPlayerX + moveSpeed * dt);
+
+    cannonSpawnTimer -= dt;
+    if (cannonSpawnTimer <= 0) {
+      cannonSpawnTimer = wave.spawnEvery;
+      spawnCannonEntity(wave);
+    }
+
+    for (let i = cannonBullets.length - 1; i >= 0; i--) {
+      const b = cannonBullets[i];
+      b.y += b.vy * dt;
+      if (b.y < -15) { cannonBullets.splice(i, 1); continue; }
+
+      let hit = false;
+      for (let j = cannonEnemies.length - 1; j >= 0; j--) {
+        const en = cannonEnemies[j];
+        if (Math.hypot(b.x - en.x, b.y - en.y) < 25) {
+          hit = true;
+          if (en.type === "supply") {
+            cannonScore = Math.max(0, cannonScore - 15);
+            cannonPopups.push({ x: en.x, y: en.y, text: "Aliado -15", color: "#fca5a5", life: 0.9 });
+            cannonEnemies.splice(j, 1);
+          } else {
+            en.hp--;
+            if (en.hp <= 0) {
+              const pts = en.type === "galleon" ? 50 : (en.type === "fireship" ? 35 : 25);
+              cannonScore += pts;
+              cannonPopups.push({ x: en.x, y: en.y, text: `+${pts}`, color: "#fde68a", life: 0.85 });
+              cannonEnemies.splice(j, 1);
+            } else {
+              cannonPopups.push({ x: en.x, y: en.y - 12, text: "Impacto!", color: "#fed7aa", life: 0.55 });
+            }
+          }
+          break;
+        }
+      }
+      if (hit) cannonBullets.splice(i, 1);
+    }
+
+    const playerY = 348;
+    for (let i = cannonEnemyBullets.length - 1; i >= 0; i--) {
+      const eb = cannonEnemyBullets[i];
+      eb.y += eb.vy * dt;
+      if (eb.y > 415) { cannonEnemyBullets.splice(i, 1); continue; }
+      if (cannonInvuln <= 0 && Math.hypot(eb.x - cannonPlayerX, eb.y - playerY) < 24) {
+        cannonLives--; cannonInvuln = 1.15;
+        cannonPopups.push({ x: cannonPlayerX, y: playerY - 24, text: "-1 ❤️", color: "#fca5a5", life: 0.9 });
+        cannonEnemyBullets.splice(i, 1);
+        if (cannonLives <= 0) { updateCannonHUD(); endCannonGame(false); return; }
+      }
+    }
+
+    for (let i = cannonEnemies.length - 1; i >= 0; i--) {
+      const en = cannonEnemies[i];
+      en.y += en.speed * dt;
+
+      if (en.type === "galleon" || en.type === "brig") {
+        en.shootCd -= dt;
+        if (en.shootCd <= 0 && en.y > 30 && en.y < 230) {
+          en.shootCd = 2.0 + Math.random() * 1.4;
+          if (Math.random() < wave.fireChance) {
+            cannonEnemyBullets.push({ x: en.x, y: en.y + 18, vy: 220 + cannonWaveIdx * 30 });
+          }
+        }
+      }
+
+      if (Math.hypot(en.x - cannonPlayerX, en.y - playerY) < 32) {
+        if (en.type === "supply") {
+          cannonScore += 40;
+          if (cannonLives < 4) cannonLives++;
+          cannonPopups.push({ x: cannonPlayerX, y: playerY - 24, text: "+40 / +1 ❤️", color: "#86efac", life: 1.0 });
+          cannonEnemies.splice(i, 1);
+          continue;
+        } else if (cannonInvuln <= 0) {
+          cannonLives--; cannonInvuln = 1.15;
+          cannonPopups.push({ x: cannonPlayerX, y: playerY - 24, text: "-1 ❤️", color: "#fca5a5", life: 0.9 });
+          cannonEnemies.splice(i, 1);
+          if (cannonLives <= 0) { updateCannonHUD(); endCannonGame(false); return; }
+          continue;
+        }
+      }
+
+      if (en.y > 395) {
+        if (en.type !== "supply" && cannonInvuln <= 0) {
+          cannonLives--; cannonInvuln = 0.8;
+          cannonPopups.push({ x: en.x, y: 370, text: "Brecha -1 ❤️", color: "#fca5a5", life: 0.9 });
+          cannonEnemies.splice(i, 1);
+          if (cannonLives <= 0) { updateCannonHUD(); endCannonGame(false); return; }
+        } else {
+          cannonEnemies.splice(i, 1);
+        }
+      }
+    }
+
+    for (let i = cannonPopups.length - 1; i >= 0; i--) {
+      cannonPopups[i].y -= dt * 40;
+      cannonPopups[i].life -= dt;
+      if (cannonPopups[i].life <= 0) cannonPopups.splice(i, 1);
+    }
+
+    updateCannonHUD();
+    drawCannonFrame();
+    if (cannonElapsed >= CANNON_DURATION) { endCannonGame(true); return; }
+    cannonAnimId = requestAnimationFrame(cannonLoop);
+  }
+
+  function drawCannonFrame() {
+    const canvas = document.getElementById("cannonCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const wave = CANNON_WAVES[cannonWaveIdx];
+
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, wave.bgTop);
+    grad.addColorStop(1, wave.bgBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 2;
+    for (let y = -20; y < H + 30; y += 44) {
+      const yy = (y + cannonWaveOffset) % (H + 44) - 20;
+      ctx.beginPath();
+      for (let x = 20; x < W - 20; x += 80) {
+        ctx.moveTo(x, yy);
+        ctx.quadraticCurveTo(x + 20, yy - 6, x + 40, yy);
+      }
+      ctx.stroke();
+    }
+
+    cannonBullets.forEach(b => {
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(b.x, b.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
+      ctx.fillRect(b.x - 2, b.y + 4, 4, 10);
+    });
+
+    cannonEnemyBullets.forEach(eb => {
+      ctx.fillStyle = "#f87171";
+      ctx.beginPath(); ctx.arc(eb.x, eb.y, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fef2f2"; ctx.lineWidth = 1.5; ctx.stroke();
+    });
+
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    cannonEnemies.forEach(en => {
+      if (en.type === "supply") {
+        ctx.fillStyle = "rgba(30, 107, 82, 0.45)";
+        ctx.beginPath(); ctx.arc(en.x, en.y, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#86efac"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.font = "24px sans-serif"; ctx.fillText("📦", en.x, en.y + 1);
+      } else {
+        const icon = en.type === "galleon" ? "🚢" : (en.type === "fireship" ? "💣" : "🏴‍☠️");
+        ctx.font = en.type === "galleon" ? "30px sans-serif" : "26px sans-serif";
+        ctx.fillText(icon, en.x, en.y);
+        if (en.maxHp > 1) {
+          ctx.fillStyle = "rgba(0,0,0,0.45)";
+          ctx.fillRect(en.x - 16, en.y - 24, 32, 5);
+          ctx.fillStyle = en.hp === 2 ? "#f59e0b" : "#ef4444";
+          ctx.fillRect(en.x - 16, en.y - 24, 32 * (en.hp / en.maxHp), 5);
+        }
+      }
+    });
+
+    const px = cannonPlayerX, py = 348;
+    if (cannonInvuln <= 0 || Math.floor(cannonInvuln * 12) % 2 === 0) {
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(px - 3, py - 30, 6, 12);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.beginPath(); ctx.arc(px, py, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.font = "27px sans-serif"; ctx.fillText("⛵", px, py + 1);
+    }
+
+    ctx.font = "bold 14px sans-serif";
+    cannonPopups.forEach(p => { ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y); });
+
+    if (cannonBannerTimer > 0) {
+      ctx.fillStyle = "rgba(24, 26, 31, 0.9)"; ctx.fillRect(18, 16, W - 36, 40);
+      ctx.strokeStyle = "#eab308"; ctx.lineWidth = 1.5; ctx.strokeRect(18, 16, W - 36, 40);
+      ctx.fillStyle = "#fef08a"; ctx.font = "bold 13px sans-serif"; ctx.fillText(wave.name, W / 2, 36);
+    }
+  }
+
+  function endCannonGame(completed) {
+    cannonRunning = false; cancelAnimationFrame(cannonAnimId); drawCannonFrame();
+    const fb = document.getElementById("r5Feedback");
+    const btnStart = document.getElementById("btnStartCannon");
+    if (completed) {
+      const bonus = cannonLives * 45, earned = cannonScore + bonus;
+      if (!cannonFinished) { addScore(earned); cannonFinished = true; cannonCheckpointProgress = 100; cannonCheckpointScore = cannonScore; saveActiveProgress(); }
+      fb.innerHTML = `Flota defendida. Combate: ${cannonScore} pts + Bono casco (${bonus} pts) = <strong>+${earned} pts</strong>.`;
+      fb.className = "alert-msg alert-success"; fb.classList.remove("hidden");
+      btnStart.textContent = "Completado ✔"; btnStart.disabled = true;
+      document.getElementById("btnNextR5").classList.remove("hidden");
+    } else {
+      const pct = Math.floor((cannonElapsed / CANNON_DURATION) * 100);
+      fb.innerHTML = `Fragata hundida al ${pct}%. Puedes reintentar desde tu punto de control (${cannonCheckpointProgress}%) o avanzar con ${cannonScore} pts.`;
+      fb.className = "alert-msg alert-error"; fb.classList.remove("hidden");
+      btnStart.textContent = `Reintentar (${cannonCheckpointProgress}%)`; btnStart.disabled = false;
+      const nextBtn = document.getElementById("btnNextR5");
+      nextBtn.classList.remove("hidden");
+      nextBtn.onclick = () => { if (!cannonFinished) { addScore(cannonScore); cannonFinished = true; saveActiveProgress(); } goToStage(6); };
+    }
+  }
+
+  /* =========================================================
+     RETO 6: VERDADERO O FALSO CONTRARRELOJ (16 ENUNCIADOS, 12 s)
+  ========================================================= */
+  const R6_TIME_LIMIT = 12.0;
+  const R6_STATEMENTS = [
+    { text: "El paso al antropocentrismo en el Renacimiento significó que la población europea abandonó la religión y cerró las iglesias.", answer: false, explain: "Falso: sin abandonar la fe, se confió más en la razón humana y en observar la realidad." },
+    { text: "En el Renacimiento, el uso de chapines altísimos enviaba el mensaje de que una mujer tenía recursos suficientes para no trabajar y contar con sirvientes.", answer: true, explain: "Verdadero: eran una muestra de estatus y ocio de los grupos adinerados." },
+    { text: "La publicación de libros impresos en lenguas locales permitió que personas fuera del clero y las universidades accedieran a la lectura.", answer: true, explain: "Verdadero: además ayudó a unificar los idiomas nacionales." },
+    { text: "Según el mercantilismo, el comercio internacional era un juego en el que todos los reinos ganaban por igual sin necesidad de competir por metales preciosos.", answer: false, explain: "Falso: se creía que la riqueza mundial era limitada y acumular oro implicaba quitárselo a rivales." },
+    { text: "En el siglo XVII, Holanda construyó su poder priorizando puertos estratégicos y transporte marítimo, a diferencia del modelo territorial y tributario español.", answer: true, explain: "Verdadero: Holanda se enfocó en bases comerciales y control del comercio naval." },
+    { text: "En el Tratado de Breda (1667), Holanda prefirió conservar la pequeña isla de Run y el monopolio de la nuez moscada antes que Nueva Ámsterdam.", answer: true, explain: "Verdadero: en ese momento la nuez moscada resultaba más rentable que la actual Nueva York." },
+    { text: "Las colonias del norte de las 13 colonias (Nueva Inglaterra) basaron su economía en enormes plantaciones tropicales de azúcar y tabaco.", answer: false, explain: "Falso: sus inviernos fríos y suelos pobres impulsaron pesca, madera, astilleros y comercio." },
+    { text: "A diferencia de Nueva España, las 13 colonias británicas contaron con asambleas locales que les dieron experiencia gobernándose a sí mismas.", answer: true, explain: "Verdadero: aprobaban leyes e impuestos internos con notable autonomía." },
+    { text: "El desplome de la Tulipomanía en 1637 ocurrió porque una plaga destruyó las cosechas de trigo y la población tuvo que comerse los bulbos.", answer: false, explain: "Falso: estalló cuando en una subasta nadie pagó los precios inflados y el pánico desató ventas masivas." },
+    { text: "La llegada de oro y plata de América permitió a los reyes absolutos pagar ejércitos permanentes y dejar de depender militarmente de la nobleza feudal.", answer: true, explain: "Verdadero: el caudal americano fortaleció la hacienda real y sometió a los señores feudales." },
+    { text: "En la carta a su nieto, Luis XIV le aconsejó rodearse solo de aduladores y desatender los asuntos del Estado para disfrutar de Versalles.", answer: false, explain: "Falso: le recomendó desconfiar de los aduladores, escuchar antes de decidir y dedicarse con rigor al gobierno." },
+    { text: "A diferencia de Thomas Hobbes, John Locke defendió que los ciudadanos pueden sustituir a un gobernante que viole sus derechos naturales.", answer: true, explain: "Verdadero: Locke vinculó la legitimidad del gobierno a la protección de la vida, la libertad y la propiedad." },
+    { text: "Los pensadores ilustrados defendieron la tolerancia religiosa como una solución racional frente al fanatismo y las guerras de religión.", answer: true, explain: "Verdadero: consideraban el fanatismo irracional y fuente de violencia." },
+    { text: "Los filósofos ilustrados reconocieron desde el inicio exactamente los mismos derechos políticos a hombres, mujeres y niñas.", answer: false, explain: "Falso: aunque sentaron un precedente de derechos individuales, excluyeron de la igualdad plena a mujeres y niñas." },
+    { text: "En la Edad Media predominó una visión cíclica del tiempo en la que la humanidad repetía eternamente el pasado sin un final definido.", answer: false, explain: "Falso: la visión cíclica fue propia de la Edad Antigua; la Edad Media concibió un tiempo lineal providencial hacia el Juicio Final." },
+    { text: "Con la Ilustración, el futuro dejó de verse solo como destino o voluntad divina para convertirse en un proyecto humano guiado por la razón y la ciencia.", answer: true, explain: "Verdadero: así nació la concepción moderna del progreso." }
+  ];
+
+  let r6Queue = [], r6Idx = 0, r6TimeLeft = R6_TIME_LIMIT, r6Interval = null, r6Locked = false;
+
+  function initReto6() {
+    r6Queue = isTeacherViewActive() ? R6_STATEMENTS.slice() : shuffle(R6_STATEMENTS);
+    r6Idx = 0;
+    loadR6Item();
+  }
+
+  function restoreReto6(s) {
+    if (!s || !s.queue || !s.queue.length) { initReto6(); return; }
+    r6Queue = s.queue; r6Idx = s.idx || 0;
+    loadR6Item();
+  }
+
+  function startR6Countdown() {
+    clearInterval(r6Interval);
+    r6Interval = setInterval(() => {
+      r6TimeLeft = Math.max(0, r6TimeLeft - 0.1);
+      updateR6TimerUI();
+      if (r6TimeLeft <= 0) { clearInterval(r6Interval); answerR6(null); }
+    }, 100);
+  }
+
+  function loadR6Item() {
+    clearInterval(r6Interval);
+    if (r6Idx >= r6Queue.length) {
+      document.getElementById("r6Statement").textContent = "Completaste los 16 enunciados.";
+      document.getElementById("btnR6True").disabled = true;
+      document.getElementById("btnR6False").disabled = true;
+      document.getElementById("btnR6NextItem").classList.add("hidden");
+      document.getElementById("btnNextR6").classList.remove("hidden");
+      applyTeacherOverlayR6();
+      return;
+    }
+    r6Locked = false; r6TimeLeft = R6_TIME_LIMIT;
+    document.getElementById("r6Index").textContent = r6Idx + 1;
+    document.getElementById("r6Statement").textContent = r6Queue[r6Idx].text;
+    document.getElementById("btnR6True").disabled = false;
+    document.getElementById("btnR6False").disabled = false;
+    document.getElementById("r6Feedback").classList.add("hidden");
+    document.getElementById("btnR6NextItem").classList.add("hidden");
+    updateR6TimerUI();
+    applyTeacherOverlayR6();
+
+    if (isTeacherViewActive()) {
+      document.getElementById("r6TimerText").textContent = "Pausado (Profesor)";
+    } else if (!pendingR6StartAfterInst) {
+      startR6Countdown();
+    }
+  }
+
+  function applyTeacherOverlayR6() {
+    const hint = document.getElementById("teacherHintR6");
+    document.getElementById("btnTeacherR6Prev").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnTeacherR6Next").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnNextR6").classList.toggle("hidden", !teacherMode && r6Idx < r6Queue.length - 1);
+    if (isTeacherViewActive() && r6Idx < r6Queue.length) {
+      const st = r6Queue[r6Idx];
+      hint.innerHTML = `<strong>Respuesta (${r6Idx + 1}/16): ${st.answer ? "VERDADERO" : "FALSO"}</strong> — ${escapeHtml(st.explain)}`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function teacherNavR6(delta) { r6Idx = Math.max(0, Math.min(r6Queue.length - 1, r6Idx + delta)); loadR6Item(); }
+
+  function updateR6TimerUI() {
+    document.getElementById("r6TimerText").textContent = `${Math.ceil(r6TimeLeft)} s`;
+    document.getElementById("r6TimerBar").style.width = `${(r6TimeLeft / R6_TIME_LIMIT) * 100}%`;
+  }
+
+  function answerR6(choice) {
+    if (r6Locked) return;
+    r6Locked = true; clearInterval(r6Interval);
+    document.getElementById("btnR6True").disabled = true;
+    document.getElementById("btnR6False").disabled = true;
+    const item = r6Queue[r6Idx];
+    const fb = document.getElementById("r6Feedback");
+    if (choice === item.answer) {
+      const pts = 30 + (r6TimeLeft > 6 ? 15 : 0);
+      addScore(pts);
+      fb.textContent = `Correcto (+${pts} pts). ${item.explain}`;
+      fb.className = "alert-msg alert-success";
+    } else if (choice === null) {
+      addScore(-10);
+      fb.textContent = `Tiempo agotado (-10 pts). ${item.explain}`;
+      fb.className = "alert-msg alert-error";
+    } else {
+      addScore(-10);
+      fb.textContent = `Incorrecto (-10 pts). ${item.explain}`;
+      fb.className = "alert-msg alert-error";
+    }
+    fb.classList.remove("hidden");
+    const savedIdx = r6Idx; r6Idx = savedIdx + 1; saveActiveProgress(); r6Idx = savedIdx;
+    if (r6Idx < r6Queue.length - 1) document.getElementById("btnR6NextItem").classList.remove("hidden");
+    else document.getElementById("btnNextR6").classList.remove("hidden");
+  }
+
+  function nextR6Item() { r6Idx++; loadR6Item(); }
+
+  /* =========================================================
+     RETO 7: CLASIFICACIÓN ANALÍTICA (16 CASOS, 5 CATEGORÍAS)
+  ========================================================= */
+  const R7_CARDS = [
+    {
+      text: "Un banquero florentino contrata a un escultor famoso para embellecer la plaza de su ciudad y demostrar que su linaje mercantil posee tanta distinción como los antiguos condes.",
+      cat: "renacimiento"
+    },
+    {
+      text: "Un taller alemán reproduce en pocas semanas cientos de ejemplares de un tratado médico traducido al idioma local, corrigiendo errores acumulados por copistas durante siglos.",
+      cat: "renacimiento"
+    },
+    {
+      text: "Un retratista abandona las figuras rígidas e idénticas para pintar con proporciones reales el gesto único y la vestimenta cambiante de un comerciante.",
+      cat: "renacimiento"
+    },
+    {
+      text: "Un ministro aconseja elevar aranceles a las telas extranjeras y prohibir que las colonias instalen manufacturas propias para evitar que el oro abandone el reino.",
+      cat: "mercantilismo"
+    },
+    {
+      text: "En una taberna de Ámsterdam, dos personas negocian contratos por mercancías que todavía no existen, movidas solo por la codicia de revenderlos más caros antes de que llegue el miedo.",
+      cat: "mercantilismo"
+    },
+    {
+      text: "Un cronista describe a las sociedades de otros continentes como atrasadas simplemente porque no comparten las instituciones ni las costumbres occidentales.",
+      cat: "mercantilismo"
+    },
+    {
+      text: "Para costear una expedición marítima de varios años sin arruinar a un solo mercader, decenas de socios compran participaciones que luego pueden vender a terceros en el mercado.",
+      cat: "mercantilismo"
+    },
+    {
+      text: "En una colonia con suelos fértiles para cereales y puertos activos conviven colonos de diversos orígenes europeos y credos religiosos que producen trigo para toda la costa.",
+      cat: "atlantico"
+    },
+    {
+      text: "En una factoría fortificada de la costa africana, barcos europeos intercambian armas y telas por prisioneros capturados en el interior para embarcarlos hacia las plantaciones del Caribe.",
+      cat: "atlantico"
+    },
+    {
+      text: "Una comunidad de creyentes perseguidos en Europa funda un asentamiento en Norteamérica con su propia asamblea local para debatir impuestos y practicar su fe.",
+      cat: "atlantico"
+    },
+    {
+      text: "Antiguos duques que antes comandaban tropas propias compiten ahora por el privilegio de sostener la manga de la camisa del rey durante el ceremonial matutino en el palacio.",
+      cat: "absolutismo"
+    },
+    {
+      text: "Un tratado político advierte que sin una autoridad suprema capaz de imponer orden, los seres humanos caerán en una guerra permanente donde el más fuerte destruye al más débil.",
+      cat: "absolutismo"
+    },
+    {
+      text: "Una asamblea de nobles y comerciantes exige a los nuevos monarcas firmar un documento que les impida crear leyes o cobrar tributos sin consentimiento legislativo.",
+      cat: "absolutismo"
+    },
+    {
+      text: "Un grupo de redactores documenta durante veinte años desde leyes astronómicas hasta el oficio de fabricar vidrio y papel, desafiando la censura para combatir la superstición.",
+      cat: "ilustracion"
+    },
+    {
+      text: "Una pintura muestra a varios espectadores alrededor de una vela encendida observando un experimento científico con una bomba de vacío para comprender un fenómeno natural.",
+      cat: "ilustracion"
+    },
+    {
+      text: "Un ensayista rechaza que la humanidad esté atrapada en ciclos eternos o aguardando pasivamente el fin del mundo, y sostiene que la educación permitirá mejorar indefinidamente la sociedad.",
+      cat: "ilustracion"
+    }
+  ];
+
+  const R7_LABELS = {
+    renacimiento: "Renacimiento, Humanismo e Imprenta",
+    mercantilismo: "Mercantilismo, Finanzas y Eurocentrismo",
+    atlantico: "13 Colonias y Mundo Atlántico",
+    absolutismo: "Absolutismo y Parlamentarismo",
+    ilustracion: "Ilustración e Idea de Progreso"
+  };
+
+  let r7Queue = [], r7Idx = 0, r7Locked = false;
+
+  function initReto7() {
+    r7Queue = isTeacherViewActive() ? R7_CARDS.slice() : shuffle(R7_CARDS);
+    r7Idx = 0;
+    loadR7Item();
+  }
+
+  function restoreReto7(s) {
+    if (!s || !s.queue || !s.queue.length) { initReto7(); return; }
+    r7Queue = s.queue; r7Idx = s.idx || 0;
+    loadR7Item();
+  }
+
+  function loadR7Item() {
+    if (r7Idx >= r7Queue.length) {
+      document.getElementById("r7Statement").textContent = "Completaste los 16 casos analíticos.";
+      Array.from(document.getElementById("r7Buttons").children).forEach(b => b.disabled = true);
+      document.getElementById("btnR7NextItem").classList.add("hidden");
+      document.getElementById("btnNextR7").classList.remove("hidden");
+      applyTeacherOverlayR7();
+      return;
+    }
+    r7Locked = false;
+    document.getElementById("r7Index").textContent = r7Idx + 1;
+    document.getElementById("r7Statement").textContent = r7Queue[r7Idx].text;
+    document.getElementById("r7Feedback").classList.add("hidden");
+    document.getElementById("btnR7NextItem").classList.add("hidden");
+    Array.from(document.getElementById("r7Buttons").children).forEach(b => b.disabled = false);
+    applyTeacherOverlayR7();
+  }
+
+  function applyTeacherOverlayR7() {
+    const hint = document.getElementById("teacherHintR7");
+    document.getElementById("btnTeacherR7Prev").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnTeacherR7Next").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnNextR7").classList.toggle("hidden", !teacherMode && r7Idx < r7Queue.length - 1);
+    if (isTeacherViewActive() && r7Idx < r7Queue.length) {
+      hint.innerHTML = `<strong>Categoría (${r7Idx + 1}/16):</strong> ${R7_LABELS[r7Queue[r7Idx].cat]}`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function teacherNavR7(delta) { r7Idx = Math.max(0, Math.min(r7Queue.length - 1, r7Idx + delta)); loadR7Item(); }
+
+  function answerR7(selectedCat) {
+    if (r7Locked) return;
+    r7Locked = true;
+    Array.from(document.getElementById("r7Buttons").children).forEach(b => b.disabled = true);
+    const item = r7Queue[r7Idx];
+    const fb = document.getElementById("r7Feedback");
+    if (selectedCat === item.cat) {
+      addScore(40);
+      fb.textContent = `Correcto: ${R7_LABELS[item.cat]} (+40 pts).`;
+      fb.className = "alert-msg alert-success";
+    } else {
+      addScore(-10);
+      fb.textContent = `Incorrecto (-10 pts). Corresponde a "${R7_LABELS[item.cat]}".`;
+      fb.className = "alert-msg alert-error";
+    }
+    fb.classList.remove("hidden");
+    const savedIdx = r7Idx; r7Idx = savedIdx + 1; saveActiveProgress(); r7Idx = savedIdx;
+    if (r7Idx < r7Queue.length - 1) document.getElementById("btnR7NextItem").classList.remove("hidden");
+    else document.getElementById("btnNextR7").classList.remove("hidden");
+  }
+
+  function nextR7Item() { r7Idx++; loadR7Item(); }
+
+  /* =========================================================
+     RETO 8: RELACIÓN DE COLUMNAS (14 PARES)
+  ========================================================= */
+  const R8_PAIRS = [
+    { id: 1, left: "Pico della Mirandola", right: "Defendió que el ser humano no nace con un puesto fijo, sino con libertad para forjarse a sí mismo." },
+    { id: 2, left: "Leyes suntuarias", right: "Normas medievales sobre telas y colores que perdieron fuerza ante la riqueza de la burguesía." },
+    { id: 3, left: "Jean-Baptiste Colbert", right: "Ministro de finanzas de Luis XIV que vinculó la acumulación de dinero comercial con la guerra." },
+    { id: 4, left: "Actas de Navegación (1651)", right: "Leyes inglesas que exigían transportar mercancías en barcos británicos para desplazar a Holanda." },
+    { id: 5, left: "Paso Medio (Middle Passage)", right: "Travesía marítima brutal desde África hacia América dentro del tráfico de personas esclavizadas." },
+    { id: 6, left: "Semper Augustus", right: "Variedad escasa de tulipán con rayas causadas por un virus que alcanzó precios de una casa." },
+    { id: 7, left: "Planisferio de Mercator", right: "Mapa que coloca a Europa en el centro y agranda las regiones del norte frente al ecuador." },
+    { id: 8, left: "Palacio de Versalles", right: "Sede monumental donde Luis XIV convirtió a los antiguos señores feudales en cortesanos dependientes." },
+    { id: 9, left: "Oliver Cromwell", right: "Líder puritano que enfrentó a Carlos I y gobernó Inglaterra como «protector del país»." },
+    { id: 10, left: "Isaac Newton", right: "Científico inglés que formuló la gravedad y probó que la naturaleza sigue leyes matemáticas precisas." },
+    { id: 11, left: "Barón de Montesquieu", right: "Autor de «El espíritu de las leyes»; propuso dividir el poder en legislativo, ejecutivo y judicial." },
+    { id: 12, left: "Jean-Jacques Rousseau", right: "Planteó en «El contrato social» la soberanía del pueblo y leyes guiadas por la voluntad general." },
+    { id: 13, left: "Immanuel Kant", right: "Definió la Ilustración como atreverse a usar la propia razón y salir de la minoría de edad intelectual." },
+    { id: 14, left: "Tiempo cíclico (Ouroboros)", right: "Concepción antigua en la que el pasado se repite y la Edad de Oro quedó atrás, sin progreso infinito." }
+  ];
+
+  let r8SelectedLeft = null, r8LeftOrder = [], r8RightOrder = [], r8MatchedIds = new Set();
+
+  function initReto8() {
+    r8SelectedLeft = null; r8MatchedIds = new Set();
+    r8LeftOrder = shuffle(R8_PAIRS); r8RightOrder = shuffle(R8_PAIRS);
+    renderReto8UI();
+  }
+
+  function restoreReto8(s) {
+    if (!s || !s.leftOrder || s.leftOrder.length !== R8_PAIRS.length) { initReto8(); return; }
+    r8SelectedLeft = null; r8LeftOrder = s.leftOrder; r8RightOrder = s.rightOrder;
+    r8MatchedIds = new Set(s.matchedIds || []);
+    renderReto8UI();
+  }
+
+  function renderReto8UI() {
+    document.getElementById("r8MatchedCount").textContent = r8MatchedIds.size;
+    document.getElementById("r8Feedback").classList.add("hidden");
+    const leftCol = document.getElementById("r8LeftCol"), rightCol = document.getElementById("r8RightCol");
+    leftCol.innerHTML = ""; rightCol.innerHTML = "";
+
+    r8LeftOrder.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "match-card" + (r8MatchedIds.has(p.id) ? " matched" : "");
+      div.dataset.id = p.id; div.dataset.raw = p.left;
+      div.onclick = () => selectR8Left(p.id, div);
+      leftCol.appendChild(div);
+    });
+    r8RightOrder.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "match-card" + (r8MatchedIds.has(p.id) ? " matched" : "");
+      div.dataset.id = p.id; div.dataset.raw = p.right;
+      div.onclick = () => selectR8Right(p.id, div);
+      rightCol.appendChild(div);
+    });
+    applyTeacherOverlayR8();
+  }
+
+  function applyTeacherOverlayR8() {
+    const hint = document.getElementById("teacherHintR8");
+    document.getElementById("btnFinishEval").classList.toggle("hidden", !teacherMode && r8MatchedIds.size < R8_PAIRS.length);
+    const showNum = isTeacherViewActive();
+    document.querySelectorAll("#r8LeftCol .match-card, #r8RightCol .match-card").forEach(el => {
+      el.textContent = (showNum ? `[${el.dataset.id}] ` : "") + el.dataset.raw;
+    });
+    if (showNum) {
+      hint.innerHTML = `<strong>Vista Profesor:</strong> Cada tarjeta muestra su número de par.`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function selectR8Left(id, el) {
+    if (el.classList.contains("matched")) return;
+    document.querySelectorAll("#r8LeftCol .match-card").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    r8SelectedLeft = { id, el };
+  }
+
+  function selectR8Right(id, el) {
+    if (el.classList.contains("matched")) return;
+    const fb = document.getElementById("r8Feedback");
+    if (!r8SelectedLeft) {
+      fb.textContent = "Selecciona primero un concepto o pensador de la columna izquierda.";
+      fb.className = "alert-msg alert-info"; fb.classList.remove("hidden"); return;
+    }
+    if (r8SelectedLeft.id === id) {
+      r8SelectedLeft.el.classList.remove("active");
+      r8SelectedLeft.el.classList.add("matched");
+      el.classList.add("matched");
+      r8SelectedLeft = null; r8MatchedIds.add(id);
+      addScore(40);
+      document.getElementById("r8MatchedCount").textContent = r8MatchedIds.size;
+      saveActiveProgress();
+      fb.textContent = "Par correcto (+40 pts).";
+      fb.className = "alert-msg alert-success"; fb.classList.remove("hidden");
+      if (r8MatchedIds.size === R8_PAIRS.length) {
+        fb.textContent = "Completaste los 14 pares. Haz clic para ver tu puntuación final.";
+        document.getElementById("btnFinishEval").classList.remove("hidden");
+      }
+    } else {
+      addScore(-15); saveActiveProgress();
+      el.classList.add("error-flash");
+      setTimeout(() => el.classList.remove("error-flash"), 400);
+      fb.textContent = "No corresponde (-15 pts).";
+      fb.className = "alert-msg alert-error"; fb.classList.remove("hidden");
+    }
+  }
+
+  /* =========================================================
+     FINALIZACIÓN Y TABLA
+  ========================================================= */
+  function finishEvaluation() {
+    clearInterval(globalTimerInterval);
+    stopAllActiveLoops();
+    document.getElementById("globalProgress").style.width = "100%";
+
+    let timeBonus = 0;
+    if (elapsedSeconds <= 840) timeBonus = 350;
+    else if (elapsedSeconds < 2100) timeBonus = Math.round(350 * (1 - (elapsedSeconds - 840) / (2100 - 840)));
+
+    const baseScore = totalScore, finalScore = baseScore + timeBonus;
+    const nowStr = new Date().toLocaleString("es-MX");
+
+    if (!teacherMode) {
+      const newCount = getDeviceCompletedAttempts() + 1;
+      setDeviceCompletedAttempts(newCount);
+      clearSavedProgress();
+      saveRecord({ name: currentStudent.name, group: currentStudent.group, attempt: newCount, baseScore, timeBonus, totalScore: finalScore, timeSeconds: elapsedSeconds, date: nowStr });
+    }
+
+    const modeTag = teacherMode ? " · (Vista docente)" : "";
+    document.getElementById("resultStudentLine").textContent = `${currentStudent.name} · ${currentStudent.group} · Intento ${currentStudent.attemptNum}/${MAX_ATTEMPTS}${modeTag}`;
+    document.getElementById("resultTimestampLine").textContent = nowStr;
+    document.getElementById("resBaseScore").textContent = baseScore;
+    document.getElementById("resTimeBonus").textContent = `+${timeBonus}`;
+    document.getElementById("resTotalTime").textContent = formatTime(elapsedSeconds);
+    document.getElementById("resFinalScore").textContent = finalScore;
+    document.getElementById("scoreDisplay").textContent = finalScore;
+
+    document.getElementById("resultsGroupFilter").value = "ALL";
+    renderRankingTable("resultsRankingBody", "ALL");
+    showScreen("screenResults");
+  }
+
+  function renderRankingTable(tbodyId, groupFilter) {
+    const tbody = document.getElementById(tbodyId);
+    let records = getRecords();
+    if (groupFilter && groupFilter !== "ALL") records = records.filter(r => r.group === groupFilter);
+    records.sort((a, b) => (b.totalScore !== a.totalScore) ? b.totalScore - a.totalScore : a.timeSeconds - b.timeSeconds);
+    if (!records.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#6b7280;">Sin registros aún.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = "";
+    records.forEach((r, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${idx + 1}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.group)}</td><td><strong>${r.totalScore}</strong></td><td>${formatTime(r.timeSeconds)}</td><td>${r.attempt || 1}/${MAX_ATTEMPTS}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function showRankingModal() {
+    document.getElementById("modalGroupFilter").value = "ALL";
+    renderRankingTable("modalRankingBody", "ALL");
+    document.getElementById("rankingModal").classList.remove("hidden");
+  }
+  function closeRankingModal() { document.getElementById("rankingModal").classList.add("hidden"); }
+
+  function clearTeacherRecordsWithPass() {
+    const code = prompt("Ingresa la clave docente:");
+    if (code === null) return;
+    if (code.trim().toUpperCase() !== TEACHER_PASS) { alert("Clave incorrecta."); return; }
+    try {
+      localStorage.removeItem(STORAGE_RECORDS_KEY);
+      localStorage.removeItem(STORAGE_PROGRESS_KEY);
+      localStorage.removeItem(STORAGE_DEVICE_ATTEMPTS_KEY);
+    } catch (e) {}
+    setCookie(STORAGE_DEVICE_ATTEMPTS_KEY, "0", -1);
+    renderRankingTable("modalRankingBody", "ALL");
+    updateIntroState();
+    alert("Registros reiniciados.");
+  }
+
+  function resetToIntro() {
+    clearInterval(globalTimerInterval);
+    stopAllActiveLoops();
+    currentStage = 0;
+    document.getElementById("stageDisplay").textContent = `0 / ${TOTAL_STAGES}`;
+    document.getElementById("globalProgress").style.width = "0%";
+    updateTeacherBarActive();
+    updateIntroState();
+    showScreen("screenIntro");
+  }
+
+  updateIntroState();
+</script>
+</body>
+</html>
