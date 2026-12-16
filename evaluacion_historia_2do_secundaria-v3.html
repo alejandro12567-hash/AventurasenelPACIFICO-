@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Evaluación Interactiva: Pensamiento Histórico y Ocaso Virreinal</title>
+  <style>
+    :root {
+      --bg-paper: #f7f4eb;
+      --bg-card: #ffffff;
+      --ink-primary: #1e242b;
+      --ink-secondary: #4a5568;
+      --accent-navy: #1b365d;
+      --accent-crimson: #8b2635;
+      --accent-gold: #b48327;
+      --accent-emerald: #1f6e52;
+      --border-editorial: #d6cfc2;
+      --shadow-soft: 0 4px 16px rgba(27, 54, 93, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, select, textarea {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: "Georgia", "Times New Roman", serif;
+      line-height: 1.55;
+      touch-action: manipulation;
+    }
+
+    .sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    header.editorial-header {
+      background-color: var(--accent-navy);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-bottom: 4px solid var(--accent-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      letter-spacing: 0.4px;
+    }
+
+    .header-subtitle {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      display: block;
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .hud-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .save-indicator {
+      background: rgba(31, 110, 82, 0.85);
+      border-color: rgba(132, 225, 188, 0.6);
+      font-size: 0.78rem;
+    }
+
+    /* BARRA DE MODO PROFESOR */
+    .teacher-bar {
+      background: #2b1d0e;
+      color: #fef3c7;
+      border-bottom: 3px solid var(--accent-gold);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 68px;
+      z-index: 95;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .teacher-bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .teacher-pill {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(254, 243, 199, 0.35);
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .teacher-pill:hover {
+      background: var(--accent-gold);
+      color: #1e242b;
+    }
+
+    .teacher-pill.active-stage {
+      background: var(--accent-gold);
+      color: #1e242b;
+      border-color: #fff;
+    }
+
+    .teacher-pill.danger {
+      background: var(--accent-crimson);
+      border-color: #f8b4b4;
+    }
+
+    .teacher-hint-box {
+      background: #fffbeb;
+      border: 2px dashed var(--accent-gold);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+      color: #78350f;
+      font-size: 0.92rem;
+    }
+
+    .teacher-hint-box strong {
+      color: #451a03;
+    }
+
+    .resume-banner {
+      background: #eef6ff;
+      border: 2px solid var(--accent-navy);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 16px 0;
+    }
+
+    .blocked-banner {
+      background: #fde8e8;
+      border: 2px solid var(--accent-crimson);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin: 16px 0;
+      color: #7f1d1d;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-editorial);
+      border-radius: 8px;
+      padding: 26px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 20px;
+    }
+
+    h1, h2, h3 {
+      color: var(--accent-navy);
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      border-bottom: 2px solid var(--accent-gold);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+    }
+
+    .chapter-tag {
+      display: inline-block;
+      background-color: var(--accent-crimson);
+      color: #fff;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .rules-box {
+      background-color: #fbf9f3;
+      border-left: 4px solid var(--accent-navy);
+      padding: 16px 20px;
+      margin: 16px 0;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .rules-box ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .rules-box li {
+      margin-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 18px; }
+      .teacher-bar { top: 0; position: relative; }
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: var(--accent-navy);
+      font-size: 0.92rem;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #b8b0a2;
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--ink-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-navy);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: #132847;
+    }
+
+    .btn-secondary {
+      background-color: #e9e4d8;
+      color: var(--ink-primary);
+      border: 1px solid #c7bfb0;
+    }
+
+    .btn-secondary:hover {
+      background-color: #ddd6c7;
+    }
+
+    .btn-gold {
+      background-color: var(--accent-gold);
+      color: #fff;
+    }
+
+    .btn-gold:hover {
+      background-color: #9c701f;
+    }
+
+    .btn-emerald {
+      background-color: var(--accent-emerald);
+      color: #fff;
+    }
+
+    .btn-emerald:hover {
+      background-color: #17543e;
+    }
+
+    .btn-crimson {
+      background-color: var(--accent-crimson);
+      color: #fff;
+    }
+
+    .btn-crimson:hover {
+      background-color: #701d29;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2ddd2;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-navy), var(--accent-gold));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .alert-msg {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    .alert-error {
+      background: #fde8e8;
+      color: #9b1c1c;
+      border: 1px solid #f8b4b4;
+    }
+
+    .alert-success {
+      background: #def7ec;
+      color: #03543f;
+      border: 1px solid #84e1bc;
+    }
+
+    .alert-info {
+      background: #eef3fa;
+      color: var(--accent-navy);
+      border: 1px solid #bfd3ee;
+    }
+
+    /* RETO 1: SOPA DE LETRAS */
+    .wordsearch-layout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .wordsearch-layout { grid-template-columns: 1fr; }
+    }
+
+    .ws-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 2px;
+      background: #d6cfc2;
+      padding: 4px;
+      border-radius: 6px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .ws-cell {
+      aspect-ratio: 1 / 1;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background-color 0.12s ease;
+    }
+
+    @media (max-width: 480px) {
+      .ws-cell { font-size: 0.72rem; }
+    }
+
+    .ws-cell.selected {
+      background: #fde68a;
+      color: #78350f;
+    }
+
+    .ws-cell.teacher-reveal {
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: inset 0 0 0 1.5px var(--accent-gold);
+    }
+
+    .ws-cell.found {
+      background: var(--accent-emerald);
+      color: #fff;
+    }
+
+    .ws-word-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ws-word-chip {
+      padding: 6px 10px;
+      background: #f1ede4;
+      border: 1px solid #d6cfc2;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .ws-word-chip.done {
+      text-decoration: line-through;
+      background: #def7ec;
+      color: #03543f;
+      border-color: #84e1bc;
+    }
+
+    /* RETO 2: IDENTIFICACIÓN POR PISTAS */
+    .clue-box {
+      background: #fbf9f3;
+      border: 1px solid #d6cfc2;
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+    }
+
+    .clue-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-crimson);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .concept-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .concept-pill {
+      padding: 9px 14px;
+      background: #f4f1ea;
+      border: 1.5px solid #bfb7a8;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .concept-pill:hover {
+      background: #e6e0d2;
+      border-color: var(--accent-navy);
+    }
+
+    .concept-pill.used {
+      opacity: 0.35;
+      pointer-events: none;
+      text-decoration: line-through;
+    }
+
+    .concept-pill.teacher-target {
+      border-color: var(--accent-gold);
+      background: #fef3c7;
+      color: #78350f;
+      box-shadow: 0 0 0 2px rgba(180, 131, 39, 0.35);
+    }
+
+    /* RETO 3: CRONOLOGÍA */
+    .chrono-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .chrono-container { grid-template-columns: 1fr; }
+    }
+
+    .chrono-item {
+      padding: 12px 14px;
+      background: #fbf9f3;
+      border: 1.5px solid #cfc7b8;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chrono-item:hover {
+      border-color: var(--accent-navy);
+      background: #f0ece1;
+    }
+
+    .chrono-slot {
+      padding: 11px 14px;
+      background: #fff;
+      border: 1.5px dashed #b5ad9e;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .chrono-slot.filled {
+      border-style: solid;
+      border-color: var(--accent-navy);
+      background: #eef3fa;
+    }
+
+    .chrono-slot.correct {
+      border-color: var(--accent-emerald);
+      background: #def7ec;
+      color: #03543f;
+    }
+
+    .chrono-slot.wrong {
+      border-color: var(--accent-crimson);
+      background: #fde8e8;
+      color: #9b1c1c;
+    }
+
+    /* RETO 4: ARCADE EL CORREO INSURGENTE */
+    .arcade-wrap {
+      text-align: center;
+    }
+
+    .arcade-hud {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    .arcade-phase-pill {
+      display: inline-block;
+      background: var(--accent-navy);
+      color: #fde68a;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .arcade-legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.82rem;
+      background: #fbf9f3;
+      border: 1px solid var(--border-editorial);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin: 0 auto 12px;
+      max-width: 520px;
+    }
+
+    canvas#horseCanvas {
+      background: #2c3e2e;
+      border: 3px solid var(--accent-navy);
+      border-radius: 8px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    .lane-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 480px;
+      margin: 12px auto 0;
+    }
+
+    .lane-btn {
+      padding: 15px 10px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      background: var(--accent-navy);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .lane-btn:active {
+      background: var(--accent-gold);
+    }
+
+    /* RETO 5 Y 6: TARJETAS RÁPIDAS */
+    .statement-card {
+      background: #fbf9f3;
+      border: 2px solid var(--border-editorial);
+      border-radius: 8px;
+      padding: 24px 20px;
+      font-size: 1.12rem;
+      text-align: center;
+      margin: 16px 0;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-strip-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e5e0d5;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .timer-strip-fill {
+      height: 100%;
+      background: var(--accent-crimson);
+      width: 100%;
+      transition: width 0.1s linear;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .cat-grid { grid-template-columns: 1fr; }
+    }
+
+    /* RETO 7: RELACIÓN DE COLUMNAS */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .match-grid { grid-template-columns: 1fr; }
+    }
+
+    .match-card {
+      padding: 12px 14px;
+      border: 1.5px solid #cfc7b8;
+      border-radius: 6px;
+      background: #fbf9f3;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.12s ease;
+    }
+
+    .match-card:hover {
+      border-color: var(--accent-navy);
+    }
+
+    .match-card.active {
+      background: #fef3c7;
+      border-color: var(--accent-gold);
+      font-weight: bold;
+    }
+
+    .match-card.matched {
+      background: #def7ec;
+      border-color: var(--accent-emerald);
+      color: #03543f;
+      pointer-events: none;
+    }
+
+    .match-card.error-flash {
+      background: #fde8e8;
+      border-color: var(--accent-crimson);
+    }
+
+    /* RESULTADOS Y TABLA RANKING */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .summary-box {
+      background: #fbf9f3;
+      border: 1px solid var(--border-editorial);
+      border-radius: 8px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .summary-box .big-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent-navy);
+      display: block;
+    }
+
+    table.ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.94rem;
+    }
+
+    table.ranking-table th, table.ranking-table td {
+      border: 1px solid var(--border-editorial);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    table.ranking-table th {
+      background: var(--accent-navy);
+      color: #fff;
+    }
+
+    table.ranking-table tr:nth-child(even) {
+      background: #fbf9f3;
+    }
+
+    /* MODAL GENÉRICO */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 860px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .sol-section {
+      border-bottom: 1px solid var(--border-editorial);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .sol-section h3 {
+      margin-bottom: 8px;
+      color: var(--accent-crimson);
+    }
+
+    .sol-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.92rem;
+    }
+
+    .sol-list li {
+      margin-bottom: 6px;
+    }
+
+    @media print {
+      header.editorial-header, .progress-bar-wrap, .teacher-bar, .no-print {
+        display: none !important;
+      }
+      body { background: #fff; }
+      .card { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="editorial-header sans">
+  <div>
+    <span class="header-title">HISTORIA DE MÉXICO · 2.º DE SECUNDARIA</span>
+    <span class="header-subtitle">Evaluación Interactiva: Pensamiento Histórico, Ocaso Virreinal y Primer Imperio</span>
+  </div>
+  <div class="hud-stats" id="hudStats">
+    <div class="hud-badge">⏱ <span id="timerDisplay">00:00</span></div>
+    <div class="hud-badge">★ <span id="scoreDisplay">0</span> pts</div>
+    <div class="hud-badge">Reto: <span id="stageDisplay">0 / 7</span></div>
+    <div class="hud-badge save-indicator hidden" id="saveIndicator">💾 Avance guardado</div>
+  </div>
+</header>
+
+<!-- BARRA FLOTANTE DE MODO PROFESOR -->
+<div id="teacherBar" class="teacher-bar sans hidden">
+  <div class="teacher-bar-group">
+    <span style="font-weight:800; color:#fde68a; margin-right:6px;">🎓 MODO PROFESOR</span>
+    <button class="teacher-pill" id="tNav0" onclick="teacherJump(0)">Inicio</button>
+    <button class="teacher-pill" id="tNav1" onclick="teacherJump(1)">R1 Sopa</button>
+    <button class="teacher-pill" id="tNav2" onclick="teacherJump(2)">R2 Pistas</button>
+    <button class="teacher-pill" id="tNav3" onclick="teacherJump(3)">R3 Crono</button>
+    <button class="teacher-pill" id="tNav4" onclick="teacherJump(4)">R4 Arcade</button>
+    <button class="teacher-pill" id="tNav5" onclick="teacherJump(5)">R5 V/F</button>
+    <button class="teacher-pill" id="tNav6" onclick="teacherJump(6)">R6 Clasif.</button>
+    <button class="teacher-pill" id="tNav7" onclick="teacherJump(7)">R7 Columnas</button>
+    <button class="teacher-pill" id="tNav8" onclick="teacherJump(8)">Resultados</button>
+  </div>
+  <div class="teacher-bar-group">
+    <button class="teacher-pill" id="btnToggleAnswers" onclick="toggleTeacherAnswers()">👁 Ver Respuestas: SÍ</button>
+    <button class="teacher-pill" onclick="openSolucionarioModal()">📋 Solucionario</button>
+    <button class="teacher-pill danger" onclick="clearAllDeviceData()">🗑 Reiniciar Dispositivo</button>
+    <button class="teacher-pill danger" onclick="exitTeacherMode()">Salir</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="globalProgress"></div>
+  </div>
+
+  <!-- PANTALLA 0: INSTRUCCIONES -->
+  <section id="screenIntro" class="card">
+    <span class="chapter-tag sans">Instrucciones Generales</span>
+    <h1>Repaso Integral: Del Ocaso Virreinal al Pensamiento Crítico</h1>
+    <p>
+      El presente instrumento interactivo evalúa tu comprensión sobre los procesos históricos estudiados durante el curso: la crisis de la monarquía española desde la muerte de Carlos II, el absolutismo y las ideas ilustradas, el contraste entre mercantilismo y libre mercado, las causas internas y externas de la Independencia de México, el Primer Imperio de Agustín de Iturbide, las tres funciones de la historia, el análisis crítico de sesgos y medios de comunicación, y la estructura del ensayo académico.
+    </p>
+
+    <div class="rules-box">
+      <strong>Reglas de participación y guardado automático:</strong>
+      <ol>
+        <li><strong>Estructura de la prueba:</strong> Deberás completar <strong>7 retos secuenciales</strong> que incluyen sopa de letras conceptual, identificación por pistas, ordenamiento cronológico, la ruta arcade <em>El Correo Insurgente</em> (2 minutos con dificultad progresiva), Verdadero o Falso contrarreloj, clasificación analítica y relación de columnas.</li>
+        <li><strong>Guardado automático en tu navegador:</strong> Tu avance se guarda automáticamente después de cada acierto y cada reto. Si cierras la pestaña o bloqueas tu celular, podrás retomar la evaluación exactamente donde te quedaste al volver a abrirla en este mismo navegador.</li>
+        <li><strong>Límite estricto por navegador:</strong> Este navegador permite únicamente <strong>dos (2) intentos</strong> en total. Una vez agotados los dos intentos, la evaluación quedará bloqueada en este dispositivo.</li>
+        <li><strong>Puntuación final:</strong> Al concluir los 7 retos obtendrás tu puntaje definitivo (puntos acumulados + bonificación por rapidez) listo para mostrar o imprimir como comprobante.</li>
+      </ol>
+    </div>
+
+    <!-- BANNER DE REANUDAR AVANCE GUARDADO -->
+    <div id="resumeBanner" class="resume-banner sans hidden">
+      <h3 style="margin-bottom:6px;">💾 Tienes una evaluación en curso guardada</h3>
+      <p id="resumeSummary" style="margin:0 0 12px;"></p>
+      <button class="btn btn-emerald" onclick="resumeSavedProgress()">Continuar donde me quedé ▶</button>
+    </div>
+
+    <!-- BANNER DE BLOQUEO TRAS 2 INTENTOS -->
+    <div id="blockedBanner" class="blocked-banner sans hidden">
+      <h3 style="margin-bottom:6px; color:#7f1d1d;">🔒 Límite de intentos alcanzado en este navegador</h3>
+      <p style="margin:0;">Ya se completaron los <strong>2 intentos permitidos</strong> en este navegador. No es posible iniciar un nuevo intento. Puedes consultar tus resultados registrados en el Cuadro de Honor.</p>
+    </div>
+
+    <div id="introFormArea">
+      <div class="form-grid sans">
+        <div>
+          <label for="studentName">Nombre completo del estudiante:</label>
+          <input type="text" id="studentName" placeholder="Ej. Sofía Hernández López" autocomplete="off" />
+        </div>
+        <div>
+          <label for="studentGroup">Grupo:</label>
+          <select id="studentGroup">
+            <option value="2° A">2.º A</option>
+            <option value="2° B">2.º B</option>
+            <option value="2° C">2.º C</option>
+            <option value="2° D">2.º D</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="attemptStatusBox" class="sans" style="margin-bottom: 14px; font-weight: 600; color: var(--accent-navy);"></div>
+      <div id="introError" class="alert-msg alert-error sans hidden"></div>
+    </div>
+
+    <div class="action-row sans" style="justify-content: space-between; align-items:center;">
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnStartEval" onclick="startEvaluation()">Comenzar Evaluación (Iniciar Cronómetro)</button>
+        <button class="btn btn-secondary" onclick="showRankingModal()">Ver Resultados Guardados</button>
+      </div>
+      <button class="btn btn-gold" style="padding:10px 14px; font-size:0.88rem;" onclick="promptTeacherMode()">🎓 Modo Profesor</button>
+    </div>
+  </section>
+
+  <!-- RETO 1: SOPA DE LETRAS -->
+  <section id="screenReto1" class="card hidden">
+    <span class="chapter-tag sans">Reto 1 de 7 · Léxico Histórico</span>
+    <h2>Sopa de Letras Conceptual (14 Términos)</h2>
+    <p>
+      Localiza los <strong>14 conceptos y personajes fundamentales</strong> ocultos en la cuadrícula (horizontal, vertical o diagonal). Toca la <strong>primera letra</strong> y luego la <strong>última letra</strong> de cada palabra para marcarla.
+    </p>
+    <div id="teacherHintR1" class="teacher-hint-box sans hidden"></div>
+    <div class="wordsearch-layout sans">
+      <div id="wsGrid" class="ws-grid"></div>
+      <div>
+        <p style="margin-top:0; font-weight:700; color:var(--accent-navy);">Términos por localizar (<span id="wsFoundCount">0</span>/14):</p>
+        <div id="wsWordList" class="ws-word-list"></div>
+        <div id="wsFeedback" class="alert-msg hidden"></div>
+        <div style="margin-top: 16px;">
+          <button class="btn btn-emerald hidden" id="btnNextR1" onclick="goToStage(2)">Continuar al Reto 2 ▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RETO 2: IDENTIFICACIÓN POR PISTAS -->
+  <section id="screenReto2" class="card hidden">
+    <span class="chapter-tag sans">Reto 2 de 7 · Deducción Histórica</span>
+    <h2>Identificación por Pistas Progresivas (<span id="r2Index">1</span> de 12)</h2>
+    <p>
+      Lee la primera pista. Si identificas el concepto de inmediato obtienes <strong>100 puntos</strong>; con segunda pista <strong>70 puntos</strong>; con tercera pista <strong>40 puntos</strong>. Selecciona la respuesta correcta en el banco de conceptos.
+    </p>
+
+    <div id="teacherHintR2" class="teacher-hint-box sans hidden"></div>
+    <div id="r2CluesContainer"></div>
+
+    <div class="action-row sans" style="justify-content: flex-start; margin: 12px 0;">
+      <button class="btn btn-secondary" id="btnMoreClue" onclick="revealNextClue()">Solicitar pista 2 (baja a 70 pts)</button>
+      <button class="btn btn-gold hidden" id="btnTeacherR2Prev" onclick="teacherNavR2(-1)">◀ Anterior</button>
+      <button class="btn btn-gold hidden" id="btnTeacherR2Next" onclick="teacherNavR2(1)">Siguiente reactivo ▶</button>
+    </div>
+
+    <label class="sans">Selecciona el concepto o personaje al que corresponden las pistas:</label>
+    <div id="r2ConceptBank" class="concept-bank sans"></div>
+    <div id="r2Feedback" class="alert-msg sans hidden"></div>
+    <div class="action-row sans" style="justify-content: flex-start; margin-top: 14px;">
+      <button class="btn btn-emerald hidden" id="btnNextR2" onclick="goToStage(3)">Continuar al Reto 3 ▶</button>
+    </div>
+  </section>
+
+  <!-- RETO 3: ORDENAMIENTO CRONOLÓGICO -->
+  <section id="screenReto3" class="card hidden">
+    <span class="chapter-tag sans">Reto 3 de 7 · Secuencia Temporal</span>
+    <h2>Ordenamiento Cronológico (1700 – 1824)</h2>
+    <p>
+      Ordena los <strong>10 acontecimientos históricos</strong> del más antiguo (1) al más reciente (10). Toca un evento de la izquierda para colocarlo en la línea del tiempo; toca un espacio ocupado si deseas devolverlo.
+    </p>
+
+    <div id="teacherHintR3" class="teacher-hint-box sans hidden"></div>
+
+    <div class="chrono-container sans">
+      <div>
+        <h3 style="font-size:1rem;">Acontecimientos desordenados</h3>
+        <div id="chronoPool"></div>
+      </div>
+      <div>
+        <h3 style="font-size:1rem;">Línea del tiempo ordenada (1 al 10)</h3>
+        <div id="chronoSlots"></div>
+      </div>
+    </div>
+
+    <div class="action-row sans" style="margin-top: 16px;">
+      <button class="btn btn-primary" id="btnCheckChrono" onclick="checkChronology()">Verificar Secuencia Cronológica</button>
+      <button class="btn btn-gold hidden" id="btnTeacherAutoChrono" onclick="teacherAutoFillChrono()">⚡ Autocompletar orden correcto</button>
+      <button class="btn btn-emerald hidden" id="btnNextR3" onclick="goToStage(4)">Continuar al Reto 4 ▶</button>
+    </div>
+    <div id="r3Feedback" class="alert-msg sans hidden"></div>
+  </section>
+
+  <!-- RETO 4: MINIJUEGO ARCADE EL CORREO INSURGENTE (2 MINUTOS, 4 ETAPAS) -->
+  <section id="screenReto4" class="card hidden">
+    <span class="chapter-tag sans">Reto 4 de 7 · Ruta de la Independencia (2 Minutos)</span>
+    <h2>Minijuego: El Correo Insurgente (1810 – 1821)</h2>
+    <p>
+      Cabalga durante <strong>2 minutos</strong> a lo largo de las cuatro etapas de la Guerra de Independencia para entregar los despachos secretos hasta la entrada del Ejército Trigarante. La velocidad y el peligro aumentan conforme avanzan los años. Puedes moverte con los botones, tocando los carriles en pantalla o con las flechas del teclado.
+    </p>
+
+    <div id="teacherHintR4" class="teacher-hint-box sans hidden"></div>
+
+    <div class="arcade-wrap sans">
+      <div class="arcade-phase-pill" id="horsePhaseLabel">Etapa I (1810): Grito de Dolores y Guanajuato</div>
+
+      <div class="arcade-legend">
+        <span><strong>Recoge:</strong> 📜 Bando/Sentimientos (+25) · 🔔 Campana (+40) · 🪙 Plata (+15) · 🦅 Refuerzo (+1 ❤️)</span>
+        <span><strong>Esquiva:</strong> 💣 Pólvora · 🚧 Barricada realista · 🔥 Cañonazo · ⚔️ Patrulla</span>
+      </div>
+
+      <div class="arcade-hud">
+        <span>Vidas: <span id="horseLives">❤️❤️❤️❤️</span></span>
+        <span>Restante: <span id="horseTimeLeft">02:00</span></span>
+        <span>Avance: <span id="horseProgress">0</span>%</span>
+        <span>Botín: <span id="horseScore">0</span> pts</span>
+      </div>
+
+      <canvas id="horseCanvas" width="480" height="390"></canvas>
+
+      <div class="lane-controls">
+        <button class="lane-btn" onclick="moveHorse(-1)">◀ Izquierda</button>
+        <button class="lane-btn" id="btnStartHorse" onclick="startHorseGame()">Iniciar Cabalgata</button>
+        <button class="lane-btn" onclick="moveHorse(1)">Derecha ▶</button>
+      </div>
+      <div id="r4Feedback" class="alert-msg hidden"></div>
+      <div class="action-row" style="margin-top: 14px;">
+        <button class="btn btn-emerald hidden" id="btnNextR4" onclick="goToStage(5)">Continuar al Reto 5 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RETO 5: VERDADERO O FALSO CONTRARRELOJ -->
+  <section id="screenReto5" class="card hidden">
+    <span class="chapter-tag sans">Reto 5 de 7 · Juicio Crítico Contrarreloj</span>
+    <h2>Verdadero o Falso (<span id="r5Index">1</span> de 12)</h2>
+    <p>
+      Analiza cada afirmación y decide si es <strong>Verdadera</strong> o <strong>Falsa</strong> antes de que se agote el tiempo (15 segundos por enunciado). Responder con rapidez otorga bonificación adicional.
+    </p>
+
+    <div id="teacherHintR5" class="teacher-hint-box sans hidden"></div>
+
+    <div class="sans">
+      <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem; margin-bottom:6px;">
+        <span>Tiempo del reactivo:</span>
+        <span id="r5TimerText">15 s</span>
+      </div>
+      <div class="timer-strip-wrap">
+        <div class="timer-strip-fill" id="r5TimerBar"></div>
+      </div>
+    </div>
+
+    <div class="statement-card" id="r5Statement"></div>
+
+    <div class="action-row sans">
+      <button class="btn btn-emerald" id="btnR5True" onclick="answerR5(true)">✔ Verdadero</button>
+      <button class="btn btn-crimson" id="btnR5False" onclick="answerR5(false)">✘ Falso</button>
+    </div>
+
+    <div id="r5Feedback" class="alert-msg sans hidden"></div>
+    <div class="action-row sans" style="margin-top: 14px;">
+      <button class="btn btn-gold hidden" id="btnTeacherR5Prev" onclick="teacherNavR5(-1)">◀ Anterior</button>
+      <button class="btn btn-gold hidden" id="btnTeacherR5Next" onclick="teacherNavR5(1)">Siguiente reactivo ▶</button>
+      <button class="btn btn-primary hidden" id="btnR5NextItem" onclick="nextR5Item()">Siguiente afirmación ▶</button>
+      <button class="btn btn-emerald hidden" id="btnNextR5" onclick="goToStage(6)">Continuar al Reto 6 ▶</button>
+    </div>
+  </section>
+
+  <!-- RETO 6: CLASIFICACIÓN ANALÍTICA -->
+  <section id="screenReto6" class="card hidden">
+    <span class="chapter-tag sans">Reto 6 de 7 · Clasificación Analítica</span>
+    <h2>Clasifica el Concepto o Característica (<span id="r6Index">1</span> de 12)</h2>
+    <p>
+      Lee el enunciado de la tarjeta y selecciona a cuál de las cuatro categorías temáticas del curso corresponde con mayor precisión.
+    </p>
+
+    <div id="teacherHintR6" class="teacher-hint-box sans hidden"></div>
+
+    <div class="statement-card" id="r6Statement"></div>
+
+    <div class="cat-grid sans" id="r6Buttons">
+      <button class="btn btn-primary" onclick="answerR6('absolutismo')">Absolutismo y Mercantilismo</button>
+      <button class="btn btn-gold" onclick="answerR6('ilustracion')">Ilustración y Libre Mercado</button>
+      <button class="btn btn-crimson" onclick="answerR6('independencia')">Independencia y Primer Imperio</button>
+      <button class="btn btn-emerald" onclick="answerR6('pensamiento')">Historia, Medios y Ensayo</button>
+    </div>
+
+    <div id="r6Feedback" class="alert-msg sans hidden"></div>
+    <div class="action-row sans" style="margin-top: 14px;">
+      <button class="btn btn-gold hidden" id="btnTeacherR6Prev" onclick="teacherNavR6(-1)">◀ Anterior</button>
+      <button class="btn btn-gold hidden" id="btnTeacherR6Next" onclick="teacherNavR6(1)">Siguiente tarjeta ▶</button>
+      <button class="btn btn-primary hidden" id="btnR6NextItem" onclick="nextR6Item()">Siguiente tarjeta ▶</button>
+      <button class="btn btn-emerald hidden" id="btnNextR6" onclick="goToStage(7)">Continuar al Reto 7 ▶</button>
+    </div>
+  </section>
+
+  <!-- RETO 7: RELACIÓN DE COLUMNAS -->
+  <section id="screenReto7" class="card hidden">
+    <span class="chapter-tag sans">Reto 7 de 7 · Síntesis Conceptual</span>
+    <h2>Relación de Columnas (<span id="r7MatchedCount">0</span> de 10 pares)</h2>
+    <p>
+      Selecciona primero un concepto, documento o personaje de la <strong>columna izquierda</strong> y después haz clic en su definición o función correspondiente en la <strong>columna derecha</strong>.
+    </p>
+
+    <div id="teacherHintR7" class="teacher-hint-box sans hidden"></div>
+
+    <div class="match-grid sans">
+      <div>
+        <h3 style="font-size:1rem;">Concepto / Personaje / Documento</h3>
+        <div id="r7LeftCol"></div>
+      </div>
+      <div>
+        <h3 style="font-size:1rem;">Descripción / Función Histórica</h3>
+        <div id="r7RightCol"></div>
+      </div>
+    </div>
+
+    <div id="r7Feedback" class="alert-msg sans hidden"></div>
+    <div class="action-row sans" style="margin-top: 16px;">
+      <button class="btn btn-gold hidden" id="btnFinishEval" onclick="finishEvaluation()">Finalizar Evaluación y Ver Puntuación Total ★</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA FINAL: RESULTADOS Y COMPROBANTE -->
+  <section id="screenResults" class="card hidden">
+    <span class="chapter-tag sans">Evaluación Concluida · Comprobante Final</span>
+    <h1>Puntuación Final y Total</h1>
+    <p id="resultStudentLine" style="font-size:1.05rem; font-weight:bold; color:var(--accent-navy); margin-bottom:4px;"></p>
+    <p id="resultTimestampLine" class="sans" style="font-size:0.86rem; color:var(--ink-secondary); margin-top:0;"></p>
+
+    <div class="summary-grid sans">
+      <div class="summary-box">
+        <span>Puntaje de Retos</span>
+        <span class="big-num" id="resBaseScore">0</span>
+      </div>
+      <div class="summary-box">
+        <span>Bono por Rapidez</span>
+        <span class="big-num" id="resTimeBonus" style="color:var(--accent-emerald);">+0</span>
+      </div>
+      <div class="summary-box">
+        <span>Tiempo Total</span>
+        <span class="big-num" id="resTotalTime">00:00</span>
+      </div>
+      <div class="summary-box" style="border: 2px solid var(--accent-gold); background:#fffbeb;">
+        <span>Puntuación Total</span>
+        <span class="big-num" id="resFinalScore" style="color:var(--accent-crimson);">0</span>
+      </div>
+    </div>
+
+    <div class="sans" style="margin-top: 22px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">Historial de Intentos en este Navegador</h2>
+        <select id="resultsGroupFilter" style="width:auto; padding:8px 12px;" onchange="renderRankingTable('resultsRankingBody', this.value)">
+          <option value="ALL">Todos los grupos</option>
+          <option value="2° A">2.º A</option>
+          <option value="2° B">2.º B</option>
+          <option value="2° C">2.º C</option>
+          <option value="2° D">2.º D</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="ranking-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Estudiante</th>
+              <th>Grupo</th>
+              <th>Puntuación Total</th>
+              <th>Tiempo</th>
+              <th>Intento</th>
+            </tr>
+          </thead>
+          <tbody id="resultsRankingBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="action-row sans no-print" style="margin-top: 22px; justify-content: flex-start;">
+      <button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF</button>
+      <button class="btn btn-secondary" onclick="resetToIntro()">Volver al Inicio</button>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL HISTORIAL / CUADRO DE HONOR -->
+<div id="rankingModal" class="modal-backdrop hidden sans">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="margin:0;">Resultados Guardados en este Navegador</h2>
+      <button class="btn btn-secondary" style="padding:8px 14px;" onclick="closeRankingModal()">Cerrar ✕</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <select id="modalGroupFilter" style="width:auto; padding:8px 12px;" onchange="renderRankingTable('modalRankingBody', this.value)">
+        <option value="ALL">Todos los grupos</option>
+        <option value="2° A">2.º A</option>
+        <option value="2° B">2.º B</option>
+        <option value="2° C">2.º C</option>
+        <option value="2° D">2.º D</option>
+      </select>
+      <button class="btn btn-crimson" style="padding:8px 12px; font-size:0.85rem;" onclick="clearTeacherRecordsWithPass()">Reiniciar registros (Clave Docente)</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="ranking-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Estudiante</th>
+            <th>Grupo</th>
+            <th>Puntuación Total</th>
+            <th>Tiempo</th>
+            <th>Intento</th>
+          </tr>
+        </thead>
+        <tbody id="modalRankingBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SOLUCIONARIO COMPLETO -->
+<div id="solucionarioModal" class="modal-backdrop hidden sans">
+  <div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:2px solid var(--accent-gold); padding-bottom:10px;">
+      <h2 style="margin:0;">📋 Solucionario Completo · Vista Docente</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="padding:8px 12px; font-size:0.85rem;" onclick="window.print()">Imprimir</button>
+        <button class="btn btn-secondary" style="padding:8px 12px; font-size:0.85rem;" onclick="closeSolucionarioModal()">Cerrar ✕</button>
+      </div>
+    </div>
+    <div id="solucionarioBody"></div>
+  </div>
+</div>
+
+<script>
+  /* =========================================================
+     CONSTANTES, ALMACENAMIENTO LOCAL Y CONTROL DE INTENTOS
+  ========================================================= */
+  const STORAGE_RECORDS_KEY = "historia2sec_records_v3";
+  const STORAGE_PROGRESS_KEY = "historia2sec_active_progress_v3";
+  const STORAGE_DEVICE_ATTEMPTS_KEY = "historia2sec_device_attempts_v3";
+  const MAX_ATTEMPTS = 2;
+  const TEACHER_PASS = "PROFE2026";
+
+  let teacherMode = false;
+  let teacherShowAnswers = true;
+
+  let currentStudent = { name: "", group: "2° A", attemptNum: 1 };
+  let totalScore = 0;
+  let elapsedSeconds = 0;
+  let globalTimerInterval = null;
+  let currentStage = 0;
+  let saveToastTimeout = null;
+
+  function shuffle(array) {
+    const arr = array.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  function addScore(pts) {
+    totalScore = Math.max(0, totalScore + pts);
+    document.getElementById("scoreDisplay").textContent = totalScore;
+  }
+
+  /* --- Lectura/Escritura segura en localStorage + respaldo en cookie --- */
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+    return match ? decodeURIComponent(match[2]) : null;
+  }
+
+  function setCookie(name, value, days) {
+    try {
+      const d = new Date();
+      d.setTime(d.getTime() + days * 86400000);
+      document.cookie = `${name}=${encodeURIComponent(value)};expires=${d.toUTCString()};path=/;SameSite=Lax`;
+    } catch (e) {}
+  }
+
+  function getDeviceCompletedAttempts() {
+    let fromLS = 0;
+    try {
+      fromLS = parseInt(localStorage.getItem(STORAGE_DEVICE_ATTEMPTS_KEY) || "0", 10) || 0;
+    } catch (e) {}
+    const fromCookie = parseInt(getCookie(STORAGE_DEVICE_ATTEMPTS_KEY) || "0", 10) || 0;
+    return Math.max(fromLS, fromCookie);
+  }
+
+  function setDeviceCompletedAttempts(n) {
+    try {
+      localStorage.setItem(STORAGE_DEVICE_ATTEMPTS_KEY, String(n));
+    } catch (e) {}
+    setCookie(STORAGE_DEVICE_ATTEMPTS_KEY, String(n), 180);
+  }
+
+  function getRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_RECORDS_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRecord(rec) {
+    if (teacherMode) return;
+    const records = getRecords();
+    records.push(rec);
+    try {
+      localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+    } catch (e) {}
+  }
+
+  function getSavedProgress() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_PROGRESS_KEY));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearSavedProgress() {
+    try {
+      localStorage.removeItem(STORAGE_PROGRESS_KEY);
+    } catch (e) {}
+  }
+
+  function saveActiveProgress() {
+    if (teacherMode || currentStage < 1 || currentStage > 7) return;
+    const snapshot = {
+      version: 3,
+      savedAt: new Date().toISOString(),
+      student: currentStudent,
+      totalScore,
+      elapsedSeconds,
+      currentStage,
+      r1: {
+        grid: wsGridData,
+        coords: wsWordCoords,
+        found: Array.from(wsFoundWords),
+        wordOrder: wsWordOrder
+      },
+      r2: {
+        queue: r2Queue,
+        idx: r2CurrentIdx,
+        clueLevel: r2ClueLevel,
+        used: Array.from(r2UsedConcepts),
+        bankOrder: r2BankOrder
+      },
+      r3: {
+        pool: r3Pool,
+        slots: r3Slots,
+        checked: r3Checked
+      },
+      r4: {
+        checkpointProgress: horseCheckpointProgress,
+        checkpointLoot: horseCheckpointLoot,
+        finished: horseFinished
+      },
+      r5: {
+        queue: r5Queue,
+        idx: r5Idx
+      },
+      r6: {
+        queue: r6Queue,
+        idx: r6Idx
+      },
+      r7: {
+        leftOrder: r7LeftOrder,
+        rightOrder: r7RightOrder,
+        matchedIds: Array.from(r7MatchedIds)
+      }
+    };
+
+    try {
+      localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(snapshot));
+      flashSaveIndicator();
+    } catch (e) {}
+  }
+
+  function flashSaveIndicator() {
+    const el = document.getElementById("saveIndicator");
+    el.classList.remove("hidden");
+    clearTimeout(saveToastTimeout);
+    saveToastTimeout = setTimeout(() => {
+      el.classList.add("hidden");
+    }, 2200);
+  }
+
+  /* Guardar tiempo automáticamente si cierran o minimizan la pestaña */
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && !teacherMode && currentStage >= 1 && currentStage <= 7) {
+      saveActiveProgress();
+    }
+  });
+  window.addEventListener("beforeunload", () => {
+    if (!teacherMode && currentStage >= 1 && currentStage <= 7) {
+      saveActiveProgress();
+    }
+  });
+
+  function updateIntroState() {
+    const completed = getDeviceCompletedAttempts();
+    const saved = getSavedProgress();
+    const resumeBanner = document.getElementById("resumeBanner");
+    const blockedBanner = document.getElementById("blockedBanner");
+    const formArea = document.getElementById("introFormArea");
+    const btnStart = document.getElementById("btnStartEval");
+    const statusBox = document.getElementById("attemptStatusBox");
+
+    if (saved && saved.currentStage >= 1 && saved.currentStage <= 7 && completed < MAX_ATTEMPTS) {
+      resumeBanner.classList.remove("hidden");
+      document.getElementById("resumeSummary").innerHTML =
+        `Estudiante: <strong>${escapeHtml(saved.student.name)}</strong> (${escapeHtml(saved.student.group)}) · Intento <strong>${saved.student.attemptNum} de ${MAX_ATTEMPTS}</strong> · Reto <strong>${saved.currentStage} de 7</strong> · Puntos acumulados: <strong>${saved.totalScore} pts</strong>.`;
+      blockedBanner.classList.add("hidden");
+      formArea.classList.add("hidden");
+      btnStart.classList.add("hidden");
+      return;
+    } else {
+      resumeBanner.classList.add("hidden");
+    }
+
+    if (completed >= MAX_ATTEMPTS && !teacherMode) {
+      blockedBanner.classList.remove("hidden");
+      formArea.classList.add("hidden");
+      btnStart.classList.add("hidden");
+      return;
+    }
+
+    blockedBanner.classList.add("hidden");
+    formArea.classList.remove("hidden");
+    btnStart.classList.remove("hidden");
+    const left = Math.max(0, MAX_ATTEMPTS - completed);
+    statusBox.textContent = `Intentos completados en este navegador: ${completed} de ${MAX_ATTEMPTS}. Oportunidades restantes: ${left}.`;
+  }
+
+  function showScreen(id) {
+    const screens = [
+      "screenIntro", "screenReto1", "screenReto2", "screenReto3",
+      "screenReto4", "screenReto5", "screenReto6", "screenReto7", "screenResults"
+    ];
+    screens.forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function startGlobalTimer() {
+    if (globalTimerInterval) clearInterval(globalTimerInterval);
+    globalTimerInterval = setInterval(() => {
+      elapsedSeconds++;
+      document.getElementById("timerDisplay").textContent = formatTime(elapsedSeconds);
+      if (elapsedSeconds % 10 === 0 && !teacherMode && currentStage >= 1 && currentStage <= 7) {
+        saveActiveProgress();
+      }
+    }, 1000);
+  }
+
+  function startEvaluation() {
+    const nameInput = document.getElementById("studentName").value.trim();
+    const groupInput = document.getElementById("studentGroup").value;
+    const errBox = document.getElementById("introError");
+
+    if (!teacherMode) {
+      const completed = getDeviceCompletedAttempts();
+      if (completed >= MAX_ATTEMPTS) {
+        updateIntroState();
+        return;
+      }
+      if (nameInput.length < 4) {
+        errBox.textContent = "Por favor escribe tu nombre completo antes de iniciar la evaluación.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      currentStudent = { name: nameInput, group: groupInput, attemptNum: completed + 1 };
+    } else {
+      currentStudent = { name: nameInput || "Docente (Revisión)", group: groupInput, attemptNum: 1 };
+    }
+
+    errBox.classList.add("hidden");
+    totalScore = 0;
+    elapsedSeconds = 0;
+    document.getElementById("scoreDisplay").textContent = "0";
+    document.getElementById("timerDisplay").textContent = "00:00";
+
+    startGlobalTimer();
+    goToStage(1);
+  }
+
+  function resumeSavedProgress() {
+    const saved = getSavedProgress();
+    if (!saved) {
+      updateIntroState();
+      return;
+    }
+
+    currentStudent = saved.student;
+    totalScore = saved.totalScore || 0;
+    elapsedSeconds = saved.elapsedSeconds || 0;
+    document.getElementById("scoreDisplay").textContent = totalScore;
+    document.getElementById("timerDisplay").textContent = formatTime(elapsedSeconds);
+
+    startGlobalTimer();
+
+    const st = saved.currentStage;
+    currentStage = st;
+    document.getElementById("stageDisplay").textContent = `${st} / 7`;
+    document.getElementById("globalProgress").style.width = `${Math.min(100, Math.round(((st - 1) / 7) * 100))}%`;
+
+    if (st === 1) {
+      restoreReto1(saved.r1);
+      showScreen("screenReto1");
+    } else if (st === 2) {
+      restoreReto2(saved.r2);
+      showScreen("screenReto2");
+    } else if (st === 3) {
+      restoreReto3(saved.r3);
+      showScreen("screenReto3");
+    } else if (st === 4) {
+      restoreReto4(saved.r4);
+      showScreen("screenReto4");
+    } else if (st === 5) {
+      restoreReto5(saved.r5);
+      showScreen("screenReto5");
+    } else if (st === 6) {
+      restoreReto6(saved.r6);
+      showScreen("screenReto6");
+    } else if (st === 7) {
+      restoreReto7(saved.r7);
+      showScreen("screenReto7");
+    }
+  }
+
+  function goToStage(stage) {
+    clearInterval(r5Interval);
+    cancelAnimationFrame(horseAnimId);
+    horseRunning = false;
+
+    currentStage = stage;
+    document.getElementById("stageDisplay").textContent = stage <= 7 ? `${stage} / 7` : "Final";
+    document.getElementById("globalProgress").style.width = stage === 0 ? "0%" : `${Math.min(100, Math.round(((stage - 1) / 7) * 100))}%`;
+    updateTeacherBarActive();
+
+    if (stage === 0) {
+      showScreen("screenIntro");
+      updateIntroState();
+    } else if (stage === 1) {
+      initReto1();
+      showScreen("screenReto1");
+      saveActiveProgress();
+    } else if (stage === 2) {
+      initReto2();
+      showScreen("screenReto2");
+      saveActiveProgress();
+    } else if (stage === 3) {
+      initReto3();
+      showScreen("screenReto3");
+      saveActiveProgress();
+    } else if (stage === 4) {
+      initReto4();
+      showScreen("screenReto4");
+      saveActiveProgress();
+    } else if (stage === 5) {
+      initReto5();
+      showScreen("screenReto5");
+      saveActiveProgress();
+    } else if (stage === 6) {
+      initReto6();
+      showScreen("screenReto6");
+      saveActiveProgress();
+    } else if (stage === 7) {
+      initReto7();
+      showScreen("screenReto7");
+      saveActiveProgress();
+    } else if (stage === 8) {
+      if (!currentStudent.name) currentStudent = { name: "Docente (Vista previa)", group: "2° A", attemptNum: 1 };
+      finishEvaluation();
+    }
+  }
+
+  /* =========================================================
+     MODO PROFESOR
+  ========================================================= */
+  function promptTeacherMode() {
+    const code = prompt("Ingresa la clave docente para activar el Modo Profesor (clave: PROFE2026):");
+    if (code === null) return;
+    if (code.trim().toUpperCase() === TEACHER_PASS) {
+      activateTeacherMode();
+    } else {
+      alert("Clave incorrecta.");
+    }
+  }
+
+  function activateTeacherMode() {
+    teacherMode = true;
+    teacherShowAnswers = true;
+    document.getElementById("teacherBar").classList.remove("hidden");
+    document.getElementById("btnToggleAnswers").textContent = "👁 Ver Respuestas: SÍ";
+    updateIntroState();
+    updateTeacherBarActive();
+    refreshTeacherOverlays();
+  }
+
+  function exitTeacherMode() {
+    teacherMode = false;
+    document.getElementById("teacherBar").classList.add("hidden");
+    resetToIntro();
+  }
+
+  function teacherJump(stage) {
+    if (!teacherMode) return;
+    goToStage(stage);
+  }
+
+  function updateTeacherBarActive() {
+    for (let i = 0; i <= 8; i++) {
+      const btn = document.getElementById(`tNav${i}`);
+      if (btn) btn.classList.toggle("active-stage", currentStage === i);
+    }
+  }
+
+  function toggleTeacherAnswers() {
+    teacherShowAnswers = !teacherShowAnswers;
+    document.getElementById("btnToggleAnswers").textContent = `👁 Ver Respuestas: ${teacherShowAnswers ? "SÍ" : "NO"}`;
+    refreshTeacherOverlays();
+  }
+
+  function refreshTeacherOverlays() {
+    if (currentStage === 1) applyTeacherOverlayR1();
+    if (currentStage === 2) applyTeacherOverlayR2();
+    if (currentStage === 3) applyTeacherOverlayR3();
+    if (currentStage === 4) applyTeacherOverlayR4();
+    if (currentStage === 5) applyTeacherOverlayR5();
+    if (currentStage === 6) applyTeacherOverlayR6();
+    if (currentStage === 7) applyTeacherOverlayR7();
+  }
+
+  function clearAllDeviceData() {
+    const ok = confirm("¿Deseas borrar el avance guardado, el contador de intentos bloqueados y todos los resultados en este navegador?");
+    if (ok) {
+      try {
+        localStorage.removeItem(STORAGE_RECORDS_KEY);
+        localStorage.removeItem(STORAGE_PROGRESS_KEY);
+        localStorage.removeItem(STORAGE_DEVICE_ATTEMPTS_KEY);
+      } catch (e) {}
+      setCookie(STORAGE_DEVICE_ATTEMPTS_KEY, "0", -1);
+      alert("Registros e intentos del dispositivo reiniciados.");
+      updateIntroState();
+    }
+  }
+
+  function openSolucionarioModal() {
+    const body = document.getElementById("solucionarioBody");
+    let html = "";
+    html += `<div class="sol-section"><h3>Reto 1 · Sopa de Letras (14 términos)</h3><p style="margin:0;">${WS_WORDS.map(w => w.label).join(" · ")}</p></div>`;
+    html += `<div class="sol-section"><h3>Reto 2 · Identificación por Pistas Progresivas (12 reactivos)</h3><ol class="sol-list">`;
+    R2_DATA.forEach(item => {
+      html += `<li><strong>${escapeHtml(item.concept)}</strong><br/>1) ${escapeHtml(item.clues[0])}<br/>2) ${escapeHtml(item.clues[1])}<br/>3) ${escapeHtml(item.clues[2])}</li>`;
+    });
+    html += `</ol></div>`;
+    html += `<div class="sol-section"><h3>Reto 3 · Ordenamiento Cronológico (1700 – 1824)</h3><ol class="sol-list">`;
+    R3_EVENTS.forEach(ev => {
+      html += `<li><strong>[${ev.year}]</strong> ${escapeHtml(ev.text)}</li>`;
+    });
+    html += `</ol></div>`;
+    html += `<div class="sol-section"><h3>Reto 4 · El Correo Insurgente (2 minutos, 4 etapas)</h3><p style="margin:0;">Etapa I: Dolores y Guanajuato (1810) · Etapa II: Monte de las Cruces y Puente de Calderón (1810–1811) · Etapa III: Sitio de Cuautla y Chilpancingo (1812–1813) · Etapa IV: Plan de Iguala y Entrada Trigarante (1821). Dificultad y velocidad crecientes, checkpoints guardados cada 10%.</p></div>`;
+    html += `<div class="sol-section"><h3>Reto 5 · Verdadero o Falso Contrarreloj (12 afirmaciones)</h3><ol class="sol-list">`;
+    R5_STATEMENTS.forEach(st => {
+      html += `<li>${escapeHtml(st.text)}<br/><strong>Respuesta: ${st.answer ? "VERDADERO" : "FALSO"}</strong> — ${escapeHtml(st.explain)}</li>`;
+    });
+    html += `</ol></div>`;
+    html += `<div class="sol-section"><h3>Reto 6 · Clasificación Analítica (12 tarjetas)</h3><ol class="sol-list">`;
+    R6_CARDS.forEach(c => {
+      html += `<li>${escapeHtml(c.text)} → <strong>${R6_LABELS[c.cat]}</strong></li>`;
+    });
+    html += `</ol></div>`;
+    html += `<div class="sol-section" style="border-bottom:none;"><h3>Reto 7 · Relación de Columnas (10 pares)</h3><ol class="sol-list">`;
+    R7_PAIRS.forEach(p => {
+      html += `<li><strong>${escapeHtml(p.left)}:</strong> ${escapeHtml(p.right)}</li>`;
+    });
+    html += `</ol></div>`;
+    body.innerHTML = html;
+    document.getElementById("solucionarioModal").classList.remove("hidden");
+  }
+
+  function closeSolucionarioModal() {
+    document.getElementById("solucionarioModal").classList.add("hidden");
+  }
+
+  /* =========================================================
+     RETO 1: SOPA DE LETRAS (15x15, 14 TÉRMINOS)
+  ========================================================= */
+  const WS_SIZE = 15;
+  const WS_WORDS = [
+    { word: "MERCANTILISMO", label: "Mercantilismo" },
+    { word: "ABSOLUTISMO", label: "Absolutismo" },
+    { word: "ILUSTRACION", label: "Ilustración" },
+    { word: "BORBONES", label: "Borbones" },
+    { word: "CRIOLLOS", label: "Criollos" },
+    { word: "ITURBIDE", label: "Iturbide" },
+    { word: "NAPOLEON", label: "Napoleón" },
+    { word: "HIDALGO", label: "Hidalgo" },
+    { word: "MORELOS", label: "Morelos" },
+    { word: "CORDOBA", label: "Córdoba" },
+    { word: "IGUALA", label: "Iguala" },
+    { word: "ENSAYO", label: "Ensayo" },
+    { word: "SESGO", label: "Sesgo" },
+    { word: "TESIS", label: "Tesis" }
+  ];
+
+  let wsGridData = [];
+  let wsWordCoords = {};
+  let wsWordOrder = [];
+  let wsFoundWords = new Set();
+  let wsStartCell = null;
+
+  function generateWordSearch() {
+    const directions = [[0, 1], [1, 0], [1, 1], [-1, 1]];
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const grid = Array.from({ length: WS_SIZE }, () => Array(WS_SIZE).fill(""));
+      const coordsMap = {};
+      let allPlaced = true;
+
+      for (const item of WS_WORDS) {
+        const w = item.word;
+        let placed = false;
+        for (let tries = 0; tries < 250; tries++) {
+          const [dr, dc] = directions[Math.floor(Math.random() * directions.length)];
+          const r0 = Math.floor(Math.random() * WS_SIZE);
+          const c0 = Math.floor(Math.random() * WS_SIZE);
+          const rEnd = r0 + dr * (w.length - 1);
+          const cEnd = c0 + dc * (w.length - 1);
+          if (rEnd < 0 || rEnd >= WS_SIZE || cEnd < 0 || cEnd >= WS_SIZE) continue;
+
+          let fits = true;
+          for (let i = 0; i < w.length; i++) {
+            const ch = grid[r0 + dr * i][c0 + dc * i];
+            if (ch !== "" && ch !== w[i]) { fits = false; break; }
+          }
+          if (fits) {
+            const cList = [];
+            for (let i = 0; i < w.length; i++) {
+              const rr = r0 + dr * i;
+              const cc = c0 + dc * i;
+              grid[rr][cc] = w[i];
+              cList.push([rr, cc]);
+            }
+            coordsMap[w] = cList;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) { allPlaced = false; break; }
+      }
+
+      if (allPlaced) {
+        const letters = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+        for (let r = 0; r < WS_SIZE; r++) {
+          for (let c = 0; c < WS_SIZE; c++) {
+            if (grid[r][c] === "") grid[r][c] = letters[Math.floor(Math.random() * letters.length)];
+          }
+        }
+        wsWordCoords = coordsMap;
+        return grid;
+      }
+    }
+    wsWordCoords = {};
+    return Array.from({ length: WS_SIZE }, () => Array(WS_SIZE).fill("A"));
+  }
+
+  function initReto1() {
+    wsGridData = generateWordSearch();
+    wsFoundWords = new Set();
+    wsWordOrder = shuffle(WS_WORDS);
+    wsStartCell = null;
+    renderReto1UI();
+  }
+
+  function restoreReto1(r1State) {
+    if (!r1State || !r1State.grid || !r1State.grid.length) {
+      initReto1();
+      return;
+    }
+    wsGridData = r1State.grid;
+    wsWordCoords = r1State.coords || {};
+    wsFoundWords = new Set(r1State.found || []);
+    wsWordOrder = (r1State.wordOrder && r1State.wordOrder.length) ? r1State.wordOrder : WS_WORDS.slice();
+    wsStartCell = null;
+    renderReto1UI();
+  }
+
+  function renderReto1UI() {
+    document.getElementById("wsFoundCount").textContent = wsFoundWords.size;
+    document.getElementById("wsFeedback").classList.add("hidden");
+    document.getElementById("btnNextR1").classList.toggle("hidden", !teacherMode && wsFoundWords.size < WS_WORDS.length);
+
+    const gridEl = document.getElementById("wsGrid");
+    gridEl.innerHTML = "";
+    for (let r = 0; r < WS_SIZE; r++) {
+      for (let c = 0; c < WS_SIZE; c++) {
+        const cell = document.createElement("div");
+        cell.className = "ws-cell";
+        cell.textContent = wsGridData[r][c];
+        cell.dataset.r = r;
+        cell.dataset.c = c;
+        cell.onclick = () => onWsCellClick(r, c, cell);
+        gridEl.appendChild(cell);
+      }
+    }
+
+    // Marcar celdas ya encontradas
+    wsFoundWords.forEach(w => {
+      if (wsWordCoords[w]) {
+        wsWordCoords[w].forEach(([rr, cc]) => {
+          const el = getWsCellEl(rr, cc);
+          if (el) el.classList.add("found");
+        });
+      }
+    });
+
+    const listEl = document.getElementById("wsWordList");
+    listEl.innerHTML = "";
+    wsWordOrder.forEach(item => {
+      const chip = document.createElement("span");
+      chip.className = "ws-word-chip" + (wsFoundWords.has(item.word) ? " done" : "");
+      chip.id = `chip_${item.word}`;
+      chip.textContent = item.label;
+      listEl.appendChild(chip);
+    });
+
+    applyTeacherOverlayR1();
+  }
+
+  function applyTeacherOverlayR1() {
+    const hint = document.getElementById("teacherHintR1");
+    document.querySelectorAll(".ws-cell").forEach(c => c.classList.remove("teacher-reveal"));
+    document.getElementById("btnNextR1").classList.toggle("hidden", !teacherMode && wsFoundWords.size < WS_WORDS.length);
+
+    if (teacherMode && teacherShowAnswers) {
+      hint.innerHTML = `<strong>Vista Docente:</strong> Las celdas resaltadas en dorado muestran los 14 términos generados.`;
+      hint.classList.remove("hidden");
+      Object.values(wsWordCoords).forEach(coords => {
+        coords.forEach(([r, c]) => {
+          const el = getWsCellEl(r, c);
+          if (el && !el.classList.contains("found")) el.classList.add("teacher-reveal");
+        });
+      });
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function getWsCellEl(r, c) {
+    return document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
+  }
+
+  function onWsCellClick(r, c, cellEl) {
+    if (wsFoundWords.size >= WS_WORDS.length) return;
+    if (!wsStartCell) {
+      wsStartCell = { r, c, el: cellEl };
+      cellEl.classList.add("selected");
+      return;
+    }
+
+    const r0 = wsStartCell.r;
+    const c0 = wsStartCell.c;
+    wsStartCell.el.classList.remove("selected");
+    wsStartCell = null;
+    if (r0 === r && c0 === c) return;
+
+    const dr = r - r0;
+    const dc = c - c0;
+    const steps = Math.max(Math.abs(dr), Math.abs(dc));
+    if (dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) {
+      showWsFeedback("Selecciona en línea recta: horizontal, vertical o diagonal.", "error");
+      return;
+    }
+
+    const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+    const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+
+    let str = "";
+    const coords = [];
+    for (let i = 0; i <= steps; i++) {
+      const rr = r0 + stepR * i;
+      const cc = c0 + stepC * i;
+      str += wsGridData[rr][cc];
+      coords.push([rr, cc]);
+    }
+
+    const revStr = str.split("").reverse().join("");
+    const match = WS_WORDS.find(item => (item.word === str || item.word === revStr) && !wsFoundWords.has(item.word));
+
+    if (match) {
+      wsFoundWords.add(match.word);
+      wsWordCoords[match.word] = coords;
+      coords.forEach(([rr, cc]) => {
+        const el = getWsCellEl(rr, cc);
+        el.classList.remove("teacher-reveal");
+        el.classList.add("found");
+      });
+      const chip = document.getElementById(`chip_${match.word}`);
+      if (chip) chip.classList.add("done");
+      document.getElementById("wsFoundCount").textContent = wsFoundWords.size;
+      addScore(25);
+      saveActiveProgress();
+      showWsFeedback(`¡Correcto! Localizaste "${match.label}" (+25 pts).`, "success");
+
+      if (wsFoundWords.size === WS_WORDS.length) {
+        showWsFeedback("¡Excelente! Encontraste los 14 términos históricos. Continúa al Reto 2.", "success");
+        document.getElementById("btnNextR1").classList.remove("hidden");
+      }
+    } else {
+      showWsFeedback("La selección no coincide con ningún término pendiente.", "error");
+    }
+  }
+
+  function showWsFeedback(msg, type) {
+    const fb = document.getElementById("wsFeedback");
+    fb.textContent = msg;
+    fb.className = `alert-msg ${type === "success" ? "alert-success" : "alert-error"}`;
+    fb.classList.remove("hidden");
+  }
+
+  /* =========================================================
+     RETO 2: IDENTIFICACIÓN POR PISTAS PROGRESIVAS (12 ITEMS)
+  ========================================================= */
+  const R2_DATA = [
+    {
+      concept: "Carlos II de España",
+      clues: [
+        "Su muerte en el año 1700 sin dejar heredero directo provocó la Guerra de Sucesión Española.",
+        "Fue el último monarca de la dinastía de los Habsburgo (Casa de Austria) en gobernar el Imperio Español.",
+        "Tras su fallecimiento, el trono español pasó a Felipe V, inaugurando el periodo de los Borbones."
+      ]
+    },
+    {
+      concept: "Reformas Borbónicas",
+      clues: [
+        "Fueron un conjunto de cambios administrativos, fiscales y militares aplicados en el siglo XVIII para modernizar el Imperio Español.",
+        "Buscaron centralizar el poder en la Corona, incrementar la recaudación de impuestos y restar poder a la Iglesia.",
+        "En Nueva España desplazaron a los criollos de los altos cargos públicos y generaron un profundo descontento interno."
+      ]
+    },
+    {
+      concept: "La Ilustración",
+      clues: [
+        "Movimiento intelectual del siglo XVIII que defendió el uso de la razón humana por encima del dogma y la tradición.",
+        "Cuestionó el origen divino de los reyes y promovió ideas como la soberanía popular, la igualdad jurídica y la división de poderes.",
+        "Sus pensadores principales fueron Montesquieu, Rousseau y Voltaire, cuyas obras influyeron en los líderes insurgentes."
+      ]
+    },
+    {
+      concept: "Mercantilismo",
+      clues: [
+        "Doctrina económica predominante en las monarquías absolutas entre los siglos XVI y XVIII.",
+        "Sostenía que la riqueza de una nación dependía de la acumulación de metales preciosos como el oro y la plata.",
+        "Imponía fuertes monopolios comerciales, aranceles altos y prohibía a las colonias comerciar libremente con otras potencias."
+      ]
+    },
+    {
+      concept: "Libre Mercado",
+      clues: [
+        "Modelo económico impulsado en el siglo XVIII que se opuso al control estricto del Estado y a los monopolios virreinales.",
+        "Propone que los precios y la producción se regulen mediante la oferta, la demanda y la libre competencia.",
+        "Su principal teórico fue el economista escocés Adam Smith en su obra 'La riqueza de las naciones'."
+      ]
+    },
+    {
+      concept: "Invasión Napoleónica (1808)",
+      clues: [
+        "Acontecimiento externo ocurrido en Europa que desató una grave crisis política de legitimidad en los virreinatos americanos.",
+        "Consistió en la ocupación militar de España por parte del ejército francés y la captura de la familia real.",
+        "Al obligar a abdicar a Carlos IV y Fernando VII, provocó que en Nueva España se debatiera quién debía ejercer la soberanía."
+      ]
+    },
+    {
+      concept: "Criollos",
+      clues: [
+        "Grupo social virreinal conformado por hijos de españoles nacidos en territorio americano.",
+        "Poseían educación, haciendas y riqueza, pero eran excluidos de los puestos políticos y religiosos más altos.",
+        "Desarrollaron un fuerte sentimiento de identidad propia y encabezaron las conspiraciones e inicio de la Independencia."
+      ]
+    },
+    {
+      concept: "Plan de Iguala",
+      clues: [
+        "Documento político proclamado en febrero de 1821 para lograr un acuerdo que pusiera fin a más de una década de guerra.",
+        "Estableció las llamadas Tres Garantías: Religión católica única, Independencia de España y Unión de todos los habitantes.",
+        "Fue acordado entre Agustín de Iturbide y Vicente Guerrero, dando origen al Ejército Trigarante."
+      ]
+    },
+    {
+      concept: "Agustín de Iturbide",
+      clues: [
+        "Militar criollo que combatió inicialmente en el ejército realista antes de negociar la consumación de la Independencia.",
+        "Entró triunfante a la Ciudad de México el 27 de septiembre de 1821 al frente del Ejército Trigarante.",
+        "En 1822 fue coronado como el primer emperador del México independiente, cargo del que abdicó en 1823."
+      ]
+    },
+    {
+      concept: "Plan de Casa Mata",
+      clues: [
+        "Pronunciamiento militar proclamado en febrero de 1823 en oposición al gobierno del Primer Imperio Mexicano.",
+        "Exigía la reinstalación del Congreso que había sido disuelto y abrió paso a la instauración de la República.",
+        "Fue encabezado por Antonio López de Santa Anna y otros generales, precipitando la abdicación de Iturbide."
+      ]
+    },
+    {
+      concept: "Sesgo informativo",
+      clues: [
+        "Concepto fundamental en el análisis crítico de los medios de comunicación y de las fuentes históricas.",
+        "Se presenta cuando una noticia o relato selecciona, omite o enfatiza hechos de manera parcial para favorecer una postura.",
+        "Identificarlo permite contrastar diversas fuentes y evitar caer en la manipulación o la desinformación."
+      ]
+    },
+    {
+      concept: "Tesis (en el ensayo)",
+      clues: [
+        "Elemento central que orienta la argumentación dentro de la estructura de un ensayo académico.",
+        "Consiste en una postura clara, debatible y sustentable que el autor defiende a lo largo del texto.",
+        "Se plantea generalmente en la introducción y se respalda con argumentos y evidencias en el desarrollo."
+      ]
+    }
+  ];
+
+  let r2Queue = [];
+  let r2CurrentIdx = 0;
+  let r2ClueLevel = 1;
+  let r2UsedConcepts = new Set();
+  let r2BankOrder = [];
+
+  function initReto2() {
+    r2Queue = teacherMode ? R2_DATA.slice() : shuffle(R2_DATA);
+    r2CurrentIdx = 0;
+    r2ClueLevel = 1;
+    r2UsedConcepts = new Set();
+    r2BankOrder = shuffle(R2_DATA.map(d => d.concept));
+    document.getElementById("btnNextR2").classList.toggle("hidden", !teacherMode);
+    renderR2ConceptBank();
+    renderR2Question(false);
+  }
+
+  function restoreReto2(r2State) {
+    if (!r2State || !r2State.queue || !r2State.queue.length) {
+      initReto2();
+      return;
+    }
+    r2Queue = r2State.queue;
+    r2CurrentIdx = r2State.idx || 0;
+    r2ClueLevel = r2State.clueLevel || 1;
+    r2UsedConcepts = new Set(r2State.used || []);
+    r2BankOrder = (r2State.bankOrder && r2State.bankOrder.length) ? r2State.bankOrder : R2_DATA.map(d => d.concept);
+    renderR2ConceptBank();
+    renderR2Question(true);
+  }
+
+  function renderR2ConceptBank() {
+    const bank = document.getElementById("r2ConceptBank");
+    bank.innerHTML = "";
+    r2BankOrder.forEach(concept => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "concept-pill" + (r2UsedConcepts.has(concept) ? " used" : "");
+      btn.textContent = concept;
+      btn.dataset.concept = concept;
+      btn.onclick = () => selectR2Concept(concept, btn);
+      bank.appendChild(btn);
+    });
+  }
+
+  function renderR2Question(preserveClueLevel) {
+    if (r2CurrentIdx >= r2Queue.length) {
+      document.getElementById("r2CluesContainer").innerHTML = `<div class="alert-msg alert-success sans">¡Completaste las 12 identificaciones históricas!</div>`;
+      document.getElementById("btnMoreClue").classList.add("hidden");
+      document.getElementById("btnNextR2").classList.remove("hidden");
+      applyTeacherOverlayR2();
+      return;
+    }
+
+    if (!preserveClueLevel) {
+      r2ClueLevel = (teacherMode && teacherShowAnswers) ? 3 : 1;
+    }
+    document.getElementById("r2Index").textContent = r2CurrentIdx + 1;
+    document.getElementById("r2Feedback").classList.add("hidden");
+    const btnMore = document.getElementById("btnMoreClue");
+    btnMore.classList.remove("hidden");
+    btnMore.disabled = (r2ClueLevel >= 3);
+    btnMore.textContent = r2ClueLevel === 1 ? "Solicitar pista 2 (baja a 70 pts)" : (r2ClueLevel === 2 ? "Solicitar pista 3 (baja a 40 pts)" : "Todas las pistas mostradas (40 pts)");
+
+    renderR2Clues();
+    applyTeacherOverlayR2();
+  }
+
+  function applyTeacherOverlayR2() {
+    const hint = document.getElementById("teacherHintR2");
+    document.getElementById("btnTeacherR2Prev").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnTeacherR2Next").classList.toggle("hidden", !teacherMode);
+    document.querySelectorAll("#r2ConceptBank .concept-pill").forEach(b => b.classList.remove("teacher-target"));
+    document.getElementById("btnNextR2").classList.toggle("hidden", !teacherMode && r2CurrentIdx < r2Queue.length);
+
+    if (teacherMode && teacherShowAnswers && r2CurrentIdx < r2Queue.length) {
+      const target = r2Queue[r2CurrentIdx].concept;
+      hint.innerHTML = `<strong>Respuesta correcta (Reactivo ${r2CurrentIdx + 1}/12):</strong> ${escapeHtml(target)}`;
+      hint.classList.remove("hidden");
+      const targetBtn = document.querySelector(`#r2ConceptBank .concept-pill[data-concept="${CSS.escape(target)}"]`);
+      if (targetBtn) targetBtn.classList.add("teacher-target");
+      if (r2ClueLevel < 3) {
+        r2ClueLevel = 3;
+        renderR2Clues();
+      }
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function teacherNavR2(delta) {
+    r2CurrentIdx = Math.max(0, Math.min(r2Queue.length - 1, r2CurrentIdx + delta));
+    renderR2Question(false);
+  }
+
+  function renderR2Clues() {
+    const item = r2Queue[r2CurrentIdx];
+    const container = document.getElementById("r2CluesContainer");
+    container.innerHTML = "";
+    for (let i = 0; i < r2ClueLevel; i++) {
+      const box = document.createElement("div");
+      box.className = "clue-box";
+      box.innerHTML = `<span class="clue-badge sans">Pista ${i + 1} de 3</span>${item.clues[i]}`;
+      container.appendChild(box);
+    }
+  }
+
+  function revealNextClue() {
+    if (r2ClueLevel >= 3) return;
+    r2ClueLevel++;
+    renderR2Clues();
+    const btnMore = document.getElementById("btnMoreClue");
+    if (r2ClueLevel === 2) {
+      btnMore.textContent = "Solicitar pista 3 (baja a 40 pts)";
+    } else {
+      btnMore.textContent = "Todas las pistas mostradas (40 pts)";
+      btnMore.disabled = true;
+    }
+    saveActiveProgress();
+  }
+
+  function selectR2Concept(concept, btnEl) {
+    if (r2CurrentIdx >= r2Queue.length) return;
+    const target = r2Queue[r2CurrentIdx].concept;
+    const fb = document.getElementById("r2Feedback");
+
+    if (concept === target) {
+      const pts = r2ClueLevel === 1 ? 100 : (r2ClueLevel === 2 ? 70 : 40);
+      addScore(pts);
+      r2UsedConcepts.add(concept);
+      btnEl.classList.add("used");
+      fb.textContent = `¡Correcto! Corresponde a "${target}" (+${pts} pts).`;
+      fb.className = "alert-msg alert-success sans";
+      fb.classList.remove("hidden");
+
+      r2CurrentIdx++;
+      r2ClueLevel = 1;
+      saveActiveProgress();
+      setTimeout(() => renderR2Question(false), 750);
+    } else {
+      addScore(-15);
+      saveActiveProgress();
+      fb.textContent = `"${concept}" no corresponde a estas pistas (-15 pts). Revisa las pistas o solicita otra.`;
+      fb.className = "alert-msg alert-error sans";
+      fb.classList.remove("hidden");
+    }
+  }
+
+  /* =========================================================
+     RETO 3: ORDENAMIENTO CRONOLÓGICO (10 EVENTOS, 1700-1824)
+  ========================================================= */
+  const R3_EVENTS = [
+    { id: 1, year: "1700", text: "Muerte de Carlos II sin descendencia e inicio de la Guerra de Sucesión Española." },
+    { id: 2, year: "1760–1786", text: "Aplicación de las Reformas Borbónicas para centralizar el poder fiscal y político en Nueva España." },
+    { id: 3, year: "1776", text: "Declaración de Independencia de las Trece Colonias de Norteamérica." },
+    { id: 4, year: "1789", text: "Estallido de la Revolución Francesa y difusión de los ideales de libertad e igualdad." },
+    { id: 5, year: "1808", text: "Invasión napoleónica a España y abdicaciones de la familia real en Bayona." },
+    { id: 6, year: "1810", text: "Grito de Dolores e inicio de la lucha armada insurgente encabezada por Miguel Hidalgo." },
+    { id: 7, year: "1813", text: "Congreso de Chilpancingo y lectura de los 'Sentimientos de la Nación' por José María Morelos." },
+    { id: 8, year: "Feb. 1821", text: "Proclamación del Plan de Iguala y formación del Ejército Trigarante." },
+    { id: 9, year: "Ago.–Sep. 1821", text: "Firma de los Tratados de Córdoba y consumación de la Independencia de México." },
+    { id: 10, year: "1822–1824", text: "Primer Imperio de Agustín de Iturbide, Plan de Casa Mata y Constitución Federal de 1824." }
+  ];
+
+  let r3Pool = [];
+  let r3Slots = Array(10).fill(null);
+  let r3Checked = false;
+
+  function initReto3() {
+    r3Pool = shuffle(R3_EVENTS);
+    r3Slots = Array(10).fill(null);
+    r3Checked = false;
+    document.getElementById("btnCheckChrono").classList.remove("hidden");
+    document.getElementById("btnNextR3").classList.toggle("hidden", !teacherMode);
+    document.getElementById("r3Feedback").classList.add("hidden");
+    renderReto3();
+    applyTeacherOverlayR3();
+  }
+
+  function restoreReto3(r3State) {
+    if (!r3State || !Array.isArray(r3State.slots)) {
+      initReto3();
+      return;
+    }
+    r3Pool = r3State.pool || [];
+    r3Slots = r3State.slots;
+    r3Checked = !!r3State.checked;
+    document.getElementById("btnCheckChrono").classList.toggle("hidden", r3Checked);
+    document.getElementById("btnNextR3").classList.toggle("hidden", !r3Checked && !teacherMode);
+    document.getElementById("r3Feedback").classList.add("hidden");
+    renderReto3();
+    applyTeacherOverlayR3();
+  }
+
+  function applyTeacherOverlayR3() {
+    const hint = document.getElementById("teacherHintR3");
+    document.getElementById("btnTeacherAutoChrono").classList.toggle("hidden", !teacherMode || r3Checked);
+    document.getElementById("btnNextR3").classList.toggle("hidden", !teacherMode && !r3Checked);
+
+    if (teacherMode && teacherShowAnswers) {
+      let listHtml = R3_EVENTS.map(e => `<strong>${e.id}. [${e.year}]</strong> ${escapeHtml(e.text)}`).join("<br/>");
+      hint.innerHTML = `<strong>Orden cronológico correcto (Vista Docente):</strong><br/>${listHtml}`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function teacherAutoFillChrono() {
+    r3Pool = [];
+    r3Slots = R3_EVENTS.slice();
+    renderReto3();
+  }
+
+  function renderReto3() {
+    const poolEl = document.getElementById("chronoPool");
+    const slotsEl = document.getElementById("chronoSlots");
+    poolEl.innerHTML = "";
+    slotsEl.innerHTML = "";
+
+    r3Pool.forEach(ev => {
+      const div = document.createElement("div");
+      div.className = "chrono-item";
+      const teacherTag = (teacherMode && teacherShowAnswers) ? `<strong>(#${ev.id} · ${ev.year})</strong> ` : "";
+      div.innerHTML = `<span>${teacherTag}${ev.text}</span><span style="font-weight:bold; color:var(--accent-navy);">➕</span>`;
+      if (!r3Checked) div.onclick = () => placeInNextSlot(ev.id);
+      poolEl.appendChild(div);
+    });
+
+    r3Slots.forEach((ev, idx) => {
+      const slot = document.createElement("div");
+      slot.className = "chrono-slot" + (ev ? " filled" : "");
+      if (r3Checked && ev) slot.classList.add(ev.id === idx + 1 ? "correct" : "wrong");
+      if (ev) {
+        const yearTag = (r3Checked || (teacherMode && teacherShowAnswers)) ? `<strong>[${ev.year}]</strong> ` : "";
+        slot.innerHTML = `<span><strong>${idx + 1}.</strong> ${yearTag}${ev.text}</span>${!r3Checked ? '<span style="color:var(--accent-crimson); font-weight:bold;">✕</span>' : ''}`;
+        if (!r3Checked) slot.onclick = () => removeFromSlot(idx);
+      } else {
+        slot.innerHTML = `<span style="color:#7c766b;">Posición ${idx + 1} (vacía)</span>`;
+      }
+      slotsEl.appendChild(slot);
+    });
+  }
+
+  function placeInNextSlot(evId) {
+    const emptyIdx = r3Slots.findIndex(s => s === null);
+    if (emptyIdx === -1) return;
+    const itemIdx = r3Pool.findIndex(e => e.id === evId);
+    if (itemIdx === -1) return;
+    r3Slots[emptyIdx] = r3Pool.splice(itemIdx, 1)[0];
+    renderReto3();
+    saveActiveProgress();
+  }
+
+  function removeFromSlot(slotIdx) {
+    const ev = r3Slots[slotIdx];
+    if (!ev) return;
+    r3Slots[slotIdx] = null;
+    r3Pool.push(ev);
+    renderReto3();
+    saveActiveProgress();
+  }
+
+  function checkChronology() {
+    const fb = document.getElementById("r3Feedback");
+    if (r3Slots.some(s => s === null)) {
+      fb.textContent = "Coloca los 10 acontecimientos en la línea del tiempo antes de verificar.";
+      fb.className = "alert-msg alert-error sans";
+      fb.classList.remove("hidden");
+      return;
+    }
+
+    r3Checked = true;
+    let correctCount = 0;
+    r3Slots.forEach((ev, idx) => { if (ev.id === idx + 1) correctCount++; });
+
+    const pts = correctCount * 40;
+    addScore(pts);
+    renderReto3();
+    applyTeacherOverlayR3();
+    saveActiveProgress();
+
+    fb.innerHTML = `Lograste <strong>${correctCount} de 10</strong> posiciones exactas (+${pts} pts). Se muestran las fechas históricas para tu retroalimentación.`;
+    fb.className = `alert-msg ${correctCount >= 7 ? "alert-success" : "alert-info"} sans`;
+    fb.classList.remove("hidden");
+
+    document.getElementById("btnCheckChrono").classList.add("hidden");
+    document.getElementById("btnNextR3").classList.remove("hidden");
+  }
+
+  /* =========================================================
+     RETO 4: MINIJUEGO ARCADE "EL CORREO INSURGENTE" (2 MINUTOS)
+     4 Etapas de la Independencia + dificultad progresiva
+  ========================================================= */
+  const HORSE_DURATION = 120; // 2 minutos exactos
+  const HORSE_PHASES = [
+    {
+      name: "Etapa I (1810): Grito de Dolores y Guanajuato",
+      short: "1810 · Dolores",
+      grass: "#2e4f34",
+      road: "#7d684f",
+      baseSpeed: 215,
+      spawnInterval: 0.78,
+      doubleChance: 0.08
+    },
+    {
+      name: "Etapa II (1810–1811): Monte de las Cruces y Calderón",
+      short: "1811 · Calderón",
+      grass: "#3b4a2b",
+      road: "#6e5c47",
+      baseSpeed: 265,
+      spawnInterval: 0.64,
+      doubleChance: 0.22
+    },
+    {
+      name: "Etapa III (1812–1813): Sitio de Cuautla y Chilpancingo",
+      short: "1813 · Cuautla",
+      grass: "#273742",
+      road: "#574a3e",
+      baseSpeed: 315,
+      spawnInterval: 0.53,
+      doubleChance: 0.36
+    },
+    {
+      name: "Etapa IV (1821): Plan de Iguala y Entrada Trigarante",
+      short: "1821 · Trigarante",
+      grass: "#1d4a3a",
+      road: "#615141",
+      baseSpeed: 365,
+      spawnInterval: 0.44,
+      doubleChance: 0.48
+    }
+  ];
+
+  let horseAnimId = null;
+  let horseRunning = false;
+  let horseFinished = false;
+  let horseLane = 1;
+  let horseLives = 4;
+  let horseLoot = 0;
+  let horseElapsed = 0;
+  let horseCheckpointProgress = 0;
+  let horseCheckpointLoot = 0;
+  let horseLastCheckpointStep = 0;
+  let horseEntities = [];
+  let horsePopups = [];
+  let horseRoadOffset = 0;
+  let horseInvuln = 0;
+  let horseSpawnTimer = 0;
+  let horseLastTime = 0;
+  let horseCurrentPhaseIdx = 0;
+  let horsePhaseBannerTimer = 0;
+
+  function getHorsePhaseIdx(progressPct) {
+    if (progressPct < 25) return 0;
+    if (progressPct < 50) return 1;
+    if (progressPct < 75) return 2;
+    return 3;
+  }
+
+  function initReto4() {
+    cancelAnimationFrame(horseAnimId);
+    horseRunning = false;
+    horseFinished = false;
+    horseLane = 1;
+    horseLives = 4;
+    horseLoot = 0;
+    horseElapsed = 0;
+    horseCheckpointProgress = 0;
+    horseCheckpointLoot = 0;
+    horseLastCheckpointStep = 0;
+    horseEntities = [];
+    horsePopups = [];
+    horseInvuln = 0;
+    horseCurrentPhaseIdx = 0;
+    horsePhaseBannerTimer = 0;
+    updateHorseHUD();
+    document.getElementById("btnStartHorse").disabled = false;
+    document.getElementById("btnStartHorse").textContent = "Iniciar Cabalgata";
+    document.getElementById("r4Feedback").classList.add("hidden");
+    const nextBtn = document.getElementById("btnNextR4");
+    nextBtn.onclick = () => goToStage(5);
+    nextBtn.classList.toggle("hidden", !teacherMode);
+    drawHorseFrame();
+    applyTeacherOverlayR4();
+  }
+
+  function restoreReto4(r4State) {
+    initReto4();
+    if (!r4State) return;
+    horseCheckpointProgress = r4State.checkpointProgress || 0;
+    horseCheckpointLoot = r4State.checkpointLoot || 0;
+    horseFinished = !!r4State.finished;
+    horseElapsed = (horseCheckpointProgress / 100) * HORSE_DURATION;
+    horseLoot = horseCheckpointLoot;
+    horseLastCheckpointStep = Math.floor(horseCheckpointProgress / 10);
+    horseCurrentPhaseIdx = getHorsePhaseIdx(horseCheckpointProgress);
+    updateHorseHUD();
+    drawHorseFrame();
+
+    if (horseFinished) {
+      document.getElementById("btnStartHorse").textContent = "Ruta completada ✔";
+      document.getElementById("btnStartHorse").disabled = true;
+      document.getElementById("btnNextR4").classList.remove("hidden");
+    } else if (horseCheckpointProgress > 0) {
+      document.getElementById("btnStartHorse").textContent = `Reanudar (${Math.floor(horseCheckpointProgress)}%)`;
+    }
+  }
+
+  function applyTeacherOverlayR4() {
+    const hint = document.getElementById("teacherHintR4");
+    document.getElementById("btnNextR4").classList.toggle("hidden", !teacherMode && !horseFinished);
+    if (teacherMode && teacherShowAnswers) {
+      hint.innerHTML = `<strong>Vista Docente:</strong> El juego dura 2 minutos divididos en 4 etapas históricas de la Independencia con velocidad y obstáculos progresivos. Puedes probarlo o saltar al Reto 5.`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function updateHorseHUD() {
+    const pct = Math.min(100, (horseElapsed / HORSE_DURATION) * 100);
+    const remaining = Math.max(0, HORSE_DURATION - horseElapsed);
+    document.getElementById("horseLives").textContent = horseLives > 0 ? "❤️".repeat(horseLives) : "💔";
+    document.getElementById("horseTimeLeft").textContent = formatTime(Math.ceil(remaining));
+    document.getElementById("horseProgress").textContent = Math.floor(pct);
+    document.getElementById("horseScore").textContent = horseLoot;
+    document.getElementById("horsePhaseLabel").textContent = HORSE_PHASES[horseCurrentPhaseIdx].name;
+  }
+
+  function startHorseGame() {
+    if (horseRunning || horseFinished) return;
+    horseLane = 1;
+    horseLives = 4;
+    horseElapsed = (horseCheckpointProgress / 100) * HORSE_DURATION;
+    horseLoot = horseCheckpointLoot;
+    horseEntities = [];
+    horsePopups = [];
+    horseInvuln = 0;
+    horseSpawnTimer = 0;
+    horseCurrentPhaseIdx = getHorsePhaseIdx(horseCheckpointProgress);
+    horsePhaseBannerTimer = 2.6;
+    horseRunning = true;
+    horseLastTime = performance.now();
+
+    updateHorseHUD();
+    document.getElementById("btnStartHorse").disabled = true;
+    document.getElementById("btnStartHorse").textContent = "En ruta...";
+    document.getElementById("r4Feedback").classList.add("hidden");
+    if (!teacherMode) document.getElementById("btnNextR4").classList.add("hidden");
+    horseAnimId = requestAnimationFrame(horseLoop);
+  }
+
+  function moveHorse(dir) {
+    if (!horseRunning) return;
+    horseLane = Math.max(0, Math.min(2, horseLane + dir));
+  }
+
+  // Toque directo en el canvas (izq / centro / der) para celulares
+  document.getElementById("horseCanvas").addEventListener("pointerdown", (e) => {
+    if (!horseRunning) return;
+    const rect = e.target.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    if (relX < 0.33) horseLane = 0;
+    else if (relX < 0.67) horseLane = 1;
+    else horseLane = 2;
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (currentStage !== 4 || !horseRunning) return;
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      e.preventDefault();
+      moveHorse(-1);
+    } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      e.preventDefault();
+      moveHorse(1);
+    }
+  });
+
+  function spawnHorseWave(phase) {
+    const lanes = [0, 1, 2];
+    const dangerRoll = Math.random();
+    const isDoubleDanger = dangerRoll < phase.doubleChance;
+
+    const obstacles = ["bomb", "barricade", "cannon", "patrol"];
+    const pickObstacle = () => obstacles[Math.floor(Math.random() * (horseCurrentPhaseIdx >= 1 ? obstacles.length : 2))];
+
+    if (isDoubleDanger) {
+      // Garantiza siempre 1 carril libre
+      const safeLane = Math.floor(Math.random() * 3);
+      lanes.forEach(l => {
+        if (l !== safeLane) {
+          horseEntities.push({ lane: l, y: -35, type: pickObstacle() });
+        } else if (Math.random() < 0.55) {
+          horseEntities.push({ lane: l, y: -35, type: Math.random() < 0.4 ? "bell" : "scroll" });
+        }
+      });
+    } else {
+      const lane = Math.floor(Math.random() * 3);
+      const roll = Math.random();
+      let type = "scroll";
+      if (roll < 0.46) type = pickObstacle();
+      else if (roll < 0.72) type = "scroll";
+      else if (roll < 0.86) type = "coin";
+      else if (roll < 0.96) type = "bell";
+      else type = (horseLives < 4) ? "eagle" : "bell";
+      horseEntities.push({ lane, y: -35, type });
+    }
+  }
+
+  function horseLoop(ts) {
+    if (!horseRunning) return;
+    const dt = Math.min(0.05, (ts - horseLastTime) / 1000);
+    horseLastTime = ts;
+
+    horseElapsed = Math.min(HORSE_DURATION, horseElapsed + dt);
+    const pct = (horseElapsed / HORSE_DURATION) * 100;
+    const newPhaseIdx = getHorsePhaseIdx(pct);
+    if (newPhaseIdx !== horseCurrentPhaseIdx) {
+      horseCurrentPhaseIdx = newPhaseIdx;
+      horsePhaseBannerTimer = 3.0;
+    }
+
+    // Guardar checkpoint cada 10% de avance
+    const step10 = Math.floor(pct / 10);
+    if (step10 > horseLastCheckpointStep && step10 < 10) {
+      horseLastCheckpointStep = step10;
+      horseCheckpointProgress = step10 * 10;
+      horseCheckpointLoot = horseLoot;
+      saveActiveProgress();
+    }
+
+    const phase = HORSE_PHASES[horseCurrentPhaseIdx];
+    const intraSpeedBoost = (pct % 25) * 1.4;
+    const speed = phase.baseSpeed + intraSpeedBoost;
+
+    horseRoadOffset = (horseRoadOffset + dt * speed) % 44;
+    if (horseInvuln > 0) horseInvuln -= dt;
+    if (horsePhaseBannerTimer > 0) horsePhaseBannerTimer -= dt;
+
+    horseSpawnTimer += dt;
+    if (horseSpawnTimer >= phase.spawnInterval) {
+      horseSpawnTimer = 0;
+      spawnHorseWave(phase);
+    }
+
+    const playerY = 325;
+    for (let i = horseEntities.length - 1; i >= 0; i--) {
+      const ent = horseEntities[i];
+      ent.y += speed * dt;
+
+      if (ent.lane === horseLane && Math.abs(ent.y - playerY) < 34) {
+        if (ent.type === "scroll") {
+          horseLoot += 25;
+          horsePopups.push({ lane: ent.lane, y: playerY - 22, text: "+25 📜", color: "#fde68a", life: 0.9 });
+          horseEntities.splice(i, 1);
+          continue;
+        } else if (ent.type === "coin") {
+          horseLoot += 15;
+          horsePopups.push({ lane: ent.lane, y: playerY - 22, text: "+15 🪙", color: "#fef3c7", life: 0.9 });
+          horseEntities.splice(i, 1);
+          continue;
+        } else if (ent.type === "bell") {
+          horseLoot += 40;
+          horsePopups.push({ lane: ent.lane, y: playerY - 22, text: "+40 🔔", color: "#86efac", life: 1.0 });
+          horseEntities.splice(i, 1);
+          continue;
+        } else if (ent.type === "eagle") {
+          horseLives = Math.min(4, horseLives + 1);
+          horseLoot += 20;
+          horsePopups.push({ lane: ent.lane, y: playerY - 22, text: "+1 ❤️ 🦅", color: "#86efac", life: 1.1 });
+          horseEntities.splice(i, 1);
+          continue;
+        } else if (horseInvuln <= 0) {
+          horseLives--;
+          horseInvuln = 1.15;
+          horsePopups.push({ lane: ent.lane, y: playerY - 22, text: "-1 ❤️", color: "#fca5a5", life: 1.0 });
+          horseEntities.splice(i, 1);
+          if (horseLives <= 0) {
+            updateHorseHUD();
+            endHorseGame(false);
+            return;
+          }
+          continue;
+        }
+      }
+
+      if (ent.y > 420) horseEntities.splice(i, 1);
+    }
+
+    for (let i = horsePopups.length - 1; i >= 0; i--) {
+      horsePopups[i].y -= dt * 45;
+      horsePopups[i].life -= dt;
+      if (horsePopups[i].life <= 0) horsePopups.splice(i, 1);
+    }
+
+    updateHorseHUD();
+    drawHorseFrame();
+
+    if (horseElapsed >= HORSE_DURATION) {
+      endHorseGame(true);
+      return;
+    }
+
+    horseAnimId = requestAnimationFrame(horseLoop);
+  }
+
+  function drawHorseFrame() {
+    const canvas = document.getElementById("horseCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+    const phase = HORSE_PHASES[horseCurrentPhaseIdx];
+
+    // Terreno lateral según etapa histórica
+    ctx.fillStyle = phase.grass;
+    ctx.fillRect(0, 0, W, H);
+
+    // Magueyes / árboles en movimiento lateral
+    ctx.font = "22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let y = -20; y < H + 40; y += 88) {
+      const yy = (y + horseRoadOffset * 2) % (H + 88) - 20;
+      ctx.fillText("🌵", 28, yy);
+      ctx.fillText("🌲", W - 28, (yy + 44) % (H + 88) - 20);
+    }
+
+    // Camino Real (3 carriles)
+    const roadX = 60;
+    const roadW = W - 120;
+    const laneW = roadW / 3;
+    ctx.fillStyle = phase.road;
+    ctx.fillRect(roadX, 0, roadW, H);
+
+    // Bordes con colores trigarantes en la Etapa IV
+    ctx.fillStyle = horseCurrentPhaseIdx === 3 ? "#1f6e52" : "#d6cfc2";
+    ctx.fillRect(roadX - 5, 0, 5, H);
+    ctx.fillStyle = horseCurrentPhaseIdx === 3 ? "#8b2635" : "#d6cfc2";
+    ctx.fillRect(roadX + roadW, 0, 5, H);
+
+    // Líneas de carril
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([20, 24]);
+    ctx.lineDashOffset = -horseRoadOffset;
+    for (let i = 1; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.moveTo(roadX + laneW * i, 0);
+      ctx.lineTo(roadX + laneW * i, H);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Entidades
+    ctx.font = "30px sans-serif";
+    horseEntities.forEach(ent => {
+      const cx = roadX + laneW * ent.lane + laneW / 2;
+      const icons = {
+        bomb: "💣",
+        barricade: "🚧",
+        cannon: "🔥",
+        patrol: "⚔️",
+        scroll: "📜",
+        coin: "🪙",
+        bell: "🔔",
+        eagle: "🦅"
+      };
+      ctx.fillText(icons[ent.type] || "📜", cx, ent.y);
+    });
+
+    // Jugador (Correo Insurgente)
+    const px = roadX + laneW * horseLane + laneW / 2;
+    const py = 325;
+    if (horseInvuln <= 0 || Math.floor(horseInvuln * 12) % 2 === 0) {
+      ctx.fillStyle = "rgba(27, 54, 93, 0.9)";
+      ctx.beginPath();
+      ctx.arc(px, py, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fde68a";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.font = "30px sans-serif";
+      ctx.fillText("🏇", px, py + 1);
+    }
+
+    // Popups flotantes
+    ctx.font = "bold 16px sans-serif";
+    horsePopups.forEach(p => {
+      const cx = roadX + laneW * p.lane + laneW / 2;
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, cx, p.y);
+    });
+
+    // Banner de etapa histórica al cambiar
+    if (horsePhaseBannerTimer > 0) {
+      ctx.fillStyle = "rgba(27, 54, 93, 0.88)";
+      ctx.fillRect(20, 18, W - 40, 42);
+      ctx.strokeStyle = "#b48327";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(20, 18, W - 40, 42);
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText(phase.name, W / 2, 39);
+    }
+  }
+
+  function endHorseGame(completed) {
+    horseRunning = false;
+    cancelAnimationFrame(horseAnimId);
+    drawHorseFrame();
+    const fb = document.getElementById("r4Feedback");
+    const btnStart = document.getElementById("btnStartHorse");
+
+    if (completed) {
+      const bonus = horseLives * 40;
+      const earned = horseLoot + bonus;
+      if (!horseFinished) {
+        addScore(earned);
+        horseFinished = true;
+        horseCheckpointProgress = 100;
+        horseCheckpointLoot = horseLoot;
+        saveActiveProgress();
+      }
+      fb.innerHTML = `¡Misión cumplida! Entraste con el Ejército Trigarante en 1821. Botín: ${horseLoot} pts + Bono por vidas (${bonus} pts) = <strong>+${earned} pts</strong>.`;
+      fb.className = "alert-msg alert-success sans";
+      fb.classList.remove("hidden");
+      btnStart.textContent = "Ruta completada ✔";
+      btnStart.disabled = true;
+      document.getElementById("btnNextR4").classList.remove("hidden");
+    } else {
+      const pct = Math.floor((horseElapsed / HORSE_DURATION) * 100);
+      fb.innerHTML = `El mensajero fue interceptado al ${pct}% de la ruta. Puedes <strong>reintentar desde tu último punto de control (${horseCheckpointProgress}%)</strong> o avanzar conservando tu botín actual (${horseLoot} pts).`;
+      fb.className = "alert-msg alert-error sans";
+      fb.classList.remove("hidden");
+      btnStart.textContent = `Reintentar (${horseCheckpointProgress}%)`;
+      btnStart.disabled = false;
+      const nextBtn = document.getElementById("btnNextR4");
+      nextBtn.classList.remove("hidden");
+      nextBtn.onclick = () => {
+        if (!horseFinished) {
+          addScore(horseLoot);
+          horseFinished = true;
+          saveActiveProgress();
+        }
+        goToStage(5);
+      };
+    }
+  }
+
+  /* =========================================================
+     RETO 5: VERDADERO O FALSO CONTRARRELOJ (12 AFIRMACIONES)
+  ========================================================= */
+  const R5_STATEMENTS = [
+    {
+      text: "En el absolutismo monárquico, el poder del rey estaba limitado por una Constitución y un Congreso elegido por voto popular.",
+      answer: false,
+      explain: "Falso: el absolutismo concentraba todos los poderes en el monarca bajo la idea del origen divino, sin límites constitucionales."
+    },
+    {
+      text: "La Ilustración defendió el uso de la razón, la igualdad ante la ley y la división de poderes del Estado.",
+      answer: true,
+      explain: "Verdadero: esos principios fueron pilares del pensamiento ilustrado del siglo XVIII."
+    },
+    {
+      text: "El mercantilismo promovía la eliminación total de monopolios y la libre competencia entre todas las naciones.",
+      answer: false,
+      explain: "Falso: esas son características del libre mercado; el mercantilismo defendía monopolios y proteccionismo estatal."
+    },
+    {
+      text: "La invasión de Napoleón Bonaparte a España en 1808 fue una causa externa clave para la crisis política en Nueva España.",
+      answer: true,
+      explain: "Verdadero: al quedar vacante el trono español, surgió el debate sobre la soberanía en América."
+    },
+    {
+      text: "Las Reformas Borbónicas beneficiaron principalmente a los criollos al otorgarles los cargos políticos más altos del virreinato.",
+      answer: false,
+      explain: "Falso: las reformas desplazaron a los criollos y privilegiaron a los funcionarios peninsulares."
+    },
+    {
+      text: "Los 'Sentimientos de la Nación' de José María Morelos propusieron la abolición de la esclavitud y la soberanía popular.",
+      answer: true,
+      explain: "Verdadero: Morelos planteó la independencia absoluta, la división de poderes y el fin de las castas y la esclavitud."
+    },
+    {
+      text: "El Primer Imperio Mexicano encabezado por Agustín de Iturbide duró más de diez años con gran estabilidad económica.",
+      answer: false,
+      explain: "Falso: duró menos de un año (1822–1823) en medio de una profunda crisis económica y conflictos con el Congreso."
+    },
+    {
+      text: "Una de las tres funciones de la historia es ayudarnos a comprender el presente mediante el análisis de los procesos del pasado.",
+      answer: true,
+      explain: "Verdadero: comprender el presente, construir identidad y desarrollar conciencia crítica son funciones centrales de la historia."
+    },
+    {
+      text: "Todos los medios de comunicación presentan la información de manera completamente neutral y sin ningún tipo de sesgo.",
+      answer: false,
+      explain: "Falso: los medios tienen líneas editoriales, intereses y enfoques, por lo que es indispensable contrastar fuentes."
+    },
+    {
+      text: "El sesgo de confirmación ocurre cuando buscamos únicamente datos que respalden lo que ya creemos, ignorando evidencias contrarias.",
+      answer: true,
+      explain: "Verdadero: reconocer este sesgo es fundamental para el pensamiento crítico."
+    },
+    {
+      text: "Un ensayo académico consiste únicamente en copiar resúmenes de internet sin expresar una tesis ni argumentos propios.",
+      answer: false,
+      explain: "Falso: el ensayo exige una tesis personal sustentada con argumentos, evidencias y reflexión crítica."
+    },
+    {
+      text: "La muerte de Carlos II en 1700 marcó el fin de la dinastía Habsburgo en España y abrió paso a la Casa de Borbón.",
+      answer: true,
+      explain: "Verdadero: tras la Guerra de Sucesión, Felipe V instauró la dinastía borbónica."
+    }
+  ];
+
+  let r5Queue = [];
+  let r5Idx = 0;
+  let r5TimeLeft = 15.0;
+  let r5Interval = null;
+  let r5Locked = false;
+
+  function initReto5() {
+    r5Queue = teacherMode ? R5_STATEMENTS.slice() : shuffle(R5_STATEMENTS);
+    r5Idx = 0;
+    document.getElementById("btnNextR5").classList.toggle("hidden", !teacherMode);
+    loadR5Item();
+  }
+
+  function restoreReto5(r5State) {
+    if (!r5State || !r5State.queue || !r5State.queue.length) {
+      initReto5();
+      return;
+    }
+    r5Queue = r5State.queue;
+    r5Idx = r5State.idx || 0;
+    loadR5Item();
+  }
+
+  function loadR5Item() {
+    clearInterval(r5Interval);
+    if (r5Idx >= r5Queue.length) {
+      document.getElementById("r5Statement").textContent = "¡Completaste las 12 afirmaciones de Verdadero o Falso!";
+      document.getElementById("btnR5True").disabled = true;
+      document.getElementById("btnR5False").disabled = true;
+      document.getElementById("btnR5NextItem").classList.add("hidden");
+      document.getElementById("btnNextR5").classList.remove("hidden");
+      applyTeacherOverlayR5();
+      return;
+    }
+
+    r5Locked = false;
+    r5TimeLeft = 15.0;
+    document.getElementById("r5Index").textContent = r5Idx + 1;
+    document.getElementById("r5Statement").textContent = r5Queue[r5Idx].text;
+    document.getElementById("btnR5True").disabled = false;
+    document.getElementById("btnR5False").disabled = false;
+    document.getElementById("r5Feedback").classList.add("hidden");
+    document.getElementById("btnR5NextItem").classList.add("hidden");
+    updateR5TimerUI();
+    applyTeacherOverlayR5();
+
+    if (!teacherMode) {
+      r5Interval = setInterval(() => {
+        r5TimeLeft = Math.max(0, r5TimeLeft - 0.1);
+        updateR5TimerUI();
+        if (r5TimeLeft <= 0) {
+          clearInterval(r5Interval);
+          answerR5(null);
+        }
+      }, 100);
+    } else {
+      document.getElementById("r5TimerText").textContent = "Pausado (Modo Profesor)";
+    }
+  }
+
+  function applyTeacherOverlayR5() {
+    const hint = document.getElementById("teacherHintR5");
+    document.getElementById("btnTeacherR5Prev").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnTeacherR5Next").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnNextR5").classList.toggle("hidden", !teacherMode && r5Idx < r5Queue.length - 1);
+
+    if (teacherMode && teacherShowAnswers && r5Idx < r5Queue.length) {
+      const st = r5Queue[r5Idx];
+      hint.innerHTML = `<strong>Respuesta correcta (${r5Idx + 1}/12): ${st.answer ? "✔ VERDADERO" : "✘ FALSO"}</strong><br/>${escapeHtml(st.explain)}`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function teacherNavR5(delta) {
+    r5Idx = Math.max(0, Math.min(r5Queue.length - 1, r5Idx + delta));
+    loadR5Item();
+  }
+
+  function updateR5TimerUI() {
+    document.getElementById("r5TimerText").textContent = `${Math.ceil(r5TimeLeft)} s`;
+    document.getElementById("r5TimerBar").style.width = `${(r5TimeLeft / 15) * 100}%`;
+  }
+
+  function answerR5(choice) {
+    if (r5Locked) return;
+    r5Locked = true;
+    clearInterval(r5Interval);
+    document.getElementById("btnR5True").disabled = true;
+    document.getElementById("btnR5False").disabled = true;
+
+    const item = r5Queue[r5Idx];
+    const fb = document.getElementById("r5Feedback");
+
+    if (choice === item.answer) {
+      const speedBonus = r5TimeLeft > 7 ? 10 : 0;
+      const pts = 30 + speedBonus;
+      addScore(pts);
+      fb.textContent = `¡Correcto! (+${pts} pts). ${item.explain}`;
+      fb.className = "alert-msg alert-success sans";
+    } else if (choice === null) {
+      fb.textContent = `Tiempo agotado (0 pts). ${item.explain}`;
+      fb.className = "alert-msg alert-error sans";
+    } else {
+      fb.textContent = `Incorrecto (0 pts). ${item.explain}`;
+      fb.className = "alert-msg alert-error sans";
+    }
+    fb.classList.remove("hidden");
+
+    // Guardar avance apuntando al siguiente reactivo para evitar repetir el mismo
+    const savedIdx = r5Idx;
+    r5Idx = savedIdx + 1;
+    saveActiveProgress();
+    r5Idx = savedIdx;
+
+    if (r5Idx < r5Queue.length - 1) {
+      document.getElementById("btnR5NextItem").classList.remove("hidden");
+    } else {
+      document.getElementById("btnNextR5").classList.remove("hidden");
+    }
+  }
+
+  function nextR5Item() {
+    r5Idx++;
+    loadR5Item();
+  }
+
+  /* =========================================================
+     RETO 6: CLASIFICACIÓN ANALÍTICA (12 TARJETAS)
+  ========================================================= */
+  const R6_CARDS = [
+    { text: "Acumulación de oro y plata como medida de la riqueza nacional y control estatal del comercio.", cat: "absolutismo" },
+    { text: "Poder concentrado en el monarca bajo la doctrina del derecho divino de los reyes.", cat: "absolutismo" },
+    { text: "Existencia de monopolios comerciales que prohibían a Nueva España negociar con otros imperios.", cat: "absolutismo" },
+    { text: "Propuesta de Montesquieu de dividir el gobierno en Poder Ejecutivo, Legislativo y Judicial.", cat: "ilustracion" },
+    { text: "Regulación económica basada en la oferta, la demanda y la libre competencia defendida por Adam Smith.", cat: "ilustracion" },
+    { text: "Confianza en la razón humana, la ciencia y la educación para alcanzar el progreso social.", cat: "ilustracion" },
+    { text: "Proclamación de las Tres Garantías: Religión, Independencia y Unión en 1821.", cat: "independencia" },
+    { text: "Coronación de Agustín de Iturbide y posterior conflicto político que derivó en el Plan de Casa Mata.", cat: "independencia" },
+    { text: "Descontento de los criollos ante el desplazamiento político provocado por las Reformas Borbónicas.", cat: "independencia" },
+    { text: "Contrastar dos o más fuentes informativas para detectar omisiones o intenciones editoriales.", cat: "pensamiento" },
+    { text: "Comprender el presente, fortalecer la identidad colectiva y formar conciencia crítica.", cat: "pensamiento" },
+    { text: "Organizar un texto argumentativo en introducción con tesis, desarrollo con evidencias y conclusión.", cat: "pensamiento" }
+  ];
+
+  const R6_LABELS = {
+    absolutismo: "Absolutismo y Mercantilismo",
+    ilustracion: "Ilustración y Libre Mercado",
+    independencia: "Independencia y Primer Imperio",
+    pensamiento: "Historia, Medios y Ensayo"
+  };
+
+  let r6Queue = [];
+  let r6Idx = 0;
+  let r6Locked = false;
+
+  function initReto6() {
+    r6Queue = teacherMode ? R6_CARDS.slice() : shuffle(R6_CARDS);
+    r6Idx = 0;
+    document.getElementById("btnNextR6").classList.toggle("hidden", !teacherMode);
+    loadR6Item();
+  }
+
+  function restoreReto6(r6State) {
+    if (!r6State || !r6State.queue || !r6State.queue.length) {
+      initReto6();
+      return;
+    }
+    r6Queue = r6State.queue;
+    r6Idx = r6State.idx || 0;
+    loadR6Item();
+  }
+
+  function loadR6Item() {
+    if (r6Idx >= r6Queue.length) {
+      document.getElementById("r6Statement").textContent = "¡Completaste las 12 tarjetas de clasificación analítica!";
+      Array.from(document.getElementById("r6Buttons").children).forEach(b => b.disabled = true);
+      document.getElementById("btnR6NextItem").classList.add("hidden");
+      document.getElementById("btnNextR6").classList.remove("hidden");
+      applyTeacherOverlayR6();
+      return;
+    }
+
+    r6Locked = false;
+    document.getElementById("r6Index").textContent = r6Idx + 1;
+    document.getElementById("r6Statement").textContent = r6Queue[r6Idx].text;
+    document.getElementById("r6Feedback").classList.add("hidden");
+    document.getElementById("btnR6NextItem").classList.add("hidden");
+    Array.from(document.getElementById("r6Buttons").children).forEach(b => b.disabled = false);
+    applyTeacherOverlayR6();
+  }
+
+  function applyTeacherOverlayR6() {
+    const hint = document.getElementById("teacherHintR6");
+    document.getElementById("btnTeacherR6Prev").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnTeacherR6Next").classList.toggle("hidden", !teacherMode);
+    document.getElementById("btnNextR6").classList.toggle("hidden", !teacherMode && r6Idx < r6Queue.length - 1);
+
+    if (teacherMode && teacherShowAnswers && r6Idx < r6Queue.length) {
+      const item = r6Queue[r6Idx];
+      hint.innerHTML = `<strong>Categoría correcta (${r6Idx + 1}/12):</strong> ${R6_LABELS[item.cat]}`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function teacherNavR6(delta) {
+    r6Idx = Math.max(0, Math.min(r6Queue.length - 1, r6Idx + delta));
+    loadR6Item();
+  }
+
+  function answerR6(selectedCat) {
+    if (r6Locked) return;
+    r6Locked = true;
+    Array.from(document.getElementById("r6Buttons").children).forEach(b => b.disabled = true);
+
+    const item = r6Queue[r6Idx];
+    const fb = document.getElementById("r6Feedback");
+
+    if (selectedCat === item.cat) {
+      addScore(35);
+      fb.textContent = `¡Correcto! Pertenece a "${R6_LABELS[item.cat]}" (+35 pts).`;
+      fb.className = "alert-msg alert-success sans";
+    } else {
+      fb.textContent = `Incorrecto. La categoría correcta era "${R6_LABELS[item.cat]}".`;
+      fb.className = "alert-msg alert-error sans";
+    }
+    fb.classList.remove("hidden");
+
+    const savedIdx = r6Idx;
+    r6Idx = savedIdx + 1;
+    saveActiveProgress();
+    r6Idx = savedIdx;
+
+    if (r6Idx < r6Queue.length - 1) {
+      document.getElementById("btnR6NextItem").classList.remove("hidden");
+    } else {
+      document.getElementById("btnNextR6").classList.remove("hidden");
+    }
+  }
+
+  function nextR6Item() {
+    r6Idx++;
+    loadR6Item();
+  }
+
+  /* =========================================================
+     RETO 7: RELACIÓN DE COLUMNAS (10 PARES)
+  ========================================================= */
+  const R7_PAIRS = [
+    { id: 1, left: "Carlos II", right: "Último monarca Habsburgo de España cuya muerte en 1700 desató la Guerra de Sucesión." },
+    { id: 2, left: "Adam Smith", right: "Pensador económico que defendió el libre mercado, la iniciativa privada y la libre competencia." },
+    { id: 3, left: "Montesquieu", right: "Filósofo ilustrado que propuso la división de poderes para evitar el abuso absolutista." },
+    { id: 4, left: "Reformas Borbónicas", right: "Medidas fiscales y administrativas que elevaron tributos y desplazaron a los criollos." },
+    { id: 5, left: "Tratados de Córdoba", right: "Documento firmado por Iturbide y O'Donojú que reconoció la Independencia de México." },
+    { id: 6, left: "Primer Imperio Mexicano", right: "Gobierno monárquico encabezado por Agustín de Iturbide entre 1822 y 1823." },
+    { id: 7, left: "Función identitaria de la historia", right: "Permite reconocer raíces, memoria colectiva y sentido de pertenencia en una sociedad." },
+    { id: 8, left: "Función crítica de la historia", right: "Fomenta el análisis reflexivo del pasado para tomar decisiones informadas en el presente." },
+    { id: 9, left: "Sesgo de confirmación", right: "Tendencia a aceptar solo información que respalda nuestras creencias previas." },
+    { id: 10, left: "Ensayo académico", right: "Texto argumentativo integrado por introducción con tesis, desarrollo sustentado y conclusión." }
+  ];
+
+  let r7SelectedLeft = null;
+  let r7LeftOrder = [];
+  let r7RightOrder = [];
+  let r7MatchedIds = new Set();
+
+  function initReto7() {
+    r7SelectedLeft = null;
+    r7MatchedIds = new Set();
+    r7LeftOrder = shuffle(R7_PAIRS);
+    r7RightOrder = shuffle(R7_PAIRS);
+    renderReto7UI();
+  }
+
+  function restoreReto7(r7State) {
+    if (!r7State || !r7State.leftOrder || !r7State.leftOrder.length) {
+      initReto7();
+      return;
+    }
+    r7SelectedLeft = null;
+    r7LeftOrder = r7State.leftOrder;
+    r7RightOrder = r7State.rightOrder;
+    r7MatchedIds = new Set(r7State.matchedIds || []);
+    renderReto7UI();
+  }
+
+  function renderReto7UI() {
+    document.getElementById("r7MatchedCount").textContent = r7MatchedIds.size;
+    document.getElementById("r7Feedback").classList.add("hidden");
+    document.getElementById("btnFinishEval").classList.toggle("hidden", !teacherMode && r7MatchedIds.size < R7_PAIRS.length);
+
+    const leftCol = document.getElementById("r7LeftCol");
+    const rightCol = document.getElementById("r7RightCol");
+    leftCol.innerHTML = "";
+    rightCol.innerHTML = "";
+
+    r7LeftOrder.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "match-card" + (r7MatchedIds.has(p.id) ? " matched" : "");
+      div.dataset.id = p.id;
+      div.dataset.raw = p.left;
+      div.onclick = () => selectR7Left(p.id, div);
+      leftCol.appendChild(div);
+    });
+
+    r7RightOrder.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "match-card" + (r7MatchedIds.has(p.id) ? " matched" : "");
+      div.dataset.id = p.id;
+      div.dataset.raw = p.right;
+      div.onclick = () => selectR7Right(p.id, div);
+      rightCol.appendChild(div);
+    });
+
+    applyTeacherOverlayR7();
+  }
+
+  function applyTeacherOverlayR7() {
+    const hint = document.getElementById("teacherHintR7");
+    document.getElementById("btnFinishEval").classList.toggle("hidden", !teacherMode && r7MatchedIds.size < R7_PAIRS.length);
+
+    const showNum = teacherMode && teacherShowAnswers;
+    document.querySelectorAll("#r7LeftCol .match-card, #r7RightCol .match-card").forEach(el => {
+      const prefix = showNum ? `[Par ${el.dataset.id}] ` : "";
+      el.textContent = prefix + el.dataset.raw;
+    });
+
+    if (showNum) {
+      hint.innerHTML = `<strong>Vista Docente:</strong> Cada tarjeta muestra su número de par <code>[Par X]</code>.`;
+      hint.classList.remove("hidden");
+    } else {
+      hint.classList.add("hidden");
+    }
+  }
+
+  function selectR7Left(id, el) {
+    if (el.classList.contains("matched")) return;
+    document.querySelectorAll("#r7LeftCol .match-card").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    r7SelectedLeft = { id, el };
+  }
+
+  function selectR7Right(id, el) {
+    if (el.classList.contains("matched")) return;
+    const fb = document.getElementById("r7Feedback");
+    if (!r7SelectedLeft) {
+      fb.textContent = "Primero selecciona un concepto de la columna izquierda.";
+      fb.className = "alert-msg alert-info sans";
+      fb.classList.remove("hidden");
+      return;
+    }
+
+    if (r7SelectedLeft.id === id) {
+      r7SelectedLeft.el.classList.remove("active");
+      r7SelectedLeft.el.classList.add("matched");
+      el.classList.add("matched");
+      r7SelectedLeft = null;
+      r7MatchedIds.add(id);
+      addScore(40);
+      document.getElementById("r7MatchedCount").textContent = r7MatchedIds.size;
+      saveActiveProgress();
+      fb.textContent = "¡Par correcto! (+40 pts).";
+      fb.className = "alert-msg alert-success sans";
+      fb.classList.remove("hidden");
+
+      if (r7MatchedIds.size === R7_PAIRS.length) {
+        fb.textContent = "¡Excelente! Relacionaste correctamente los 10 pares. Haz clic en el botón para ver tu puntuación total.";
+        document.getElementById("btnFinishEval").classList.remove("hidden");
+      }
+    } else {
+      addScore(-10);
+      saveActiveProgress();
+      el.classList.add("error-flash");
+      setTimeout(() => el.classList.remove("error-flash"), 450);
+      fb.textContent = "Esa descripción no corresponde al concepto seleccionado (-10 pts). Intenta de nuevo.";
+      fb.className = "alert-msg alert-error sans";
+      fb.classList.remove("hidden");
+    }
+  }
+
+  /* =========================================================
+     FINALIZACIÓN, BLOQUEO DE INTENTOS Y COMPROBANTE
+  ========================================================= */
+  function finishEvaluation() {
+    clearInterval(globalTimerInterval);
+    clearInterval(r5Interval);
+    cancelAnimationFrame(horseAnimId);
+    document.getElementById("globalProgress").style.width = "100%";
+
+    // Bono por rapidez: hasta +300 pts si termina en <= 10 min (600s), decrece hasta 0 en 28 min (1680s)
+    let timeBonus = 0;
+    if (elapsedSeconds <= 600) {
+      timeBonus = 300;
+    } else if (elapsedSeconds < 1680) {
+      timeBonus = Math.round(300 * (1 - (elapsedSeconds - 600) / (1680 - 600)));
+    }
+
+    const baseScore = totalScore;
+    const finalScore = baseScore + timeBonus;
+    const nowStr = new Date().toLocaleString("es-MX");
+
+    if (!teacherMode) {
+      const newCount = getDeviceCompletedAttempts() + 1;
+      setDeviceCompletedAttempts(newCount);
+      clearSavedProgress();
+      saveRecord({
+        name: currentStudent.name,
+        group: currentStudent.group,
+        attempt: newCount,
+        baseScore,
+        timeBonus,
+        totalScore: finalScore,
+        timeSeconds: elapsedSeconds,
+        date: nowStr
+      });
+    }
+
+    const modeTag = teacherMode ? " · (Vista previa docente — no registrada)" : "";
+    document.getElementById("resultStudentLine").textContent =
+      `Estudiante: ${currentStudent.name} · Grupo: ${currentStudent.group} · Intento ${currentStudent.attemptNum} de ${MAX_ATTEMPTS}${modeTag}`;
+    document.getElementById("resultTimestampLine").textContent = `Fecha y hora de conclusión: ${nowStr}`;
+    document.getElementById("resBaseScore").textContent = baseScore;
+    document.getElementById("resTimeBonus").textContent = `+${timeBonus}`;
+    document.getElementById("resTotalTime").textContent = formatTime(elapsedSeconds);
+    document.getElementById("resFinalScore").textContent = finalScore;
+    document.getElementById("scoreDisplay").textContent = finalScore;
+
+    document.getElementById("resultsGroupFilter").value = "ALL";
+    renderRankingTable("resultsRankingBody", "ALL");
+    showScreen("screenResults");
+  }
+
+  function renderRankingTable(tbodyId, groupFilter) {
+    const tbody = document.getElementById(tbodyId);
+    let records = getRecords();
+    if (groupFilter && groupFilter !== "ALL") {
+      records = records.filter(r => r.group === groupFilter);
+    }
+
+    records.sort((a, b) => {
+      if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+      return a.timeSeconds - b.timeSeconds;
+    });
+
+    if (records.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#666;">Aún no hay participaciones registradas en este navegador.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = "";
+    records.forEach((r, idx) => {
+      const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : "";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${medal}${idx + 1}</strong></td>
+        <td>${escapeHtml(r.name)}</td>
+        <td>${escapeHtml(r.group)}</td>
+        <td><strong>${r.totalScore} pts</strong></td>
+        <td>${formatTime(r.timeSeconds)}</td>
+        <td>${r.attempt || 1} / ${MAX_ATTEMPTS}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function showRankingModal() {
+    document.getElementById("modalGroupFilter").value = "ALL";
+    renderRankingTable("modalRankingBody", "ALL");
+    document.getElementById("rankingModal").classList.remove("hidden");
+  }
+
+  function closeRankingModal() {
+    document.getElementById("rankingModal").classList.add("hidden");
+  }
+
+  function clearTeacherRecordsWithPass() {
+    const code = prompt("Ingresa la clave docente para reiniciar los registros e intentos de este navegador:");
+    if (code === null) return;
+    if (code.trim().toUpperCase() !== TEACHER_PASS) {
+      alert("Clave incorrecta.");
+      return;
+    }
+    try {
+      localStorage.removeItem(STORAGE_RECORDS_KEY);
+      localStorage.removeItem(STORAGE_PROGRESS_KEY);
+      localStorage.removeItem(STORAGE_DEVICE_ATTEMPTS_KEY);
+    } catch (e) {}
+    setCookie(STORAGE_DEVICE_ATTEMPTS_KEY, "0", -1);
+    renderRankingTable("modalRankingBody", "ALL");
+    updateIntroState();
+    alert("Registros e intentos reiniciados.");
+  }
+
+  function resetToIntro() {
+    clearInterval(globalTimerInterval);
+    clearInterval(r5Interval);
+    cancelAnimationFrame(horseAnimId);
+    horseRunning = false;
+    currentStage = 0;
+    document.getElementById("stageDisplay").textContent = "0 / 7";
+    document.getElementById("globalProgress").style.width = "0%";
+    updateTeacherBarActive();
+    updateIntroState();
+    showScreen("screenIntro");
+  }
+
+  // Inicializar al abrir la página
+  updateIntroState();
+</script>
+</body>
+</html>
