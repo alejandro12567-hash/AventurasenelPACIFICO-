@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>¿Cuánto Apuestas? - Cultura General (iPad 8 Parejas)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --purple: #a855f7;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: env(safe-area-inset-top, 10px) env(safe-area-inset-right, 14px) env(safe-area-inset-bottom, 14px) env(safe-area-inset-left, 14px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    user-select: none;
+  }
+
+  /* Barra Superior */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 8px 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.15rem;
+  }
+  .badge-round {
+    background: linear-gradient(135deg, #0284c7, #6366f1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+  }
+  .badge-round.final {
+    background: linear-gradient(135deg, #d97706, #dc2626);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .controls-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  button {
+    font-family: inherit;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: #334155;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  button:active {
+    transform: scale(0.96);
+  }
+  button.active {
+    background: var(--accent);
+    color: #0f172a;
+  }
+  button.primary {
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  }
+  button.success {
+    background: var(--green);
+    color: #052e16;
+  }
+  button.danger {
+    background: var(--red);
+    color: #fff;
+  }
+  button.gold {
+    background: var(--gold);
+    color: #451a03;
+  }
+  button.purple {
+    background: var(--purple);
+    color: #fff;
+  }
+
+  /* Contenedor Principal */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  @media (max-width: 900px) {
+    .main-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Panel Ruleta */
+  .wheel-panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wheel-wrapper {
+    position: relative;
+    width: 230px;
+    height: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pointer {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 24px solid #facc15;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+    z-index: 5;
+  }
+  canvas#wheelCanvas {
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px #475569, 0 8px 20px rgba(0,0,0,0.5);
+  }
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+  }
+  .cat-pills button {
+    min-height: 34px;
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+
+  /* Panel Pregunta */
+  .question-panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .q-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cat-tag {
+    font-size: 0.95rem;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 8px;
+    background: #334155;
+    letter-spacing: 0.4px;
+  }
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #0f172a;
+    padding: 4px 10px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+  }
+  .timer-num {
+    font-size: 1.35rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    min-width: 42px;
+    text-align: center;
+    color: var(--accent);
+  }
+  .timer-num.warn {
+    color: var(--red);
+    animation: pulse 0.7s infinite;
+  }
+
+  .q-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .betting-banner {
+    background: rgba(245, 158, 11, 0.15);
+    border: 2px dashed var(--gold);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+  }
+  .betting-banner h2 {
+    margin: 0 0 6px 0;
+    color: var(--gold);
+    font-size: 1.4rem;
+  }
+  .betting-banner p {
+    margin: 0;
+    color: #e2e8f0;
+    font-size: 1.05rem;
+  }
+
+  .q-text {
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 0;
+  }
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 650px) {
+    .options-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .opt-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
+  .opt-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #334155;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+  .opt-card.correct {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: var(--green);
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+  }
+  .opt-card.correct .opt-letter {
+    background: var(--green);
+    color: #052e16;
+  }
+  .opt-card.dim {
+    opacity: 0.42;
+  }
+
+  .fun-fact-box {
+    background: rgba(56, 189, 248, 0.14);
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.98rem;
+    line-height: 1.4;
+    color: #e0f2fe;
+  }
+
+  .q-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid #334155;
+    padding-top: 10px;
+  }
+
+  /* Barra de Calificación Masiva */
+  .mass-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 8px 14px;
+  }
+  .mass-bar-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+  }
+  .mult-selector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid var(--gold);
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
+  .mult-selector span {
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--gold);
+  }
+
+  /* Marcador de 8 Parejas (4x2 en iPad horizontal) */
+  .teams-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 1024px) {
+    .teams-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .team-card {
+    background: var(--card);
+    border: 2px solid var(--card-border);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    position: relative;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .team-card.graded-ok {
+    border-color: var(--green);
+    background: linear-gradient(180deg, rgba(16,185,129,0.14), var(--card));
+  }
+  .team-card.graded-fail {
+    border-color: var(--red);
+    background: linear-gradient(180deg, rgba(239,68,68,0.14), var(--card));
+  }
+  .team-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .team-name {
+    font-weight: 800;
+    font-size: 1rem;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    width: 100%;
+    padding: 2px 4px;
+    border-radius: 6px;
+    user-select: text;
+  }
+  .team-name:focus {
+    outline: 2px solid var(--accent);
+    background: #0f172a;
+  }
+  .team-score {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .bet-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0f172a;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+  .bet-val {
+    font-weight: 900;
+    color: var(--gold);
+    font-size: 1rem;
+  }
+  .bet-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .bet-btns button {
+    min-height: 36px;
+    padding: 0;
+    font-size: 0.8rem;
+  }
+  .grade-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr 44px;
+    gap: 6px;
+  }
+  .grade-btns button {
+    min-height: 46px;
+    font-size: 1rem;
+  }
+  .btn-hit {
+    background: rgba(16, 185, 129, 0.22);
+    border: 2px solid var(--green);
+    color: #6ee7b7;
+  }
+  .btn-hit.selected, .btn-hit:active {
+    background: var(--green);
+    color: #052e16;
+  }
+  .btn-miss {
+    background: rgba(239, 68, 68, 0.2);
+    border: 2px solid var(--red);
+    color: #fca5a5;
+  }
+  .btn-miss.selected, .btn-miss:active {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* Modal Podio */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.86);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .podium-card {
+    background: var(--card);
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 620px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .podium-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 16px 0;
+    text-align: left;
+  }
+  .podium-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0f172a;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 1.1rem;
+  }
+  .podium-item.top1 { border: 2px solid #facc15; background: rgba(250, 204, 21, 0.15); }
+  .podium-item.top2 { border: 1px solid #cbd5e1; }
+  .podium-item.top3 { border: 1px solid #d97706; }
+</style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <div class="topbar">
+    <div class="brand">
+      <span>🎯 ¿Cuánto Apuestas?</span>
+      <span id="roundBadge" class="badge-round">Ronda 1 / 10</span>
+    </div>
+
+    <div class="controls-group">
+      <button id="sess0" class="active" onclick="selectSession(0)">Sesión 1</button>
+      <button id="sess1" onclick="selectSession(1)">Sesión 2</button>
+      <button id="sess2" onclick="selectSession(2)">Sesión 3</button>
+    </div>
+
+    <div class="controls-group">
+      <span style="font-size:0.85rem;color:var(--muted);font-weight:700;">Parejas:</span>
+      <button onclick="changeTeamCount(-1)">−</button>
+      <span id="teamCountLabel" style="font-weight:900;min-width:20px;text-align:center;">8</span>
+      <button onclick="changeTeamCount(1)">+</button>
+      <button id="muteBtn" onclick="toggleMute()">🔊</button>
+      <button class="gold" onclick="showPodium()">🏆 Podio</button>
+      <button class="danger" onclick="resetGame()">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <!-- RULETA Y PREGUNTA -->
+  <div class="main-grid">
+    <!-- Panel Ruleta -->
+    <div class="wheel-panel">
+      <div class="wheel-wrapper">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="460" height="460"></canvas>
+      </div>
+      <button id="spinBtn" class="primary" style="width:100%;font-size:1.05rem;" onclick="spinWheel()">🎡 Girar Ruleta (Siguiente Tema)</button>
+      <div class="cat-pills">
+        <button onclick="pickCategory('Historia')">🏛️ Historia</button>
+        <button onclick="pickCategory('Ciencias')">🔬 Ciencias</button>
+        <button onclick="pickCategory('Geografía')">🌍 Geografía</button>
+        <button onclick="pickCategory('Deportes')">🏅 Deportes</button>
+        <button onclick="pickCategory('Cultura Popular')">🎬 Cultura Pop</button>
+      </div>
+    </div>
+
+    <!-- Panel Pregunta -->
+    <div class="question-panel">
+      <div class="q-header">
+        <div id="catTag" class="cat-tag">🎡 Gira la ruleta para elegir categoría</div>
+        <div class="timer-box">
+          <span id="timerDisplay" class="timer-num">30s</span>
+          <button style="min-height:36px;padding:0 10px;" onclick="startTimer(30)">▶ 30s</button>
+          <button style="min-height:36px;padding:0 10px;" onclick="startTimer(45)">▶ 45s</button>
+          <button style="min-height:36px;padding:0 10px;" onclick="stopTimer()">⏸</button>
+        </div>
+      </div>
+
+      <div id="qBody" class="q-body">
+        <div class="betting-banner">
+          <h2>Paso 1: ¡Gira la ruleta!</h2>
+          <p>Al salir el tema, cada pareja decide cuántos puntos apuesta antes de ver la pregunta.</p>
+        </div>
+      </div>
+
+      <div class="q-footer">
+        <div class="controls-group">
+          <button id="revealQBtn" class="primary" onclick="revealQuestion()" disabled>👁️ Mostrar Pregunta</button>
+          <button id="revealABtn" class="success" onclick="revealAnswer()" disabled>✅ Revelar Respuesta</button>
+          <button id="factBtn" class="purple" onclick="toggleFact()" disabled>💡 Dato Curioso</button>
+        </div>
+        <button id="nextRoundBtn" class="gold" onclick="nextRound()">Siguiente Ronda ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA RÁPIDA DE CALIFICACIÓN -->
+  <div class="mass-bar">
+    <div class="mass-bar-title">⚡ Calificación rápida (toca ✓ o ✗ en cada pareja al levantar su hoja):</div>
+    <div id="finalMultBox" class="mult-selector" style="display:none;">
+      <span>🔥 RONDA FINAL MULTIPLICADOR:</span>
+      <button id="mult1" class="active" style="min-height:34px;" onclick="setMultiplier(1)">×1</button>
+      <button id="mult2" style="min-height:34px;" onclick="setMultiplier(2)">×2</button>
+      <button id="mult3" style="min-height:34px;" onclick="setMultiplier(3)">×3</button>
+    </div>
+    <div class="controls-group">
+      <button class="success" style="min-height:38px;" onclick="gradeAll(true)">✓ Todos Acertaron</button>
+      <button class="danger" style="min-height:38px;" onclick="gradeAll(false)">✗ Todos Fallaron</button>
+    </div>
+  </div>
+
+  <!-- MARCADOR DE PAREJAS -->
+  <div id="teamsGrid" class="teams-grid"></div>
+
+  <!-- MODAL PODIO FINAL -->
+  <div id="podiumModal" class="modal-backdrop">
+    <div class="podium-card">
+      <h1 style="margin:0;color:var(--gold);font-size:2rem;">🏆 Resultados Finales</h1>
+      <p style="margin:6px 0 0;color:var(--muted);">Clasificación final tras las 10 rondas</p>
+      <div id="podiumList" class="podium-list"></div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+        <button class="primary" onclick="closePodium()">Cerrar</button>
+        <button class="gold" onclick="closePodium(); resetGame();">Jugar Otra Sesión</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const SESSIONS = [
+  // SESIÓN 1
+  [
+    { cat: "Historia", q: "¿Cuál fue la guerra entre naciones declarada formalmente más corta de la historia, con una duración de apenas 38 a 45 minutos en 1896?", opts: ["Guerra de las Seis Horas", "Guerra Anglo-Zanzibariana", "Guerra del Fútbol", "Guerra de los Pasteles"], ans: 1, fact: "Ocurrió cuando el sultán Khalid bin Barghash tomó el palacio sin permiso británico. La marina inglesa bombardeó el palacio a las 9:02 a. m. y para las 9:40 a. m. la bandera ya había sido arriada." },
+    { cat: "Ciencias", q: "En astrofísica, ¿cómo se llama la frontera invisible alrededor de un agujero negro de la cual ni siquiera la luz puede escapar?", opts: ["Singularidad gravitacional", "Disco de acreción", "Horizonte de sucesos", "Esfera de Dyson"], ans: 2, fact: "Para un observador lejano, un objeto que cae hacia el horizonte de sucesos parecería ralentizarse infinitamente y congelarse en el tiempo antes de desaparecer." },
+    { cat: "Geografía", q: "¿Cuál es la capital oficial de Australia?", opts: ["Sídney", "Melbourne", "Canberra", "Brisbane"], ans: 2, fact: "Sídney y Melbourne compitieron tanto por ser la capital que en 1908 decidieron construir una ciudad nueva desde cero exactamente a mitad de camino entre ambas: Canberra." },
+    { cat: "Deportes", q: "¿Quién es el único atleta en la historia en ganar medalla de oro tanto en los Juegos Olímpicos de Verano como en los de Invierno en deportes distintos?", opts: ["Michael Phelps", "Eddie Eagan", "Jim Thorpe", "Shaun White"], ans: 1, fact: "El estadounidense Eddie Eagan ganó el oro en boxeo (peso semipesado) en Amberes 1920 y doce años después ganó el oro en bobsleigh (trineo) en Lake Placid 1932." },
+    { cat: "Cultura Popular", q: "¿Cuál es el videojuego más vendido de toda la historia, con más de 300 millones de copias en todas sus plataformas?", opts: ["Grand Theft Auto V", "Tetris", "Minecraft", "Wii Sports"], ans: 2, fact: "Su creador, Markus Persson ('Notch'), programó la primera versión jugable en solo seis días en mayo de 2009 y vendió el estudio Mojang a Microsoft en 2014 por 2,500 millones de dólares." },
+    { cat: "Historia", q: "¿Qué emperador romano nombró cónsul y senador honorario a su caballo favorito, llamado Incitatus?", opts: ["Nerón", "Calígula", "Cómodo", "Tiberio"], ans: 1, fact: "Según el historiador Suetonio, Incitatus tenía un establo de mármol, un pesebre de marfil y bebía vino en copas de oro; muchos historiadores creen que Calígula lo hizo para burlarse de los senadores." },
+    { cat: "Ciencias", q: "¿Cuál es el único elemento químico metálico que se encuentra en estado líquido a temperatura ambiente estándar (25 °C)?", opts: ["Galio", "Bromo", "Mercurio", "Cesio"], ans: 2, fact: "El bromo también es líquido a temperatura ambiente, pero es un no metal; el galio y el cesio se derriten apenas por encima de los 28-29 °C (en la palma de la mano)." },
+    { cat: "Geografía", q: "¿Qué país tiene la única bandera nacional del mundo que no es rectangular ni cuadrada?", opts: ["Suiza", "Bután", "Nepal", "Sri Lanka"], ans: 2, fact: "Está formada por dos triángulos superpuestos (banderines) que representan las montañas del Himalaya y las dos religiones principales del país: el hinduismo y el budismo." },
+    { cat: "Deportes", q: "¿En qué disciplina ganó el mexicano Humberto Mariles las únicas dos medallas de oro olímpicas obtenidas por México en un mismo día (Londres 1948)?", opts: ["Clavados sincronizados", "Equitación (salto)", "Caminata de 20 km", "Boxeo peso pluma"], ans: 1, fact: "Su caballo, Arete, era tuerto del ojo izquierdo; ambos lograron completar el recorrido sin derribar ningún obstáculo, hazaña que nadie más igualó en esa jornada." },
+    { cat: "Cultura Popular", q: "En la saga Harry Potter, ¿cuál es el nombre real completo de Lord Voldemort antes de adoptar su título oscuro?", opts: ["Gellert Grindelwald", "Salazar Slytherin", "Tom Marvolo Riddle", "Regulus Arcturus Black"], ans: 2, fact: "Su nombre original es un anagrama en inglés: 'Tom Marvolo Riddle' reorganiza sus letras para formar la frase 'I am Lord Voldemort' (en español: Tom Sorvolo Ryddle)." }
+  ],
+  // SESIÓN 2
+  [
+    { cat: "Historia", q: "¿Qué civilización antigua inventó el primer sistema de escritura conocido, llamado escritura cuneiforme, alrededor del año 3200 a. C.?", opts: ["Los egipcios", "Los sumerios", "Los fenicios", "Los hititas"], ans: 1, fact: "No se inventó para escribir poesía ni leyes, sino para llevar la contabilidad de sacos de grano, ganado y cerveza en los templos de Mesopotamia." },
+    { cat: "Ciencias", q: "¿Qué órgano del cuerpo humano consume aproximadamente el 20 % de toda la energía y el oxígeno a pesar de representar solo el 2 % del peso corporal?", opts: ["El corazón", "El hígado", "El cerebro", "Los pulmones"], ans: 2, fact: "Incluso mientras dormimos, el cerebro mantiene casi el mismo nivel de consumo energético organizando recuerdos y limpiando desechos metabólicos." },
+    { cat: "Geografía", q: "¿Cuál es el único continente de la Tierra que tiene territorio en los cuatro hemisferios (Norte, Sur, Oriental y Occidental)?", opts: ["Asia", "América", "África", "Oceanía"], ans: 2, fact: "El ecuador atraviesa el centro de África (dividiendo Norte y Sur) y el meridiano de Greenwich pasa por Ghana y Argelia (dividiendo Este y Oeste)." },
+    { cat: "Deportes", q: "¿Qué selección nacional de fútbol ha ganado más Copas Mundiales de la FIFA en la historia?", opts: ["Alemania", "Argentina", "Italia", "Brasil"], ans: 3, fact: "Brasil ha ganado 5 títulos mundiales (1958, 1962, 1970, 1994 y 2002) y es la única selección que ha participado en todas las ediciones del torneo desde 1930." },
+    { cat: "Cultura Popular", q: "¿Quién compuso las bandas sonoras de casi todas las películas del Studio Ghibli, incluyendo El viaje de Chihiro y Mi vecino Totoro?", opts: ["Ryuichi Sakamoto", "Hans Zimmer", "Joe Hisaishi", "Koji Kondo"], ans: 2, fact: "Su nombre artístico 'Joe Hisaishi' es un homenaje fonético en japonés al famoso productor musical estadounidense Quincy Jones." },
+    { cat: "Historia", q: "¿En qué año cayó el Muro de Berlín, marcando el principio del fin de la Guerra Fría en Europa?", opts: ["1987", "1989", "1991", "1985"], ans: 1, fact: "La apertura ocurrió la noche del 9 de noviembre de 1989 por un error de comunicación en una rueda de prensa en vivo, cuando un funcionario anunció antes de tiempo que los viajes quedaban permitidos 'de inmediato'." },
+    { cat: "Ciencias", q: "¿Qué planeta del sistema solar gira sobre su eje en sentido contrario al de la mayoría de los planetas, haciendo que el Sol salga por el oeste?", opts: ["Marte", "Mercurio", "Venus", "Saturno"], ans: 2, fact: "Además de girar al revés, Venus rota tan lento que un solo día venusiano (243 días terrestres) dura más que su propio año (225 días terrestres)." },
+    { cat: "Geografía", q: "¿Entre qué dos países se encuentra el estrecho de Bering, que en su punto más angosto mide unos 82 kilómetros?", opts: ["Canadá y Groenlandia", "Rusia y Estados Unidos", "Japón y Corea del Sur", "España y Marruecos"], ans: 1, fact: "En medio del estrecho están las islas Diómedes (una rusa y otra estadounidense) separadas por apenas 3.8 km, pero con 21 horas de diferencia horaria entre sí." },
+    { cat: "Deportes", q: "En el tenis profesional, ¿cómo se llama el logro de ganar los cuatro torneos más importantes (Australia, Roland Garros, Wimbledon y US Open) en el mismo año?", opts: ["Super Slam", "Grand Slam", "Golden Set", "Masters 1000"], ans: 1, fact: "El término nació originalmente en el juego de cartas bridge y pasó al golf antes de que un periodista lo usara para el tenis en 1933." },
+    { cat: "Cultura Popular", q: "¿Cuál fue el primer largometraje animado de la historia creado completamente por computadora en 1995?", opts: ["Shrek", "Bichos (A Bug's Life)", "Toy Story", "Monsters, Inc."], ans: 2, fact: "Steve Jobs financió gran parte de Pixar durante años antes del estreno; tras el éxito de Toy Story en taquilla, Pixar salió a bolsa y Jobs se convirtió en multimillonario en un solo día." }
+  ],
+  // SESIÓN 3
+  [
+    { cat: "Historia", q: "¿Qué famoso conquistador macedonio fundó más de 20 ciudades con su nombre antes de morir a los 32 años en Babilonia?", opts: ["Julio César", "Alejandro Magno", "Ciro el Grande", "Darío I"], ans: 1, fact: "Incluso fundó una ciudad llamada Bucéfala en la actual Pakistán en honor a su caballo Bucéfalo, que murió tras una batalla." },
+    { cat: "Ciencias", q: "¿Cuál es la velocidad aproximada de la luz en el vacío?", opts: ["150,000 km/s", "300,000 km/s", "30,000 km/s", "1,000,000 km/s"], ans: 1, fact: "A esa velocidad, un rayo de luz podría dar alrededor de 7.5 vueltas completas a la Tierra en un solo segundo, y tarda unos 8 minutos y 20 segundos en llegar del Sol hasta nosotros." },
+    { cat: "Geografía", q: "¿Cuál es el desierto no polar más extenso del mundo?", opts: ["Desierto de Gobi", "Desierto de Atacama", "Desierto del Sahara", "Desierto de Arabia"], ans: 2, fact: "Técnicamente los desiertos más grandes de la Tierra son la Antártida y el Ártico porque casi no llueve en ellos; entre los desiertos cálidos, el Sahara tiene casi el tamaño de todo Estados Unidos." },
+    { cat: "Deportes", q: "¿Cuántos jugadores por equipo están dentro de la cancha al mismo tiempo durante un partido oficial de baloncesto?", opts: ["6 jugadores", "7 jugadores", "5 jugadores", "4 jugadores"], ans: 2, fact: "Cuando James Naismith inventó el baloncesto en 1891, el primer partido se jugó con 9 jugadores por lado (porque tenía 18 alumnos en su clase) y usando canastas de duraznos sin agujero abajo." },
+    { cat: "Cultura Popular", q: "En la serie Stranger Things, ¿cómo se llama la dimensión paralela oscura y llena de esporas donde habita el Demogorgon?", opts: ["El Abismo", "El Mundo del Revés", "La Zona Fantasma", "El Vacío"], ans: 1, fact: "Los hermanos Duffer tomaron inspiración directa de los nombres de monstruos del juego de rol de mesa Dungeons & Dragons de los años 80." },
+    { cat: "Historia", q: "¿Qué barco de pasajeros británico se hundió en el Atlántico Norte en abril de 1912 durante su viaje inaugural tras chocar con un iceberg?", opts: ["RMS Lusitania", "HMHS Britannic", "RMS Titanic", "SS Andrea Doria"], ans: 2, fact: "Catorce años antes del hundimiento (en 1898), el escritor Morgan Robertson publicó una novela sobre un barco gigante llamado Titan que chocaba contra un iceberg en abril en el Atlántico Norte." },
+    { cat: "Ciencias", q: "¿Qué científica ganó dos Premios Nobel en dos campos científicos distintos (Física en 1903 y Química en 1911)?", opts: ["Rosalind Franklin", "Ada Lovelace", "Marie Curie", "Lise Meitner"], ans: 2, fact: "Sus cuadernos de laboratorio de la década de 1890 siguen siendo tan radiactivos que hoy en día se guardan en cajas forradas con plomo en París y solo pueden consultarse con traje protector." },
+    { cat: "Geografía", q: "¿Qué cordillera contiene las 14 montañas más altas del planeta, todas por encima de los 8,000 metros sobre el nivel del mar?", opts: ["Los Andes", "Los Alpes", "El Himalaya", "Las Montañas Rocosas"], ans: 2, fact: "El Monte Everest sigue creciendo unos 4 milímetros cada año debido a que la placa tectónica de la India continúa empujando hacia el norte contra la placa euroasiática." },
+    { cat: "Deportes", q: "¿Cada cuántos años se celebran los Juegos Olímpicos de Verano de manera habitual?", opts: ["Cada 2 años", "Cada 4 años", "Cada 5 años", "Cada 3 años"], ans: 1, fact: "Este periodo de cuatro años se llama 'Olimpiada' desde la antigua Grecia, donde servía incluso como unidad para medir el tiempo histórico." },
+    { cat: "Cultura Popular", q: "¿Qué famosa pintura de Leonardo da Vinci se encuentra exhibida detrás de un cristal antibalas en el Museo del Louvre de París?", opts: ["La última cena", "La joven de la perla", "La Mona Lisa", "El nacimiento de Venus"], ans: 2, fact: "Aunque hoy es el cuadro más famoso del mundo, no alcanzó fama mundial masiva hasta 1911, cuando fue robada del Louvre por un exempleado italiano y apareció en las portadas durante dos años." }
+  ]
+];
+
+const CATEGORIES = [
+  { name: "Historia", color: "#ef4444", icon: "🏛️" },
+  { name: "Ciencias", color: "#10b981", icon: "🔬" },
+  { name: "Geografía", color: "#3b82f6", icon: "🌍" },
+  { name: "Deportes", color: "#f59e0b", icon: "🏅" },
+  { name: "Cultura Popular", color: "#a855f7", icon: "🎬" }
+];
+
+let currentSession = 0;
+let currentRound = 1;
+let usedIndices = [];
+let currentQ = null;
+let questionRevealed = false;
+let answerRevealed = false;
+let factVisible = false;
+let multiplier = 1;
+let wheelAngle = 0;
+let spinning = false;
+let timerInterval = null;
+let timeLeft = 30;
+let muted = false;
+let audioCtx = null;
+
+let teams = Array.from({ length: 8 }, (_, i) => ({
+  id: i + 1,
+  name: `Pareja ${i + 1}`,
+  score: 1000,
+  bet: 200,
+  lastDelta: 0,
+  status: null // 'ok' | 'fail' | null
+}));
+
+function initAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playBeep(freq = 520, dur = 0.08, type = "sine") {
+  if (muted) return;
+  initAudio();
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + dur);
+}
+
+function toggleMute() {
+  muted = !muted;
+  document.getElementById("muteBtn").textContent = muted ? "🔇" : "🔊";
+}
+
+function drawWheel() {
+  const canvas = document.getElementById("wheelCanvas");
+  const ctx = canvas.getContext("2d");
+  const cx = 230, cy = 230, r = 220;
+  const slice = (2 * Math.PI) / CATEGORIES.length;
+
+  ctx.clearRect(0, 0, 460, 460);
+  CATEGORIES.forEach((c, i) => {
+    const start = wheelAngle + i * slice;
+    const end = start + slice;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = c.color;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(start + slice / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 22px -apple-system, sans-serif";
+    ctx.fillText(`${c.icon} ${c.name}`, r - 22, 8);
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 34, 0, 2 * Math.PI);
+  ctx.fillStyle = "#0f172a";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#facc15";
+  ctx.stroke();
+}
+
+function spinWheel() {
+  if (spinning) return;
+  initAudio();
+  spinning = true;
+  document.getElementById("spinBtn").disabled = true;
+
+  const pool = SESSIONS[currentSession];
+  const available = pool.map((q, idx) => ({ q, idx })).filter(item => !usedIndices.includes(item.idx));
+  const chosen = available.length > 0 ? available[Math.floor(Math.random() * available.length)] : { q: pool[0], idx: 0 };
+
+  const catIndex = CATEGORIES.findIndex(c => c.name === chosen.q.cat);
+  const slice = (2 * Math.PI) / CATEGORIES.length;
+  // El puntero está arriba (-Math.PI / 2)
+  const targetCenter = -Math.PI / 2 - (catIndex * slice + slice / 2);
+  const extraSpins = 5 * 2 * Math.PI;
+  const currentNorm = wheelAngle % (2 * Math.PI);
+  let delta = targetCenter - currentNorm;
+  while (delta < 0) delta += 2 * Math.PI;
+  const finalAngle = wheelAngle + extraSpins + delta;
+
+  const duration = 2200;
+  const startTime = performance.now();
+  const startAngle = wheelAngle;
+  let lastTickSlice = -1;
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(1, elapsed / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    wheelAngle = startAngle + (finalAngle - startAngle) * ease;
+    drawWheel();
+
+    const tickSlice = Math.floor(((wheelAngle % (2 * Math.PI)) + 2 * Math.PI) / slice);
+    if (tickSlice !== lastTickSlice) {
+      playBeep(400 + t * 260, 0.04, "triangle");
+      lastTickSlice = tickSlice;
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      spinning = false;
+      document.getElementById("spinBtn").disabled = false;
+      playBeep(780, 0.2, "sine");
+      loadQuestionByIndex(chosen.idx);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function pickCategory(catName) {
+  if (spinning) return;
+  initAudio();
+  const pool = SESSIONS[currentSession];
+  let found = pool.findIndex((q, idx) => q.cat === catName && !usedIndices.includes(idx));
+  if (found === -1) found = pool.findIndex(q => q.cat === catName);
+  if (found !== -1) loadQuestionByIndex(found);
+}
+
+function loadQuestionByIndex(idx) {
+  if (!usedIndices.includes(idx)) usedIndices.push(idx);
+  currentQ = SESSIONS[currentSession][idx];
+  questionRevealed = false;
+  answerRevealed = false;
+  factVisible = false;
+  stopTimer();
+
+  const catObj = CATEGORIES.find(c => c.name === currentQ.cat);
+  const tag = document.getElementById("catTag");
+  tag.textContent = `${catObj ? catObj.icon : "📌"} Categoría: ${currentQ.cat.toUpperCase()}`;
+  tag.style.background = catObj ? catObj.color : "#334155";
+
+  document.getElementById("qBody").innerHTML = `
+    <div class="betting-banner">
+      <h2>💰 ¡Hagan sus apuestas sobre ${currentQ.cat}!</h2>
+      <p>Ajusta la apuesta de cada pareja abajo y luego presiona <strong>"Mostrar Pregunta"</strong>.</p>
+    </div>
+  `;
+
+  document.getElementById("revealQBtn").disabled = false;
+  document.getElementById("revealABtn").disabled = true;
+  document.getElementById("factBtn").disabled = true;
+
+  // Limpiar estado de calificación de la ronda anterior
+  teams.forEach(t => {
+    t.status = null;
+    t.lastDelta = 0;
+    if (t.bet > t.score && t.score > 0) t.bet = t.score;
+  });
+  renderTeams();
+}
+
+function revealQuestion() {
+  if (!currentQ) return;
+  initAudio();
+  questionRevealed = true;
+  playBeep(600, 0.12);
+
+  const letters = ["A", "B", "C", "D"];
+  const optsHtml = currentQ.opts.map((opt, i) => `
+    <div id="opt_${i}" class="opt-card">
+      <div class="opt-letter">${letters[i]}</div>
+      <div>${opt}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("qBody").innerHTML = `
+    <p class="q-text">${currentQ.q}</p>
+    <div class="options-grid">${optsHtml}</div>
+    <div id="factBox" class="fun-fact-box" style="display:none;">💡 <strong>Dato curioso:</strong> ${currentQ.fact}</div>
+  `;
+
+  document.getElementById("revealQBtn").disabled = true;
+  document.getElementById("revealABtn").disabled = false;
+  document.getElementById("factBtn").disabled = false;
+  startTimer(30);
+}
+
+function revealAnswer() {
+  if (!currentQ || !questionRevealed) return;
+  initAudio();
+  answerRevealed = true;
+  stopTimer();
+  playBeep(880, 0.25, "triangle");
+
+  currentQ.opts.forEach((_, i) => {
+    const el = document.getElementById(`opt_${i}`);
+    if (!el) return;
+    if (i === currentQ.ans) el.classList.add("correct");
+    else el.classList.add("dim");
+  });
+  document.getElementById("revealABtn").disabled = true;
+}
+
+function toggleFact() {
+  const box = document.getElementById("factBox");
+  if (!box) return;
+  factVisible = !factVisible;
+  box.style.display = factVisible ? "block" : "none";
+}
+
+function startTimer(sec) {
+  initAudio();
+  stopTimer();
+  timeLeft = sec;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= 5 && timeLeft > 0) playBeep(700, 0.06);
+    if (timeLeft <= 0) {
+      stopTimer();
+      playBeep(320, 0.4, "sawtooth");
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateTimerUI() {
+  const el = document.getElementById("timerDisplay");
+  el.textContent = `${timeLeft}s`;
+  if (timeLeft <= 5 && timeLeft > 0) el.classList.add("warn");
+  else el.classList.remove("warn");
+}
+
+function adjustBet(idx, delta) {
+  const t = teams[idx];
+  if (t.score <= 0) return;
+  let next = t.bet + delta;
+  if (next < 100) next = 100;
+  if (next > t.score) next = t.score;
+  t.bet = next;
+  renderTeams();
+}
+
+function betAll(idx) {
+  const t = teams[idx];
+  if (t.score > 0) {
+    t.bet = t.score;
+    renderTeams();
+  }
+}
+
+function rescueTeam(idx) {
+  const t = teams[idx];
+  if (t.score === 0) {
+    t.score = 200;
+    t.bet = 100;
+    renderTeams();
+  }
+}
+
+function gradeTeam(idx, isCorrect) {
+  initAudio();
+  const t = teams[idx];
+  // Si ya estaba calificado en esta ronda, revertir primero
+  if (t.status !== null) {
+    t.score -= t.lastDelta;
+  }
+
+  const effectiveMult = currentRound === 10 ? multiplier : 1;
+  const change = isCorrect ? t.bet * effectiveMult : -t.bet;
+  t.score = Math.max(0, t.score + change);
+  t.lastDelta = change;
+  t.status = isCorrect ? "ok" : "fail";
+  if (t.bet > t.score && t.score > 0) t.bet = t.score;
+
+  playBeep(isCorrect ? 740 : 280, 0.09);
+  renderTeams();
+}
+
+function undoGrade(idx) {
+  const t = teams[idx];
+  if (t.status === null) return;
+  t.score = Math.max(0, t.score - t.lastDelta);
+  t.lastDelta = 0;
+  t.status = null;
+  renderTeams();
+}
+
+function gradeAll(isCorrect) {
+  teams.forEach((_, idx) => gradeTeam(idx, isCorrect));
+}
+
+function setMultiplier(m) {
+  multiplier = m;
+  [1, 2, 3].forEach(n => {
+    document.getElementById(`mult${n}`).classList.toggle("active", n === m);
+  });
+}
+
+function nextRound() {
+  if (currentRound >= 10) {
+    showPodium();
+    return;
+  }
+  currentRound++;
+  updateRoundUI();
+  currentQ = null;
+  questionRevealed = false;
+  answerRevealed = false;
+  stopTimer();
+  document.getElementById("catTag").textContent = "🎡 Gira la ruleta para elegir categoría";
+  document.getElementById("catTag").style.background = "#334155";
+  document.getElementById("qBody").innerHTML = `
+    <div class="betting-banner">
+      <h2>${currentRound === 10 ? "🔥 ¡RONDA FINAL (Multiplicador ×2 / ×3)!" : `Ronda ${currentRound}: ¡Gira la ruleta!`}</h2>
+      <p>Gira la ruleta para conocer el tema y que las parejas decidan su apuesta.</p>
+    </div>
+  `;
+  document.getElementById("revealQBtn").disabled = true;
+  document.getElementById("revealABtn").disabled = true;
+  document.getElementById("factBtn").disabled = true;
+
+  teams.forEach(t => {
+    t.status = null;
+    t.lastDelta = 0;
+  });
+  renderTeams();
+}
+
+function updateRoundUI() {
+  const badge = document.getElementById("roundBadge");
+  const multBox = document.getElementById("finalMultBox");
+  if (currentRound === 10) {
+    badge.textContent = "🔥 RONDA FINAL (10 / 10)";
+    badge.classList.add("final");
+    multBox.style.display = "flex";
+  } else {
+    badge.textContent = `Ronda ${currentRound} / 10`;
+    badge.classList.remove("final");
+    multBox.style.display = "none";
+    setMultiplier(1);
+  }
+}
+
+function selectSession(sIdx) {
+  currentSession = sIdx;
+  [0, 1, 2].forEach(i => document.getElementById(`sess${i}`).classList.toggle("active", i === sIdx));
+  resetGame(false);
+}
+
+function changeTeamCount(delta) {
+  const next = teams.length + delta;
+  if (next < 2 || next > 8) return;
+  if (delta > 0) {
+    teams.push({ id: next, name: `Pareja ${next}`, score: 1000, bet: 200, lastDelta: 0, status: null });
+  } else {
+    teams.pop();
+  }
+  document.getElementById("teamCountLabel").textContent = teams.length;
+  renderTeams();
+}
+
+function resetGame(keepNames = true) {
+  currentRound = 1;
+  usedIndices = [];
+  currentQ = null;
+  questionRevealed = false;
+  answerRevealed = false;
+  stopTimer();
+  updateRoundUI();
+
+  teams.forEach((t, i) => {
+    if (!keepNames) t.name = `Pareja ${i + 1}`;
+    t.score = 1000;
+    t.bet = 200;
+    t.lastDelta = 0;
+    t.status = null;
+  });
+
+  document.getElementById("catTag").textContent = "🎡 Gira la ruleta para elegir categoría";
+  document.getElementById("catTag").style.background = "#334155";
+  document.getElementById("qBody").innerHTML = `
+    <div class="betting-banner">
+      <h2>Sesión ${currentSession + 1} lista — ¡Gira la ruleta!</h2>
+      <p>Al salir el tema, cada pareja decide cuántos puntos apuesta antes de ver la pregunta.</p>
+    </div>
+  `;
+  document.getElementById("revealQBtn").disabled = true;
+  document.getElementById("revealABtn").disabled = true;
+  document.getElementById("factBtn").disabled = true;
+  renderTeams();
+}
+
+function renderTeams() {
+  const grid = document.getElementById("teamsGrid");
+  grid.innerHTML = teams.map((t, idx) => {
+    const cardClass = t.status === "ok" ? "team-card graded-ok" : t.status === "fail" ? "team-card graded-fail" : "team-card";
+    return `
+      <div class="${cardClass}">
+        <div class="team-top">
+          <input class="team-name" value="${t.name}" onchange="teams[${idx}].name = this.value" />
+          <div class="team-score">${t.score}</div>
+        </div>
+        <div class="bet-row">
+          <span>Apuesta:</span>
+          <span class="bet-val">${t.score === 0 ? "SIN PUNTOS" : t.bet}</span>
+        </div>
+        ${t.score === 0
+          ? `<button class="gold" style="min-height:36px;width:100%;" onclick="rescueTeam(${idx})">🆘 +200 Rescate</button>`
+          : `<div class="bet-btns">
+              <button onclick="adjustBet(${idx}, -100)">-100</button>
+              <button onclick="adjustBet(${idx}, 100)">+100</button>
+              <button onclick="adjustBet(${idx}, 200)">+200</button>
+              <button class="gold" onclick="betAll(${idx})">Todo</button>
+            </div>`
+        }
+        <div class="grade-btns">
+          <button class="btn-hit ${t.status === "ok" ? "selected" : ""}" onclick="gradeTeam(${idx}, true)">✓ Acertó</button>
+          <button class="btn-miss ${t.status === "fail" ? "selected" : ""}" onclick="gradeTeam(${idx}, false)">✗ Falló</button>
+          <button title="Deshacer" onclick="undoGrade(${idx})">↶</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function showPodium() {
+  const sorted = [...teams].sort((a, b) => b.score - a.score);
+  const medals = ["🥇", "🥈", "🥉"];
+  document.getElementById("podiumList").innerHTML = sorted.map((t, i) => `
+    <div class="podium-item ${i < 3 ? "top" + (i + 1) : ""}">
+      <span>${medals[i] || `#${i + 1}`} ${t.name}</span>
+      <span style="color:var(--gold);">${t.score} pts</span>
+    </div>
+  `).join("");
+  document.getElementById("podiumModal").classList.add("open");
+}
+
+function closePodium() {
+  document.getElementById("podiumModal").classList.remove("open");
+}
+
+// Inicializar
+drawWheel();
+renderTeams();
+</script>
+</body>
+</html>
