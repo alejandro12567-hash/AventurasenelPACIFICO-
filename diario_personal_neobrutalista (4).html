@@ -1,0 +1,228 @@
+<!-- ... existing code ... -->
+          <button id="togglePrivacyBtn" class="px-2.5 sm:px-3 py-1 text-xs flex items-center gap-1" title="Ocultar o mostrar texto en pantalla">
+            <span id="privacyIcon">👁️</span>
+            <span class="hidden sm:inline" id="privacyLabel">Censurar</span>
+          </button>
+
+          <button id="cloudAuthBtn" class="px-2.5 sm:px-3 py-1 text-xs flex items-center gap-1" title="Sincronización en la nube">
+            <span id="cloudStatusIcon">☁️</span>
+            <span class="hidden sm:inline" id="cloudStatusLabel">Nube</span>
+          </button>
+        </div>
+
+        <nav class="flex gap-1 text-xs">
+<!-- ... existing code ... -->
+  <!-- Contenedor de notificaciones toast -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal de Autenticación / Nube -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
+    <div class="win98-window w-full max-w-sm">
+      <div class="win98-titlebar">
+        <span>Cuenta y Sincronización</span>
+        <button type="button" id="closeAuthModalBtn" class="px-2 py-0.5 text-[10px]">X</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="authConfigNotice" class="hidden p-3 text-xs border-2 border-black bg-[#FEFACB] text-black">
+          <strong>Modo local activo:</strong> Para sincronizar entre dispositivos, pega tu <code>firebaseConfig</code> en el código.
+        </div>
+
+        <div id="authLoggedOutView" class="space-y-3">
+          <p class="text-xs text-[#333333]">Inicia sesión o crea tu cuenta para guardar tu diario en la nube (también funciona sin internet y sincroniza al reconectar).</p>
+          <div>
+            <label for="authEmail" class="block text-[11px] uppercase font-bold mb-1">Correo electrónico</label>
+            <input type="email" id="authEmail" placeholder="tu@correo.com" class="w-full px-3 py-2 text-xs border-2 border-black bg-white text-black" />
+          </div>
+          <div>
+            <label for="authPassword" class="block text-[11px] uppercase font-bold mb-1">Contraseña</label>
+            <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" class="w-full px-3 py-2 text-xs border-2 border-black bg-white text-black" />
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="loginEmailBtn" class="flex-1 py-2 text-xs bg-[#BEF24B]">Entrar</button>
+            <button type="button" id="registerEmailBtn" class="flex-1 py-2 text-xs">Crear cuenta</button>
+          </div>
+        </div>
+
+        <div id="authLoggedInView" class="hidden space-y-3">
+          <p class="text-xs">Sesión activa como:</p>
+          <p id="authUserEmail" class="text-xs font-bold break-all p-2 border-2 border-black bg-[#FAF8F5]"></p>
+          <p class="text-[11px] text-[#333333]">ID de usuario:</p>
+          <p id="authUserId" class="text-[10px] break-all p-2 border-2 border-black bg-[#FAF8F5]"></p>
+          <button type="button" id="logoutBtn" class="w-full py-2 text-xs bg-[#FF88A9]">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra superior -->
+<!-- ... existing code ... -->
+    // Inicialización
+    window.addEventListener("resize", resizeCanvas);
+    setNowDefaults();
+    renderCategoryGrid();
+    buildEmotionWheel();
+    goToStep(1);
+  </script>
+
+  <!-- ========================================================= -->
+  <!-- INTEGRACIÓN FIREBASE (NUBE + MODO SIN CONEXIÓN)           -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (desde console.firebase.google.com)
+    const firebaseConfig = typeof __firebase_config !== "undefined"
+      ? JSON.parse(__firebase_config)
+      : {
+          apiKey: "AIzaSyAbaEAZp43yscfnftOeh3BI-9Y_Q84JHI0",
+          authDomain: "dsantana-cfcc9.firebaseapp.com",
+          projectId: "dsantana-cfcc9",
+          storageBucket: "dsantana-cfcc9.firebasestorage.app",
+          messagingSenderId: "724151702039",
+          appId: "1:724151702039:web:9d32536d69014417f04252"
+        };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "diario-personal";
+    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("PEGA_TU_");
+
+    const authModal = document.getElementById("authModal");
+    const cloudAuthBtn = document.getElementById("cloudAuthBtn");
+    const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
+    const authConfigNotice = document.getElementById("authConfigNotice");
+    const authLoggedOutView = document.getElementById("authLoggedOutView");
+    const authLoggedInView = document.getElementById("authLoggedInView");
+    const cloudStatusIcon = document.getElementById("cloudStatusIcon");
+    const cloudStatusLabel = document.getElementById("cloudStatusLabel");
+
+    cloudAuthBtn.addEventListener("click", () => authModal.classList.remove("hidden"));
+    closeAuthModalBtn.addEventListener("click", () => authModal.classList.add("hidden"));
+
+    if (!isConfigured) {
+      authConfigNotice.classList.remove("hidden");
+      cloudStatusLabel.textContent = "Local";
+    } else {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      // Habilita caché local persistente para funcionar sin internet
+      const db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+
+      let currentUser = null;
+      let unsubscribeEntries = null;
+      let cloudEntries = [];
+
+      // Exponemos el guardado/borrado en la nube
+      window.cloudSaveEntry = async entry => {
+        if (!currentUser) return;
+        const ref = doc(db, "artifacts", appId, "users", currentUser.uid, "entries", entry.id);
+        await setDoc(ref, entry);
+      };
+
+      window.cloudDeleteEntry = async id => {
+        if (!currentUser) return;
+        const ref = doc(db, "artifacts", appId, "users", currentUser.uid, "entries", id);
+        await deleteDoc(ref);
+      };
+
+      // Sobrescribe saveEntries y deleteEntry locales cuando el usuario está autenticado
+      const origSaveEntries = window.saveEntries;
+      window.saveEntries = function(entries) {
+        localStorage.setItem("bitacora_serene_entries_v3", JSON.stringify(entries));
+        if (currentUser && Array.isArray(entries)) {
+          entries.forEach(e => window.cloudSaveEntry(e).catch(() => {}));
+        }
+      };
+
+      const origDeleteEntry = window.deleteEntry;
+      window.deleteEntry = function(id) {
+        origDeleteEntry(id);
+        if (currentUser) window.cloudDeleteEntry(id).catch(() => {});
+      };
+
+      onAuthStateChanged(auth, user => {
+        currentUser = user;
+        if (unsubscribeEntries) {
+          unsubscribeEntries();
+          unsubscribeEntries = null;
+        }
+
+        if (user) {
+          cloudStatusIcon.textContent = "🟢";
+          cloudStatusLabel.textContent = "Sincronizado";
+          authLoggedOutView.classList.add("hidden");
+          authLoggedInView.classList.remove("hidden");
+          document.getElementById("authUserEmail").textContent = user.email || "Usuario conectado";
+          document.getElementById("authUserId").textContent = user.uid;
+
+          const colRef = collection(db, "artifacts", appId, "users", user.uid, "entries");
+          unsubscribeEntries = onSnapshot(
+            colRef,
+            snapshot => {
+              cloudEntries = snapshot.docs.map(d => d.data());
+              localStorage.setItem("bitacora_serene_entries_v3", JSON.stringify(cloudEntries));
+              if (typeof window.renderHistory === "function") window.renderHistory();
+            },
+            err => {
+              console.error("Error sincronizando Firestore:", err);
+              showToast("Sin conexión o error de permisos. Guardando localmente.", "error");
+            }
+          );
+        } else {
+          cloudStatusIcon.textContent = "☁️";
+          cloudStatusLabel.textContent = "Nube";
+          authLoggedOutView.classList.remove("hidden");
+          authLoggedInView.classList.add("hidden");
+        }
+      });
+
+      document.getElementById("loginEmailBtn").addEventListener("click", async () => {
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPassword").value;
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+          authModal.classList.add("hidden");
+          showToast("Sesión iniciada. Sincronizando diario...", "success");
+        } catch (err) {
+          showToast("No se pudo iniciar sesión: " + err.message, "error");
+        }
+      });
+
+      document.getElementById("registerEmailBtn").addEventListener("click", async () => {
+        const email = document.getElementById("authEmail").value.trim();
+        const pass = document.getElementById("authPassword").value;
+        try {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          authModal.classList.add("hidden");
+          showToast("Cuenta creada y conectada a la nube.", "success");
+        } catch (err) {
+          showToast("Error al crear cuenta: " + err.message, "error");
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await signOut(auth);
+        authModal.classList.add("hidden");
+        showToast("Sesión cerrada.");
+      });
+    }
+  </script>
+</body>
+</html>
