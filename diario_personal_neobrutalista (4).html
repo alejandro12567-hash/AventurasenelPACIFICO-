@@ -1,80 +1,475 @@
-<!-- ... existing code ... -->
-          <button id="togglePrivacyBtn" class="px-2.5 sm:px-3 py-1 text-xs flex items-center gap-1" title="Ocultar o mostrar texto en pantalla">
-            <span id="privacyIcon">👁️</span>
-            <span class="hidden sm:inline" id="privacyLabel">Censurar</span>
-          </button>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DIARIO.EXE — Diario Personal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --bg-grid: #F9F9F9;
+      --grid-line: rgba(0, 0, 0, 0.08);
+      --surface: #FFFFFF;
+      --surface-alt: #F3F3F3;
+      --ink: #000000;
+      --muted: #444444;
+      --border: #000000;
+      --lime: #BEF24B;
+      --pink: #FF88A9;
+      --purple: #7C4DFF;
+      --shadow: 4px 4px 0px #000000;
+      --shadow-sm: 2px 2px 0px #000000;
+    }
 
-          <button id="cloudAuthBtn" class="px-2.5 sm:px-3 py-1 text-xs flex items-center gap-1" title="Sincronización en la nube">
-            <span id="cloudStatusIcon">☁️</span>
-            <span class="hidden sm:inline" id="cloudStatusLabel">Nube</span>
-          </button>
-        </div>
+    body.dark-mode {
+      --bg-grid: #121212;
+      --grid-line: rgba(255, 255, 255, 0.08);
+      --surface: #1E1E1E;
+      --surface-alt: #2A2A2A;
+      --ink: #F5F5F5;
+      --muted: #BDBDBD;
+      --border: #FFFFFF;
+      --shadow: 4px 4px 0px #FFFFFF;
+      --shadow-sm: 2px 2px 0px #FFFFFF;
+    }
 
-        <nav class="flex gap-1 text-xs">
-<!-- ... existing code ... -->
-  <!-- Contenedor de notificaciones toast -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    * { box-sizing: border-box; }
 
-  <!-- Modal de Autenticación / Nube -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 no-print">
-    <div class="win98-window w-full max-w-sm">
-      <div class="win98-titlebar">
-        <span>Cuenta y Sincronización</span>
-        <button type="button" id="closeAuthModalBtn" class="px-2 py-0.5 text-[10px]">X</button>
+    body {
+      font-family: 'Space Mono', monospace;
+      color: var(--ink);
+      background-color: var(--bg-grid);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .font-display {
+      font-family: 'Archivo Black', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .neo-card {
+      background-color: var(--surface);
+      border: 3px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .neo-btn {
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    .neo-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--border);
+    }
+    .neo-btn-lime { background-color: var(--lime); color: #000000; }
+    .neo-btn-pink { background-color: var(--pink); color: #000000; }
+    .neo-btn-purple { background-color: var(--purple); color: #FFFFFF; }
+
+    .neo-input {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--border);
+    }
+    .neo-input:focus {
+      outline: none;
+      box-shadow: 3px 3px 0px var(--purple);
+    }
+
+    /* Censura visual */
+    .censored-text {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .censored-text:hover { filter: blur(3px); }
+    .textarea-masked {
+      color: transparent !important;
+      caret-color: var(--ink);
+    }
+
+    /* Rueda de emociones */
+    #emotionWheelSvg path {
+      cursor: pointer;
+      transition: filter 0.12s ease;
+    }
+    #emotionWheelSvg path:hover { filter: brightness(0.92); }
+    #emotionWheelSvg path.selected-slice {
+      stroke: #000000;
+      stroke-width: 2.8px;
+      filter: brightness(0.84);
+    }
+    #emotionWheelSvg text {
+      pointer-events: none;
+      font-family: 'Space Mono', monospace;
+      fill: #000000;
+      font-weight: 700;
+    }
+
+    /* Lienzo stylus */
+    #handCanvas {
+      touch-action: none;
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to bottom, transparent 31px, #D6D6D6 32px);
+      background-size: 100% 32px;
+      cursor: crosshair;
+    }
+    body.dark-mode #handCanvas {
+      background-color: #1A1A1A;
+      background-image: linear-gradient(to bottom, transparent 31px, #333333 32px);
+    }
+
+    /* Pantalla completa (texto y lienzo) */
+    .fullscreen-panel {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      background-color: var(--surface) !important;
+      padding: 16px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    /* Scroll */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- Notificaciones flotantes -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[10000] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="sticky top-0 z-40 border-b-[3px] border-[var(--border)] bg-[var(--surface)] no-print">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Marca -->
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 text-xs font-display uppercase border-2 border-[var(--border)] bg-[var(--lime)] text-black">
+          DIARIO.EXE
+        </span>
       </div>
-      <div class="p-5 space-y-4">
-        <div id="authConfigNotice" class="hidden p-3 text-xs border-2 border-black bg-[#FEFACB] text-black">
-          <strong>Modo local activo:</strong> Para sincronizar entre dispositivos, pega tu <code>firebaseConfig</code> en el código.
-        </div>
 
-        <div id="authLoggedOutView" class="space-y-3">
-          <p class="text-xs text-[#333333]">Inicia sesión o crea tu cuenta para guardar tu diario en la nube (también funciona sin internet y sincroniza al reconectar).</p>
-          <div>
-            <label for="authEmail" class="block text-[11px] uppercase font-bold mb-1">Correo electrónico</label>
-            <input type="email" id="authEmail" placeholder="tu@correo.com" class="w-full px-3 py-2 text-xs border-2 border-black bg-white text-black" />
-          </div>
-          <div>
-            <label for="authPassword" class="block text-[11px] uppercase font-bold mb-1">Contraseña</label>
-            <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" class="w-full px-3 py-2 text-xs border-2 border-black bg-white text-black" />
-          </div>
-          <div class="flex gap-2 pt-1">
-            <button type="button" id="loginEmailBtn" class="flex-1 py-2 text-xs bg-[#BEF24B]">Entrar</button>
-            <button type="button" id="registerEmailBtn" class="flex-1 py-2 text-xs">Crear cuenta</button>
-          </div>
-        </div>
+      <!-- Controles derechos -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="toggleSoundBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase" title="Activar o silenciar sonidos">
+          🔊 <span class="hidden sm:inline" id="soundLabel">Sonido</span>
+        </button>
 
-        <div id="authLoggedInView" class="hidden space-y-3">
-          <p class="text-xs">Sesión activa como:</p>
-          <p id="authUserEmail" class="text-xs font-bold break-all p-2 border-2 border-black bg-[#FAF8F5]"></p>
-          <p class="text-[11px] text-[#333333]">ID de usuario:</p>
-          <p id="authUserId" class="text-[10px] break-all p-2 border-2 border-black bg-[#FAF8F5]"></p>
-          <button type="button" id="logoutBtn" class="w-full py-2 text-xs bg-[#FF88A9]">Cerrar sesión</button>
+        <button id="toggleThemeBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase" title="Cambiar tema claro/oscuro">
+          🌙 <span class="hidden sm:inline" id="themeLabel">Oscuro</span>
+        </button>
+
+        <button id="togglePrivacyBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase" title="Censurar texto dejando visibles las últimas 2 palabras">
+          <span id="privacyIcon">👁️</span> <span class="hidden sm:inline" id="privacyLabel">Censurar</span>
+        </button>
+
+        <button id="openCloudModalBtn" type="button" class="neo-btn neo-btn-purple px-2.5 py-1 text-[11px] uppercase">
+          <span id="cloudStatusDot">⚪</span> <span id="cloudStatusLabel">Nube</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegación principal -->
+    <nav class="border-t-2 border-[var(--border)] bg-[var(--surface-alt)]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-1.5 flex gap-2 overflow-x-auto">
+        <button data-tab="write" class="tab-btn neo-btn neo-btn-lime px-3 py-1 text-xs uppercase whitespace-nowrap">1. Nuevo Registro</button>
+        <button data-tab="history" class="tab-btn neo-btn px-3 py-1 text-xs uppercase whitespace-nowrap">2. Historial</button>
+        <button data-tab="pdf" class="tab-btn neo-btn px-3 py-1 text-xs uppercase whitespace-nowrap">3. Editor PDF</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MODAL DE CUENTA / NUBE (FIREBASE) -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
+    <div class="neo-card w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
+        <h2 class="font-display text-lg uppercase">Cuenta y Sincronización</h2>
+        <button id="closeCloudModalBtn" type="button" class="neo-btn neo-btn-pink px-2.5 py-0.5 text-xs">X</button>
+      </div>
+
+      <p class="text-xs leading-relaxed text-[var(--muted)]">
+        Inicia sesión o crea tu cuenta para guardar tu diario en Firebase (también funciona sin internet y sincroniza al reconectar).
+      </p>
+
+      <div id="authLoggedOutView" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase mb-1">Correo electrónico</label>
+          <input type="email" id="authEmail" placeholder="tu@correo.com" class="neo-input w-full px-3 py-2 text-xs" />
         </div>
+        <div>
+          <label class="block text-xs font-bold uppercase mb-1">Contraseña</label>
+          <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" class="neo-input w-full px-3 py-2 text-xs" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="authLoginBtn" type="button" class="neo-btn neo-btn-lime flex-1 py-2 text-xs uppercase">Entrar</button>
+          <button id="authSignupBtn" type="button" class="neo-btn neo-btn-purple flex-1 py-2 text-xs uppercase">Crear cuenta</button>
+        </div>
+      </div>
+
+      <div id="authLoggedInView" class="hidden space-y-3">
+        <div class="p-3 border-2 border-[var(--border)] bg-[var(--surface-alt)] text-xs space-y-1">
+          <p class="font-bold uppercase">Sesión activa:</p>
+          <p id="authUserEmail" class="break-all"></p>
+          <p class="text-[10px] text-[var(--muted)] pt-1">ID: <span id="authUserId"></span></p>
+        </div>
+        <button id="authLogoutBtn" type="button" class="neo-btn neo-btn-pink w-full py-2 text-xs uppercase">Cerrar sesión</button>
       </div>
     </div>
   </div>
 
-  <!-- Barra superior -->
-<!-- ... existing code ... -->
-    // Inicialización
-    window.addEventListener("resize", resizeCanvas);
-    setNowDefaults();
-    renderCategoryGrid();
-    buildEmotionWheel();
-    goToStep(1);
-  </script>
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-6">
 
-  <!-- ========================================================= -->
-  <!-- INTEGRACIÓN FIREBASE (NUBE + MODO SIN CONEXIÓN)           -->
-  <!-- ========================================================= -->
+    <!-- ==================== PESTAÑA 1: WIZARD DE REGISTRO ==================== -->
+    <section id="tab-write" class="space-y-5">
+
+      <!-- Banner de edición (solo visible al editar una nota pasada) -->
+      <div id="editingBanner" class="hidden neo-card bg-[var(--pink)] text-black p-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase">✏️ Editando nota guardada (<span id="editingDateLabel"></span>)</span>
+        <button id="cancelEditBtn" type="button" class="neo-btn bg-white text-black px-3 py-1 text-xs uppercase">Cancelar edición</button>
+      </div>
+
+      <!-- Indicador de pasos -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3">
+        <button type="button" data-step="1" class="step-pill neo-btn neo-btn-lime py-2 px-2 text-[11px] sm:text-xs uppercase">1. Momento</button>
+        <button type="button" data-step="2" class="step-pill neo-btn py-2 px-2 text-[11px] sm:text-xs uppercase">2. Emociones</button>
+        <button type="button" data-step="3" class="step-pill neo-btn py-2 px-2 text-[11px] sm:text-xs uppercase">3. Diario</button>
+      </div>
+
+      <!-- PASO 1: FECHA, HORA Y ENERGÍA -->
+      <div id="step-1" class="neo-card p-4 sm:p-6 space-y-6">
+        <div class="border-b-2 border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 1: Tu Momento</h2>
+            <p class="text-xs text-[var(--muted)]">La fecha y hora se completan en automático, pero puedes cambiarlas.</p>
+          </div>
+          <button id="setNowBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1.5 text-xs uppercase">↻ Hora actual</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="entryDate" class="block text-xs font-bold uppercase mb-1.5">Fecha</label>
+            <input type="date" id="entryDate" class="neo-input w-full px-3 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label for="entryTime" class="block text-xs font-bold uppercase mb-1.5">Hora</label>
+            <input type="time" id="entryTime" class="neo-input w-full px-3 py-2.5 text-sm" />
+          </div>
+        </div>
+
+        <div class="p-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="energySlider" class="text-xs font-bold uppercase">Nivel de energía (1 al 10)</label>
+            <span id="energyValueBadge" class="px-2.5 py-0.5 border-2 border-[var(--border)] bg-[var(--lime)] text-black text-xs font-bold">6 / 10</span>
+          </div>
+          <input type="range" id="energySlider" min="1" max="10" value="6" class="w-full accent-[#7C4DFF] cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-[var(--muted)] uppercase">
+            <span>Agotado (1)</span>
+            <span>Normal (5)</span>
+            <span>A tope (10)</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" data-goto="2" class="neo-btn neo-btn-lime px-5 py-2.5 text-xs uppercase">Siguiente: Emociones →</button>
+        </div>
+      </div>
+
+      <!-- PASO 2: RUEDA DE EMOCIONES -->
+      <div id="step-2" class="hidden neo-card p-4 sm:p-6 space-y-5">
+        <div class="border-b-2 border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 2: Rueda de Emociones</h2>
+            <p class="text-xs text-[var(--muted)]">Toca uno o varios sectores (opcional). Puedes seguir sin marcar ninguna.</p>
+          </div>
+          <button id="clearEmotionsBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1 text-xs uppercase">Limpiar</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-8 flex justify-center overflow-x-auto py-1">
+            <div class="w-full max-w-[520px] aspect-square">
+              <svg id="emotionWheelSvg" viewBox="-360 -360 720 720" class="w-full h-full select-none"></svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] p-4 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase">Seleccionadas</span>
+              <span id="selectedCount" class="px-2 py-0.5 border-2 border-[var(--border)] bg-[var(--lime)] text-black text-xs font-bold">0</span>
+            </div>
+            <div id="selectedEmotionsList" class="flex flex-wrap gap-1.5 min-h-[54px]">
+              <span class="text-xs italic text-[var(--muted)]">Ninguna seleccionada.</span>
+            </div>
+            <div class="pt-3 border-t-2 border-[var(--border)] space-y-2">
+              <label for="customEmotionInput" class="block text-[11px] font-bold uppercase">Añadir otra emoción</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="customEmotionInput" placeholder="Ej. Ilusionado..." class="neo-input flex-1 px-2.5 py-1.5 text-xs" />
+                <button id="addCustomEmotionBtn" type="button" class="neo-btn neo-btn-purple px-3 py-1.5 text-xs">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 pt-2">
+          <button type="button" data-goto="1" class="neo-btn px-4 py-2 text-xs uppercase">← Volver</button>
+          <button type="button" data-goto="3" class="neo-btn neo-btn-lime px-5 py-2.5 text-xs uppercase">Siguiente: Escribir →</button>
+        </div>
+      </div>
+
+      <!-- PASO 3: CATEGORÍA + TEXTO / MANO ALZADA -->
+      <div id="step-3" class="hidden neo-card p-4 sm:p-6 space-y-5">
+        <div class="border-b-2 border-[var(--border)] pb-3">
+          <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 3: Tu Diario</h2>
+          <p class="text-xs text-[var(--muted)]">Elige una categoría y escribe con teclado o con tu Huawei M-Pencil.</p>
+        </div>
+
+        <!-- Categorías -->
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase">Categoría de la nota</label>
+          <div id="categoryGrid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Selector de modo: Teclado / Mano alzada -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-mode="text" class="mode-btn neo-btn neo-btn-purple px-4 py-1.5 text-xs uppercase">⌨️ Teclado</button>
+          <button type="button" data-mode="hand" class="mode-btn neo-btn px-4 py-1.5 text-xs uppercase">✍️ Mano alzada (M-Pencil)</button>
+        </div>
+
+        <!-- MODO TEXTO -->
+        <div id="textModePanel" class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-[var(--muted)]">Con "Censurar" activo se ven solo tus últimas 2 palabras.</span>
+            <button id="toggleTextFullscreenBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase">⛶ Pantalla completa</button>
+          </div>
+          <div class="relative flex-1 flex flex-col">
+            <textarea id="entryText" rows="7" placeholder="Escribe libremente..." class="neo-input w-full flex-1 p-4 text-sm leading-relaxed resize-y min-h-[200px]"></textarea>
+            <div id="entryTextCensoredPreview" class="hidden absolute inset-0 p-4 border-2 border-[var(--border)] bg-[var(--surface)] text-sm leading-relaxed overflow-y-auto whitespace-pre-wrap pointer-events-none"></div>
+          </div>
+        </div>
+
+        <!-- MODO MANO ALZADA (M-PENCIL) -->
+        <div id="handModePanel" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 border-2 border-[var(--border)] bg-[var(--surface-alt)]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" class="pen-color w-6 h-6 border-2 border-black bg-black" data-color="#000000" title="Negro"></button>
+              <button type="button" class="pen-color w-6 h-6 border-2 border-black bg-[#7C4DFF]" data-color="#7C4DFF" title="Morado"></button>
+              <button type="button" class="pen-color w-6 h-6 border-2 border-black bg-[#D6336C]" data-color="#D6336C" title="Magenta"></button>
+              <button type="button" class="pen-color w-6 h-6 border-2 border-black bg-[#2B8A3E]" data-color="#2B8A3E" title="Verde"></button>
+              <button type="button" id="eraserBtn" class="neo-btn px-2.5 py-1 text-[11px] uppercase">Borrador</button>
+              <button type="button" id="penOnlyBtn" class="neo-btn neo-btn-lime px-2.5 py-1 text-[11px] uppercase" title="Evita dibujar con los dedos o la palma">Solo lápiz: SÍ</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="addLinesBtn" class="neo-btn px-2.5 py-1 text-[11px] uppercase">+ Renglones</button>
+              <button type="button" id="undoStrokeBtn" class="neo-btn px-2.5 py-1 text-[11px] uppercase">Deshacer</button>
+              <button type="button" id="clearCanvasBtn" class="neo-btn neo-btn-pink px-2.5 py-1 text-[11px] uppercase">Limpiar</button>
+              <button type="button" id="toggleCanvasFullscreenBtn" class="neo-btn neo-btn-purple px-2.5 py-1 text-[11px] uppercase">⛶ Pantalla completa</button>
+            </div>
+          </div>
+
+          <div class="border-2 border-[var(--border)] overflow-auto max-h-[68vh] privacy-target">
+            <canvas id="handCanvas" class="w-full block" style="height: 320px;"></canvas>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 pt-3 border-t-2 border-[var(--border)]">
+          <button type="button" data-goto="2" class="neo-btn px-4 py-2 text-xs uppercase">← Emociones</button>
+          <button type="button" id="saveEntryBtn" class="neo-btn neo-btn-lime px-6 py-2.5 text-xs uppercase">Guardar en mi diario</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PESTAÑA 2: HISTORIAL ==================== -->
+    <section id="tab-history" class="hidden space-y-5">
+      <div class="neo-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-display text-xl uppercase">Historial</h2>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="expandAllBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase">Expandir todo</button>
+            <button id="collapseAllBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase">Contraer todo</button>
+          </div>
+        </div>
+
+        <!-- Filtros de búsqueda -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input type="text" id="filterSearch" placeholder="Buscar palabra, emoción..." class="neo-input sm:col-span-2 px-3 py-1.5 text-xs" />
+          <input type="date" id="filterDateStart" class="neo-input px-2.5 py-1.5 text-xs" title="Desde fecha" />
+          <input type="date" id="filterDateEnd" class="neo-input px-2.5 py-1.5 text-xs" title="Hasta fecha" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="historyCategoryFilters" class="flex flex-wrap gap-1"></div>
+          <button id="clearFiltersBtn" type="button" class="neo-btn neo-btn-pink px-2.5 py-1 text-[11px] uppercase">Limpiar filtros</button>
+        </div>
+      </div>
+
+      <div id="historyContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 3: EDITOR PDF ==================== -->
+    <section id="tab-pdf" class="hidden space-y-5">
+      <div class="neo-card p-4 flex flex-wrap items-end justify-between gap-3 no-print">
+        <div class="flex flex-wrap items-end gap-2">
+          <div>
+            <label class="block text-[10px] font-bold uppercase mb-1">Desde</label>
+            <input type="date" id="pdfStart" class="neo-input px-2.5 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase mb-1">Hasta</label>
+            <input type="date" id="pdfEnd" class="neo-input px-2.5 py-1.5 text-xs" />
+          </div>
+          <button id="buildPdfPreviewBtn" type="button" class="neo-btn neo-btn-purple px-3.5 py-1.5 text-xs uppercase">Cargar registros</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="neo-btn px-3 py-1.5 text-xs uppercase cursor-pointer">
+            + Imagen local
+            <input type="file" id="pdfImageInput" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadPdfBtn" type="button" class="neo-btn neo-btn-lime px-4 py-1.5 text-xs uppercase">Descargar PDF</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto pb-8">
+        <div id="pdfDocumentSheet" contenteditable="true" class="mx-auto max-w-[780px] min-h-[900px] bg-white text-black border-[3px] border-black shadow-[6px_6px_0_#000] p-8 sm:p-12 leading-relaxed focus:outline-none">
+          <div class="border-b-4 border-black pb-3 mb-6">
+            <h1 class="font-display text-3xl uppercase">DIARIO.EXE</h1>
+            <p class="text-xs text-neutral-600 mt-1">Hoja editable — carga tus registros arriba y agrega imágenes locales (no se suben a la nube).</p>
+          </div>
+          <p class="text-sm italic text-neutral-500">Haz clic en "Cargar registros" para volcar tus entradas aquí y editarlas antes de descargar tu PDF.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
       getAuth,
+      onAuthStateChanged,
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
+      signOut
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       initializeFirestore,
@@ -87,142 +482,999 @@
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (desde console.firebase.google.com)
-    const firebaseConfig = typeof __firebase_config !== "undefined"
-      ? JSON.parse(__firebase_config)
-      : {
-          apiKey: "AIzaSyAbaEAZp43yscfnftOeh3BI-9Y_Q84JHI0",
-          authDomain: "dsantana-cfcc9.firebaseapp.com",
-          projectId: "dsantana-cfcc9",
-          storageBucket: "dsantana-cfcc9.firebasestorage.app",
-          messagingSenderId: "724151702039",
-          appId: "1:724151702039:web:9d32536d69014417f04252"
-        };
+    // =========================================================
+    // 1. CONFIGURACIÓN DE FIREBASE
+    // =========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAbaEAZp43yscfnftOeh3BI-9Y_Q84JHI0",
+      authDomain: "dsantana-cfcc9.firebaseapp.com",
+      projectId: "dsantana-cfcc9",
+      storageBucket: "dsantana-cfcc9.firebasestorage.app",
+      messagingSenderId: "724151702039",
+      appId: "1:724151702039:web:9d32536d69014417f04252"
+    };
 
-    const appId = typeof __app_id !== "undefined" ? __app_id : "diario-personal";
-    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("PEGA_TU_");
+    const APP_ID = "diario-personal-v1";
+    const LOCAL_KEY = "diario_exe_entries_v1";
 
-    const authModal = document.getElementById("authModal");
-    const cloudAuthBtn = document.getElementById("cloudAuthBtn");
-    const closeAuthModalBtn = document.getElementById("closeAuthModalBtn");
-    const authConfigNotice = document.getElementById("authConfigNotice");
-    const authLoggedOutView = document.getElementById("authLoggedOutView");
-    const authLoggedInView = document.getElementById("authLoggedInView");
-    const cloudStatusIcon = document.getElementById("cloudStatusIcon");
-    const cloudStatusLabel = document.getElementById("cloudStatusLabel");
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let entriesCache = [];
 
-    cloudAuthBtn.addEventListener("click", () => authModal.classList.remove("hidden"));
-    closeAuthModalBtn.addEventListener("click", () => authModal.classList.add("hidden"));
-
-    if (!isConfigured) {
-      authConfigNotice.classList.remove("hidden");
-      cloudStatusLabel.textContent = "Local";
-    } else {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      // Habilita caché local persistente para funcionar sin internet
-      const db = initializeFirestore(app, {
+    try {
+      app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = initializeFirestore(app, {
         localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
       });
+    } catch (err) {
+      console.warn("Firebase no pudo iniciarse, usando modo local:", err);
+    }
 
-      let currentUser = null;
-      let unsubscribeEntries = null;
-      let cloudEntries = [];
+    function updateCloudBadge(status, label) {
+      const dot = document.getElementById("cloudStatusDot");
+      const text = document.getElementById("cloudStatusLabel");
+      if (status === "online") { dot.textContent = "🟢"; text.textContent = label || "Nube"; }
+      else if (status === "syncing") { dot.textContent = "🟡"; text.textContent = label || "Sync"; }
+      else { dot.textContent = "⚪"; text.textContent = label || "Local"; }
+    }
 
-      // Exponemos el guardado/borrado en la nube
-      window.cloudSaveEntry = async entry => {
-        if (!currentUser) return;
-        const ref = doc(db, "artifacts", appId, "users", currentUser.uid, "entries", entry.id);
-        await setDoc(ref, entry);
-      };
+    function loadLocalEntries() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_KEY)) || []; }
+      catch { return []; }
+    }
 
-      window.cloudDeleteEntry = async id => {
-        if (!currentUser) return;
-        const ref = doc(db, "artifacts", appId, "users", currentUser.uid, "entries", id);
-        await deleteDoc(ref);
-      };
+    function saveLocalEntries(list) {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
+    }
 
-      // Sobrescribe saveEntries y deleteEntry locales cuando el usuario está autenticado
-      const origSaveEntries = window.saveEntries;
-      window.saveEntries = function(entries) {
-        localStorage.setItem("bitacora_serene_entries_v3", JSON.stringify(entries));
-        if (currentUser && Array.isArray(entries)) {
-          entries.forEach(e => window.cloudSaveEntry(e).catch(() => {}));
-        }
-      };
+    function getAllEntries() {
+      return currentUser ? entriesCache : loadLocalEntries();
+    }
 
-      const origDeleteEntry = window.deleteEntry;
-      window.deleteEntry = function(id) {
-        origDeleteEntry(id);
-        if (currentUser) window.cloudDeleteEntry(id).catch(() => {});
-      };
+    function showToast(msg, color = "#BEF24B") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "px-4 py-2 text-xs font-bold uppercase border-2 border-black text-black shadow-[3px_3px_0_#000]";
+      el.style.backgroundColor = color;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
 
+    // Autenticación y sincronización en tiempo real
+    if (auth) {
       onAuthStateChanged(auth, user => {
         currentUser = user;
-        if (unsubscribeEntries) {
-          unsubscribeEntries();
-          unsubscribeEntries = null;
-        }
+        const outView = document.getElementById("authLoggedOutView");
+        const inView = document.getElementById("authLoggedInView");
+
+        if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
 
         if (user) {
-          cloudStatusIcon.textContent = "🟢";
-          cloudStatusLabel.textContent = "Sincronizado";
-          authLoggedOutView.classList.add("hidden");
-          authLoggedInView.classList.remove("hidden");
-          document.getElementById("authUserEmail").textContent = user.email || "Usuario conectado";
+          outView.classList.add("hidden");
+          inView.classList.remove("hidden");
+          document.getElementById("authUserEmail").textContent = user.email;
           document.getElementById("authUserId").textContent = user.uid;
+          updateCloudBadge("syncing", "Sync");
 
-          const colRef = collection(db, "artifacts", appId, "users", user.uid, "entries");
-          unsubscribeEntries = onSnapshot(
-            colRef,
-            snapshot => {
-              cloudEntries = snapshot.docs.map(d => d.data());
-              localStorage.setItem("bitacora_serene_entries_v3", JSON.stringify(cloudEntries));
-              if (typeof window.renderHistory === "function") window.renderHistory();
-            },
-            err => {
-              console.error("Error sincronizando Firestore:", err);
-              showToast("Sin conexión o error de permisos. Guardando localmente.", "error");
-            }
-          );
+          const colRef = collection(db, "artifacts", APP_ID, "users", user.uid, "entries");
+          unsubscribeSnapshot = onSnapshot(colRef, snap => {
+            entriesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            updateCloudBadge("online", "Sincronizado");
+            renderHistory();
+          }, err => {
+            console.error("Error leyendo Firestore:", err);
+            updateCloudBadge("local", "Error sync");
+          });
         } else {
-          cloudStatusIcon.textContent = "☁️";
-          cloudStatusLabel.textContent = "Nube";
-          authLoggedOutView.classList.remove("hidden");
-          authLoggedInView.classList.add("hidden");
+          outView.classList.remove("hidden");
+          inView.classList.add("hidden");
+          entriesCache = [];
+          updateCloudBadge("local", "Local");
+          renderHistory();
         }
-      });
-
-      document.getElementById("loginEmailBtn").addEventListener("click", async () => {
-        const email = document.getElementById("authEmail").value.trim();
-        const pass = document.getElementById("authPassword").value;
-        try {
-          await signInWithEmailAndPassword(auth, email, pass);
-          authModal.classList.add("hidden");
-          showToast("Sesión iniciada. Sincronizando diario...", "success");
-        } catch (err) {
-          showToast("No se pudo iniciar sesión: " + err.message, "error");
-        }
-      });
-
-      document.getElementById("registerEmailBtn").addEventListener("click", async () => {
-        const email = document.getElementById("authEmail").value.trim();
-        const pass = document.getElementById("authPassword").value;
-        try {
-          await createUserWithEmailAndPassword(auth, email, pass);
-          authModal.classList.add("hidden");
-          showToast("Cuenta creada y conectada a la nube.", "success");
-        } catch (err) {
-          showToast("Error al crear cuenta: " + err.message, "error");
-        }
-      });
-
-      document.getElementById("logoutBtn").addEventListener("click", async () => {
-        await signOut(auth);
-        authModal.classList.add("hidden");
-        showToast("Sesión cerrada.");
       });
     }
+
+    document.getElementById("openCloudModalBtn").addEventListener("click", () => {
+      document.getElementById("cloudModal").classList.remove("hidden");
+    });
+    document.getElementById("closeCloudModalBtn").addEventListener("click", () => {
+      document.getElementById("cloudModal").classList.add("hidden");
+    });
+
+    document.getElementById("authLoginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      if (!email || !pass) return showToast("Completa correo y contraseña", "#FF88A9");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showToast("Sesión iniciada");
+        document.getElementById("cloudModal").classList.add("hidden");
+      } catch (e) {
+        showToast("Error: " + e.message, "#FF88A9");
+      }
+    });
+
+    document.getElementById("authSignupBtn").addEventListener("click", async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPassword").value;
+      if (!email || pass.length < 6) return showToast("Contraseña mínima de 6 caracteres", "#FF88A9");
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        showToast("Cuenta creada y conectada");
+        document.getElementById("cloudModal").classList.add("hidden");
+      } catch (e) {
+        showToast("Error: " + e.message, "#FF88A9");
+      }
+    });
+
+    document.getElementById("authLogoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Sesión cerrada", "#FF88A9");
+    });
+
+    // =========================================================
+    // 2. SONIDOS (MÁQUINA DE ESCRIBIR CLÁSICA + CLIC DE BOTÓN)
+    // =========================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playButtonClickSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      } catch {}
+    }
+
+    function playTypewriterSound(type = "key") {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        if (type === "enter") {
+          const bell = ctx.createOscillator();
+          const bellGain = ctx.createGain();
+          bell.type = "sine";
+          bell.frequency.setValueAtTime(2200, now);
+          bellGain.gain.setValueAtTime(0.11, now);
+          bellGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          bell.connect(bellGain);
+          bellGain.connect(ctx.destination);
+          bell.start(now);
+          bell.stop(now + 0.36);
+          return;
+        }
+
+        const bufferSize = ctx.sampleRate * 0.03;
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(type === "space" ? 450 : 1200 + Math.random() * 400, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(type === "space" ? 0.14 : 0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start(now);
+      } catch {}
+    }
+
+    document.getElementById("toggleSoundBtn").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("toggleSoundBtn").innerHTML = `${soundEnabled ? "🔊" : "🔇"} <span class="hidden sm:inline">${soundEnabled ? "Sonido" : "Silencio"}</span>`;
+    });
+
+    document.addEventListener("click", e => {
+      if (e.target.closest("button")) playButtonClickSound();
+    });
+
+    // =========================================================
+    // 3. MODO OSCURO
+    // =========================================================
+    const THEME_KEY = "diario_exe_theme";
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark-mode", dark);
+      document.getElementById("toggleThemeBtn").innerHTML = `${dark ? "☀️" : "🌙"} <span class="hidden sm:inline">${dark ? "Claro" : "Oscuro"}</span>`;
+      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+
+    document.getElementById("toggleThemeBtn").addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("dark-mode"));
+    });
+
+    // =========================================================
+    // 4. CATEGORÍAS
+    // =========================================================
+    const CATEGORIES = [
+      { id: "pensamiento", label: "Pensamiento", color: "#BEF24B" },
+      { id: "recuerdo", label: "Recuerdo", color: "#FADBA6" },
+      { id: "idea", label: "Idea", color: "#FCF6A8" },
+      { id: "recordatorio", label: "Recordatorio", color: "#FF88A9" },
+      { id: "emocion", label: "Emoción", color: "#EFE0F7" },
+      { id: "sueno", label: "Sueño", color: "#D3F7E1" },
+      { id: "gratitud", label: "Gratitud", color: "#C5F6FA" },
+      { id: "meta", label: "Meta", color: "#E0E1E0" },
+      { id: "logro", label: "Logro", color: "#FFD43B" },
+      { id: "trabajo", label: "Trabajo / Estudio", color: "#D0EBFF" },
+      { id: "salud", label: "Salud / Bienestar", color: "#B2F2BB" },
+      { id: "relaciones", label: "Relaciones", color: "#FCC2D7" },
+      { id: "inspiracion", label: "Inspiración", color: "#E5DBFF" }
+    ];
+
+    let selectedCategory = "pensamiento";
+    let activeHistoryCategory = "todas";
+    let editingEntryId = null;
+
+    function getCategoryMeta(id) {
+      return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+    }
+
+    function renderCategoryGrid() {
+      const grid = document.getElementById("categoryGrid");
+      grid.innerHTML = "";
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = selectedCategory === cat.id;
+        btn.className = `neo-btn px-2.5 py-1 text-[11px] uppercase ${active ? "ring-2 ring-offset-1 ring-[var(--border)]" : "opacity-75"}`;
+        btn.style.backgroundColor = active ? cat.color : "var(--surface)";
+        btn.style.color = active ? "#000000" : "var(--ink)";
+        btn.textContent = cat.label;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat.id;
+          renderCategoryGrid();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderHistoryCategoryFilters() {
+      const wrap = document.getElementById("historyCategoryFilters");
+      wrap.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = `neo-btn px-2 py-0.5 text-[10px] uppercase ${activeHistoryCategory === "todas" ? "neo-btn-lime" : ""}`;
+      allBtn.textContent = "Todas";
+      allBtn.addEventListener("click", () => { activeHistoryCategory = "todas"; renderHistory(); renderHistoryCategoryFilters(); });
+      wrap.appendChild(allBtn);
+
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = activeHistoryCategory === cat.id;
+        btn.className = `neo-btn px-2 py-0.5 text-[10px] uppercase ${active ? "" : "opacity-75"}`;
+        if (active) { btn.style.backgroundColor = cat.color; btn.style.color = "#000000"; }
+        btn.textContent = cat.label;
+        btn.addEventListener("click", () => { activeHistoryCategory = cat.id; renderHistory(); renderHistoryCategoryFilters(); });
+        wrap.appendChild(btn);
+      });
+    }
+
+    // =========================================================
+    // 5. RUEDA DE EMOCIONES (3 NIVELES)
+    // =========================================================
+    const WHEEL_DATA = [
+      {
+        name: "IRA", color: "#F9BABA", midColor: "#F9CACA", outerColor: "#FAD6D6",
+        children: [
+          { name: "HERIDO", outer: ["APENADO", "DEVASTADO"] },
+          { name: "AMENAZADO", outer: ["ATACADO", "CELOSO"] },
+          { name: "ODIO", outer: ["RESENTIDO", "ULTRAJADO"] },
+          { name: "ENFADADO", outer: ["FURIOSO", "RABIOSO"] },
+          { name: "AGRESIVO", outer: ["PROVOCADOR", "HOSTIL"] },
+          { name: "FRUSTRADO", outer: ["ENFURECIDO", "IRRITADO"] },
+          { name: "DISTANTE", outer: ["INTROVERTIDO", "DESCONFIADO"] },
+          { name: "CRÍTICO", outer: ["ESCÉPTICO", "SARCÁSTICO"] }
+        ]
+      },
+      {
+        name: "ASCO", color: "#D3F7E1", midColor: "#DCF8E7", outerColor: "#E4FAEC",
+        children: [
+          { name: "DISCONFORME", outer: ["MORALISTA", "REACIO"] },
+          { name: "DECEPCIONADO", outer: ["REPUGNANTE", "REVOLTOSO"] },
+          { name: "HORRIBLE", outer: ["ASCO", "ODIOSO"] },
+          { name: "ABSTINENCIA", outer: ["AVERSIÓN", "VACILANTE"] }
+        ]
+      },
+      {
+        name: "TRISTEZA", color: "#EFE0F7", midColor: "#F2E6F9", outerColor: "#F6ECFB",
+        children: [
+          { name: "CULPABLE", outer: ["ARREPENTIDO", "AVERGONZADO"] },
+          { name: "ABANDONADO", outer: ["IGNORADO", "VICTIMIZADO"] },
+          { name: "DESESPERADO", outer: ["DESVALIDO", "VULNERABLE"] },
+          { name: "DEPRIMIDO", outer: ["MELANCÓLICO", "VACÍO"] },
+          { name: "SOLO", outer: ["DESAMPARADO", "AISLADO"] },
+          { name: "ABURRIDO", outer: ["APÁTICO", "INDIFERENTE"] }
+        ]
+      },
+      {
+        name: "FELICIDAD", color: "#FADBA6", midColor: "#FCE2B6", outerColor: "#FDE8C4",
+        children: [
+          { name: "OPTIMISTA", outer: ["INSPIRADO", "ABIERTO"] },
+          { name: "ÍNTIMO", outer: ["BROMISTA", "SENSIBLE"] },
+          { name: "PACÍFICO", outer: ["ESPERANZADO", "CARIÑOSO"] },
+          { name: "PODEROSO", outer: ["PROVOCATIVO", "VALIENTE"] },
+          { name: "ACEPTADO", outer: ["SATISFECHO", "RESPETADO"] },
+          { name: "ORGULLOSO", outer: ["SEGURO", "IMPORTANTE"] },
+          { name: "INTERESADO", outer: ["CURIOSO", "ENTRETENIDO"] },
+          { name: "ALEGRE", outer: ["EUFÓRICO", "LIBERADO"] }
+        ]
+      },
+      {
+        name: "SORPRESA", color: "#FCF6A8", midColor: "#FDF8BC", outerColor: "#FEFACB",
+        children: [
+          { name: "ENTUSIASMADO", outer: ["ENÉRGICO", "ENTUSIASTA"] },
+          { name: "ASOMBRADO", outer: ["IMPRESIONADO", "ESTUPEFACTO"] },
+          { name: "CONFUNDIDO", outer: ["PERPLEJO", "DESILUSIONADO"] },
+          { name: "SORPRENDIDO", outer: ["ABATIDO", "CONMOCIONADO"] }
+        ]
+      },
+      {
+        name: "MIEDO", color: "#E0E1E0", midColor: "#E8E9E8", outerColor: "#EFF0EF",
+        children: [
+          { name: "ASUSTADO", outer: ["ATERRADO", "ESPANTADO"] },
+          { name: "ANSIOSO", outer: ["AGOBIADO", "PREOCUPADO"] },
+          { name: "INSEGURO", outer: ["INSUFICIENTE", "INFERIOR"] },
+          { name: "SUMISO", outer: ["INÚTIL", "INSIGNIFICANTE"] },
+          { name: "RECHAZADO", outer: ["MARGINADO", "ALIENADO"] },
+          { name: "HUMILLADO", outer: ["IRRESPETADO", "RIDICULIZADO"] }
+        ]
+      }
+    ];
+
+    const selectedEmotions = new Map();
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    function polarToCartesian(r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+    }
+
+    function wedgePath(rIn, rOut, startAngle, endAngle) {
+      const p1 = polarToCartesian(rOut, startAngle);
+      const p2 = polarToCartesian(rOut, endAngle);
+      const p3 = polarToCartesian(rIn, endAngle);
+      const p4 = polarToCartesian(rIn, startAngle);
+      const largeArc = (endAngle - startAngle) > 180 ? 1 : 0;
+      return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOut} ${rOut} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rIn} ${rIn} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+    }
+
+    function addTextToWedge(svg, label, rMid, startAngle, endAngle, fontSize) {
+      const midAngle = (startAngle + endAngle) / 2;
+      const pos = polarToCartesian(rMid, midAngle);
+      const text = document.createElementNS(svgNS, "text");
+      text.setAttribute("x", pos.x.toFixed(2));
+      text.setAttribute("y", pos.y.toFixed(2));
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "central");
+      text.setAttribute("font-size", fontSize);
+      let rotation = midAngle - 90;
+      if (midAngle > 180) rotation += 180;
+      text.setAttribute("transform", `rotate(${rotation.toFixed(2)} ${pos.x.toFixed(2)} ${pos.y.toFixed(2)})`);
+      text.textContent = label;
+      svg.appendChild(text);
+    }
+
+    function buildEmotionWheel() {
+      const svg = document.getElementById("emotionWheelSvg");
+      svg.innerHTML = "";
+      const totalOuter = WHEEL_DATA.reduce((sum, b) => sum + b.children.reduce((s, c) => s + c.outer.length, 0), 0);
+      const degPerOuter = 360 / totalOuter;
+      let currentAngle = 0;
+
+      WHEEL_DATA.forEach(base => {
+        const baseCount = base.children.reduce((s, c) => s + c.outer.length, 0);
+        const baseEnd = currentAngle + baseCount * degPerOuter;
+
+        const p1 = document.createElementNS(svgNS, "path");
+        p1.setAttribute("d", wedgePath(0, 108, currentAngle, baseEnd));
+        p1.setAttribute("fill", base.color);
+        p1.setAttribute("stroke", "#000");
+        p1.setAttribute("stroke-width", "1.4");
+        p1.dataset.key = base.name;
+        p1.addEventListener("click", () => toggleEmotion(base.name, base.color));
+        svg.appendChild(p1);
+        addTextToWedge(svg, base.name, 68, currentAngle, baseEnd, "12");
+
+        let midStart = currentAngle;
+        base.children.forEach(mid => {
+          const midEnd = midStart + mid.outer.length * degPerOuter;
+          const p2 = document.createElementNS(svgNS, "path");
+          p2.setAttribute("d", wedgePath(108, 224, midStart, midEnd));
+          p2.setAttribute("fill", base.midColor);
+          p2.setAttribute("stroke", "#000");
+          p2.setAttribute("stroke-width", "1");
+          p2.dataset.key = mid.name;
+          p2.addEventListener("click", () => toggleEmotion(mid.name, base.midColor));
+          svg.appendChild(p2);
+          addTextToWedge(svg, mid.name, 166, midStart, midEnd, "9");
+
+          let outerStart = midStart;
+          mid.outer.forEach(outName => {
+            const outerEnd = outerStart + degPerOuter;
+            const p3 = document.createElementNS(svgNS, "path");
+            p3.setAttribute("d", wedgePath(224, 344, outerStart, outerEnd));
+            p3.setAttribute("fill", base.outerColor);
+            p3.setAttribute("stroke", "#000");
+            p3.setAttribute("stroke-width", "0.9");
+            p3.dataset.key = outName;
+            p3.addEventListener("click", () => toggleEmotion(outName, base.outerColor));
+            svg.appendChild(p3);
+            addTextToWedge(svg, outName, 284, outerStart, outerEnd, "8");
+            outerStart = outerEnd;
+          });
+          midStart = midEnd;
+        });
+        currentAngle = baseEnd;
+      });
+    }
+
+    function toggleEmotion(label, color) {
+      playButtonClickSound();
+      if (selectedEmotions.has(label)) selectedEmotions.delete(label);
+      else selectedEmotions.set(label, { label, color });
+      renderSelectedEmotions();
+    }
+
+    function renderSelectedEmotions() {
+      const list = document.getElementById("selectedEmotionsList");
+      document.getElementById("selectedCount").textContent = selectedEmotions.size;
+      document.querySelectorAll("#emotionWheelSvg path").forEach(p => {
+        p.classList.toggle("selected-slice", selectedEmotions.has(p.dataset.key));
+      });
+      if (!selectedEmotions.size) {
+        list.innerHTML = `<span class="text-xs italic text-[var(--muted)]">Ninguna seleccionada.</span>`;
+        return;
+      }
+      list.innerHTML = "";
+      selectedEmotions.forEach(em => {
+        const chip = document.createElement("span");
+        chip.className = "inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold border-2 border-black text-black";
+        chip.style.backgroundColor = em.color || "#BEF24B";
+        chip.innerHTML = `${em.label} <button type="button" class="font-black">×</button>`;
+        chip.querySelector("button").addEventListener("click", () => {
+          selectedEmotions.delete(em.label);
+          renderSelectedEmotions();
+        });
+        list.appendChild(chip);
+      });
+    }
+
+    document.getElementById("addCustomEmotionBtn").addEventListener("click", () => {
+      const input = document.getElementById("customEmotionInput");
+      const val = input.value.trim().toUpperCase();
+      if (!val) return;
+      selectedEmotions.set(val, { label: val, color: "#BEF24B" });
+      input.value = "";
+      renderSelectedEmotions();
+    });
+
+    document.getElementById("clearEmotionsBtn").addEventListener("click", () => {
+      selectedEmotions.clear();
+      renderSelectedEmotions();
+    });
+
+    // =========================================================
+    // 6. WIZARD (PASOS) Y FECHA/HORA AUTOMÁTICAS
+    // =========================================================
+    function setNowDefaults() {
+      const now = new Date();
+      document.getElementById("entryDate").value = now.toISOString().split("T")[0];
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("entryTime").value = `${hh}:${mm}`;
+    }
+
+    document.getElementById("setNowBtn").addEventListener("click", setNowDefaults);
+
+    document.getElementById("energySlider").addEventListener("input", e => {
+      document.getElementById("energyValueBadge").textContent = `${e.target.value} / 10`;
+    });
+
+    function goToStep(step) {
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`step-${n}`).classList.toggle("hidden", n !== step);
+      });
+      document.querySelectorAll(".step-pill").forEach(btn => {
+        btn.classList.toggle("neo-btn-lime", Number(btn.dataset.step) === step);
+      });
+      if (step === 3 && !document.getElementById("handModePanel").classList.contains("hidden")) {
+        setTimeout(resizeCanvas, 50);
+      }
+    }
+
+    document.querySelectorAll(".step-pill").forEach(btn => {
+      btn.addEventListener("click", () => goToStep(Number(btn.dataset.step)));
+    });
+    document.querySelectorAll("[data-goto]").forEach(btn => {
+      btn.addEventListener("click", () => goToStep(Number(btn.dataset.goto)));
+    });
+
+    // Modo texto vs Mano alzada
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        document.getElementById("textModePanel").classList.toggle("hidden", mode !== "text");
+        document.getElementById("handModePanel").classList.toggle("hidden", mode !== "hand");
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("neo-btn-purple", b.dataset.mode === mode));
+        if (mode === "hand") setTimeout(resizeCanvas, 40);
+      });
+    });
+
+    // Pantalla completa modo texto
+    document.getElementById("toggleTextFullscreenBtn").addEventListener("click", e => {
+      const panel = document.getElementById("textModePanel");
+      const active = panel.classList.toggle("fullscreen-panel");
+      e.target.textContent = active ? "✕ Salir pantalla completa" : "⛶ Pantalla completa";
+    });
+
+    // =========================================================
+    // 7. LIENZO HUAWEI M-PENCIL (RECHAZO DE PALMA + RENGLONES)
+    // =========================================================
+    const canvas = document.getElementById("handCanvas");
+    const ctx = canvas.getContext("2d");
+    let strokes = [];
+    let currentStroke = null;
+    let penColor = "#000000";
+    let isEraser = false;
+    let penOnly = true;
+    let canvasHeight = 320;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.height = `${canvasHeight}px`;
+      canvas.width = rect.width * dpr;
+      canvas.height = canvasHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawCanvas();
+    }
+
+    function redrawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      strokes.forEach(s => {
+        if (s.points.length < 2) return;
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.globalCompositeOperation = s.eraser ? "destination-out" : "source-over";
+        ctx.strokeStyle = s.color;
+        ctx.beginPath();
+        ctx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length - 1; i++) {
+          const xc = (s.points[i].x + s.points[i + 1].x) / 2;
+          const yc = (s.points[i].y + s.points[i + 1].y) / 2;
+          ctx.lineWidth = s.eraser ? 20 : Math.max(1.4, (s.points[i].p || 0.5) * 4.5);
+          ctx.quadraticCurveTo(s.points[i].x, s.points[i].y, xc, yc);
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      if (penOnly && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      const rect = canvas.getBoundingClientRect();
+      currentStroke = {
+        color: penColor,
+        eraser: isEraser,
+        points: [{ x: e.clientX - rect.left, y: e.clientY - rect.top, p: e.pressure || 0.5 }]
+      };
+      strokes.push(currentStroke);
+    });
+
+    canvas.addEventListener("pointermove", e => {
+      if (!currentStroke) return;
+      if (penOnly && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      currentStroke.points.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, p: e.pressure || 0.5 });
+      redrawCanvas();
+    });
+
+    canvas.addEventListener("pointerup", () => { currentStroke = null; });
+    canvas.addEventListener("pointercancel", () => { currentStroke = null; });
+
+    document.querySelectorAll(".pen-color").forEach(btn => {
+      btn.addEventListener("click", () => { isEraser = false; penColor = btn.dataset.color; });
+    });
+    document.getElementById("eraserBtn").addEventListener("click", e => {
+      isEraser = !isEraser;
+      e.target.classList.toggle("neo-btn-pink", isEraser);
+    });
+    document.getElementById("penOnlyBtn").addEventListener("click", e => {
+      penOnly = !penOnly;
+      e.target.textContent = penOnly ? "Solo lápiz: SÍ" : "Solo lápiz: NO";
+      e.target.classList.toggle("neo-btn-lime", penOnly);
+    });
+    document.getElementById("addLinesBtn").addEventListener("click", () => {
+      canvasHeight += 160;
+      resizeCanvas();
+    });
+    document.getElementById("undoStrokeBtn").addEventListener("click", () => { strokes.pop(); redrawCanvas(); });
+    document.getElementById("clearCanvasBtn").addEventListener("click", () => { strokes = []; redrawCanvas(); });
+    document.getElementById("toggleCanvasFullscreenBtn").addEventListener("click", e => {
+      const panel = document.getElementById("handModePanel");
+      const active = panel.classList.toggle("fullscreen-panel");
+      e.target.textContent = active ? "✕ Salir" : "⛶ Pantalla completa";
+      setTimeout(resizeCanvas, 50);
+    });
+
+    // =========================================================
+    // 8. CENSURA PARCIAL (ÚLTIMAS 2 PALABRAS VISIBLES)
+    // =========================================================
+    let isCensored = false;
+    const entryTextEl = document.getElementById("entryText");
+    const entryPreviewEl = document.getElementById("entryTextCensoredPreview");
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function formatCensoredText(text) {
+      if (!text || !text.trim()) return `<span class="italic text-[var(--muted)]">Modo censura activo...</span>`;
+      const match = text.match(/^([\s\S]*?)(\S+(?:\s+\S+){0,1}\s*)$/);
+      if (!match) return escapeHtml(text);
+      const hiddenPart = escapeHtml(match[1]);
+      const visiblePart = escapeHtml(match[2]);
+      return hiddenPart ? `<span class="censored-text">${hiddenPart}</span><span>${visiblePart}</span>` : `<span>${visiblePart}</span>`;
+    }
+
+    function updateCensoredPreview() {
+      if (!isCensored) {
+        entryPreviewEl.classList.add("hidden");
+        entryTextEl.classList.remove("textarea-masked");
+        return;
+      }
+      entryPreviewEl.innerHTML = formatCensoredText(entryTextEl.value);
+      entryPreviewEl.classList.remove("hidden");
+      entryTextEl.classList.add("textarea-masked");
+      entryPreviewEl.scrollTop = entryTextEl.scrollTop;
+    }
+
+    entryTextEl.addEventListener("keydown", e => {
+      if (e.key === "Enter") playTypewriterSound("enter");
+      else if (e.key === " ") playTypewriterSound("space");
+      else if (e.key.length === 1 || e.key === "Backspace") playTypewriterSound("key");
+    });
+    entryTextEl.addEventListener("input", updateCensoredPreview);
+    entryTextEl.addEventListener("scroll", () => { entryPreviewEl.scrollTop = entryTextEl.scrollTop; });
+
+    document.getElementById("togglePrivacyBtn").addEventListener("click", () => {
+      isCensored = !isCensored;
+      document.getElementById("privacyIcon").textContent = isCensored ? "🔒" : "👁️";
+      document.getElementById("privacyLabel").textContent = isCensored ? "Mostrar" : "Censurar";
+      updateCensoredPreview();
+      document.querySelectorAll(".privacy-target").forEach(el => el.classList.toggle("censored-text", isCensored));
+    });
+
+    // =========================================================
+    // 9. GUARDAR, EDITAR Y ELIMINAR NOTAS
+    // =========================================================
+    function resetForm() {
+      editingEntryId = null;
+      document.getElementById("editingBanner").classList.add("hidden");
+      document.getElementById("saveEntryBtn").textContent = "Guardar en mi diario";
+      document.getElementById("entryText").value = "";
+      updateCensoredPreview();
+      selectedEmotions.clear();
+      renderSelectedEmotions();
+      strokes = [];
+      redrawCanvas();
+      selectedCategory = "pensamiento";
+      renderCategoryGrid();
+      setNowDefaults();
+      goToStep(1);
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+    document.getElementById("saveEntryBtn").addEventListener("click", async () => {
+      const date = document.getElementById("entryDate").value;
+      const time = document.getElementById("entryTime").value;
+      const energy = Number(document.getElementById("energySlider").value);
+      const text = document.getElementById("entryText").value.trim();
+      const emotions = Array.from(selectedEmotions.values());
+
+      if (!date || !time) return showToast("Falta fecha u hora", "#FF88A9");
+
+      const id = editingEntryId || Date.now().toString();
+      const entry = {
+        id,
+        date,
+        time,
+        energy,
+        category: selectedCategory,
+        emotions,
+        text,
+        strokes: strokes.length ? JSON.parse(JSON.stringify(strokes)) : []
+      };
+
+      if (currentUser && db) {
+        try {
+          await setDoc(doc(db, "artifacts", APP_ID, "users", currentUser.uid, "entries", id), entry);
+          showToast(editingEntryId ? "Nota actualizada en la nube" : "Guardado en la nube");
+        } catch (err) {
+          showToast("Error al guardar: " + err.message, "#FF88A9");
+          return;
+        }
+      } else {
+        const list = loadLocalEntries().filter(e => e.id !== id);
+        list.push(entry);
+        saveLocalEntries(list);
+        showToast(editingEntryId ? "Nota actualizada (local)" : "Guardado en modo local");
+      }
+
+      resetForm();
+      renderHistory();
+    });
+
+    window.editEntry = id => {
+      const e = getAllEntries().find(item => item.id === id);
+      if (!e) return;
+      editingEntryId = e.id;
+      document.getElementById("editingBanner").classList.remove("hidden");
+      document.getElementById("editingDateLabel").textContent = `${e.date} ${e.time}`;
+      document.getElementById("saveEntryBtn").textContent = "Guardar cambios";
+
+      document.getElementById("entryDate").value = e.date;
+      document.getElementById("entryTime").value = e.time;
+      document.getElementById("energySlider").value = e.energy || 6;
+      document.getElementById("energyValueBadge").textContent = `${e.energy || 6} / 10`;
+
+      selectedCategory = e.category || "pensamiento";
+      renderCategoryGrid();
+
+      selectedEmotions.clear();
+      (e.emotions || []).forEach(em => selectedEmotions.set(em.label, em));
+      renderSelectedEmotions();
+
+      document.getElementById("entryText").value = e.text || "";
+      updateCensoredPreview();
+      strokes = e.strokes ? JSON.parse(JSON.stringify(e.strokes)) : [];
+      redrawCanvas();
+
+      switchTab("write");
+      goToStep(1);
+    };
+
+    window.deleteEntry = async id => {
+      if (!confirm("¿Eliminar esta nota?")) return;
+      if (currentUser && db) {
+        await deleteDoc(doc(db, "artifacts", APP_ID, "users", currentUser.uid, "entries", id));
+        showToast("Nota eliminada de la nube", "#FF88A9");
+      } else {
+        saveLocalEntries(loadLocalEntries().filter(e => e.id !== id));
+        renderHistory();
+        showToast("Nota eliminada", "#FF88A9");
+      }
+    };
+
+    // =========================================================
+    // 10. HISTORIAL COMPACTO Y FILTROS
+    // =========================================================
+    const expandedIds = new Set();
+
+    function renderHistory() {
+      const container = document.getElementById("historyContainer");
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const dStart = document.getElementById("filterDateStart").value;
+      const dEnd = document.getElementById("filterDateEnd").value;
+
+      let entries = getAllEntries().slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+
+      if (activeHistoryCategory !== "todas") entries = entries.filter(e => e.category === activeHistoryCategory);
+      if (dStart) entries = entries.filter(e => e.date >= dStart);
+      if (dEnd) entries = entries.filter(e => e.date <= dEnd);
+      if (q) {
+        entries = entries.filter(e => {
+          const emStr = (e.emotions || []).map(x => x.label).join(" ");
+          const catStr = getCategoryMeta(e.category).label;
+          return `${e.text || ""} ${emStr} ${catStr}`.toLowerCase().includes(q);
+        });
+      }
+
+      if (!entries.length) {
+        container.innerHTML = `<div class="neo-card p-8 text-center text-xs text-[var(--muted)]">No hay notas que coincidan con tus filtros.</div>`;
+        return;
+      }
+
+      const grouped = entries.reduce((acc, item) => {
+        (acc[item.date] = acc[item.date] || []).push(item);
+        return acc;
+      }, {});
+
+      container.innerHTML = Object.keys(grouped).map(date => `
+        <div class="space-y-2">
+          <h3 class="font-display text-base uppercase border-b-2 border-[var(--border)] pb-1">${date}</h3>
+          ${grouped[date].map(e => {
+            const cat = getCategoryMeta(e.category);
+            const isOpen = expandedIds.has(e.id);
+            const preview = e.text ? e.text.slice(0, 75) + (e.text.length > 75 ? "..." : "") : "(Sin texto)";
+            return `
+              <article class="neo-card p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="font-bold">${e.time}</span>
+                    <span class="px-1.5 py-0.5 border border-black text-black font-bold" style="background:${cat.color}">${cat.label}</span>
+                    <span class="px-1.5 py-0.5 border border-black bg-[var(--lime)] text-black font-bold">⚡ ${e.energy}/10</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[10px]">
+                    <button onclick="toggleExpand('${e.id}')" class="neo-btn px-2 py-0.5 uppercase">${isOpen ? "Contraer" : "Expandir"}</button>
+                    <button onclick="editEntry('${e.id}')" class="neo-btn neo-btn-purple px-2 py-0.5 uppercase">Editar</button>
+                    <button onclick="deleteEntry('${e.id}')" class="neo-btn neo-btn-pink px-2 py-0.5 uppercase">Borrar</button>
+                  </div>
+                </div>
+                ${isOpen ? `
+                  <div class="pt-2 border-t-2 border-[var(--border)] space-y-2">
+                    ${(e.emotions || []).length ? `<div class="flex flex-wrap gap-1">${e.emotions.map(em => `<span class="px-2 py-0.5 text-[10px] font-bold border border-black text-black" style="background:${em.color || '#BEF24B'}">${em.label}</span>`).join("")}</div>` : ""}
+                    ${e.text ? `<p class="text-xs leading-relaxed whitespace-pre-wrap privacy-target ${isCensored ? 'censored-text' : ''}">${escapeHtml(e.text)}</p>` : ""}
+                    ${(e.strokes || []).length ? `<p class="text-[10px] italic text-[var(--muted)]">Incluye nota manuscrita (${e.strokes.length} trazos).</p>` : ""}
+                  </div>
+                ` : `<p class="text-xs truncate text-[var(--muted)] privacy-target ${isCensored ? 'censored-text' : ''}">${escapeHtml(preview)}</p>`}
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+    }
+
+    window.toggleExpand = id => {
+      if (expandedIds.has(id)) expandedIds.delete(id);
+      else expandedIds.add(id);
+      renderHistory();
+    };
+
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      getAllEntries().forEach(e => expandedIds.add(e.id));
+      renderHistory();
+    });
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      expandedIds.clear();
+      renderHistory();
+    });
+    document.getElementById("filterSearch").addEventListener("input", renderHistory);
+    document.getElementById("filterDateStart").addEventListener("change", renderHistory);
+    document.getElementById("filterDateEnd").addEventListener("change", renderHistory);
+    document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      document.getElementById("filterSearch").value = "";
+      document.getElementById("filterDateStart").value = "";
+      document.getElementById("filterDateEnd").value = "";
+      activeHistoryCategory = "todas";
+      renderHistoryCategoryFilters();
+      renderHistory();
+    });
+
+    // =========================================================
+    // 11. PESTAÑAS
+    // =========================================================
+    function switchTab(target) {
+      document.querySelectorAll("main > section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(`tab-${target}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("neo-btn-lime", b.dataset.tab === target);
+      });
+      if (target === "history") { renderHistoryCategoryFilters(); renderHistory(); }
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // =========================================================
+    // 12. EDITOR Y EXPORTADOR PDF
+    // =========================================================
+    document.getElementById("buildPdfPreviewBtn").addEventListener("click", () => {
+      const start = document.getElementById("pdfStart").value;
+      const end = document.getElementById("pdfEnd").value;
+      let entries = getAllEntries().slice().sort((a, b) => (a.date + a.time).localeCompare(a.date + b.time));
+      if (start) entries = entries.filter(e => e.date >= start);
+      if (end) entries = entries.filter(e => e.date <= end);
+
+      const sheet = document.getElementById("pdfDocumentSheet");
+      const grouped = entries.reduce((acc, item) => {
+        (acc[item.date] = acc[item.date] || []).push(item);
+        return acc;
+      }, {});
+
+      let html = `
+        <div class="border-b-4 border-black pb-3 mb-6">
+          <h1 class="font-display text-3xl uppercase">DIARIO.EXE</h1>
+          <p class="text-xs text-neutral-600 mt-1">Exportación editable: ${start || "Inicio"} — ${end || "Actual"}</p>
+        </div>
+      `;
+
+      if (!entries.length) {
+        html += `<p class="text-sm italic text-neutral-500">No hay registros en este rango.</p>`;
+      } else {
+        Object.keys(grouped).forEach(date => {
+          html += `<h2 class="font-display text-xl uppercase mt-6 mb-3 border-b-2 border-black pb-1">${date}</h2>`;
+          grouped[date].forEach(e => {
+            const cat = getCategoryMeta(e.category).label;
+            const ems = (e.emotions || []).map(x => x.label).join(" · ");
+            html += `
+              <div class="mb-5">
+                <p class="text-xs font-bold mb-1">${e.time} | ${cat} | Energía ${e.energy}/10 ${ems ? `| ${ems}` : ""}</p>
+                <p class="text-sm leading-relaxed whitespace-pre-wrap">${e.text ? escapeHtml(e.text) : "<i>(Sin texto)</i>"}</p>
+              </div>
+            `;
+          });
+        });
+      }
+      sheet.innerHTML = html;
+    });
+
+    document.getElementById("pdfImageInput").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = document.createElement("img");
+        img.src = ev.target.result;
+        img.className = "max-w-[70%] h-auto my-4 border-2 border-black";
+        document.getElementById("pdfDocumentSheet").appendChild(img);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("downloadPdfBtn").addEventListener("click", () => {
+      const el = document.getElementById("pdfDocumentSheet");
+      html2pdf().set({
+        margin: 12,
+        filename: `diario-exe-${new Date().toISOString().split("T")[0]}.pdf`,
+        image: { type: "jpeg", quality: 0.96 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      }).from(el).save();
+    });
+
+    // =========================================================
+    // 13. INICIALIZACIÓN
+    // =========================================================
+    window.addEventListener("resize", resizeCanvas);
+    setNowDefaults();
+    renderCategoryGrid();
+    renderHistoryCategoryFilters();
+    buildEmotionWheel();
+    goToStep(1);
+    renderHistory();
   </script>
 </body>
 </html>
