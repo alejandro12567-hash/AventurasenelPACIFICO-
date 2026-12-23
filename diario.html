@@ -117,9 +117,7 @@
       cursor: pointer;
       transition: background-color 0.08s ease, opacity 0.08s ease;
     }
-    .neo-group button:disabled {
-      cursor: not-allowed;
-    }
+    .neo-group button:disabled { cursor: not-allowed; }
 
     .neo-input {
       background-color: var(--surface);
@@ -130,6 +128,14 @@
     .neo-input:focus {
       outline: none;
       box-shadow: 3px 3px 0px var(--purple);
+    }
+
+    /* Botones de nivel de energía */
+    .energy-btn.active {
+      background-color: var(--lime);
+      color: #000000;
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--border);
     }
 
     /* Censura visual y alineación exacta entre textarea y capa borrosa */
@@ -150,9 +156,7 @@
       color: transparent !important;
       caret-color: var(--ink);
     }
-    .textarea-masked::placeholder {
-      color: transparent !important;
-    }
+    .textarea-masked::placeholder { color: transparent !important; }
 
     /* Rueda de emociones */
     #emotionWheelSvg path {
@@ -202,9 +206,7 @@
       flex-direction: column !important;
       overflow-y: auto !important;
     }
-    .fullscreen-panel textarea {
-      resize: none;
-    }
+    .fullscreen-panel textarea { resize: none; }
 
     /* Subrayado manual (sintaxis ==texto==) */
     mark.neo-highlight {
@@ -274,6 +276,44 @@
     </nav>
   </header>
 
+  <!-- VENTANA EMERGENTE: PENDIENTES AL ABRIR LA APP -->
+  <div id="todosStartupModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
+    <div class="neo-card w-full max-w-lg max-h-[85vh] flex flex-col p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-2">
+        <div class="min-w-0">
+          <h2 class="font-display text-lg uppercase">Tus Pendientes</h2>
+          <p class="neo-text-2xs text-[var(--muted)]" id="startupTodosSubtitle">Resumen para hoy</p>
+        </div>
+        <button id="closeStartupTodosBtn" type="button" class="neo-btn neo-btn-pink px-2.5 py-0.5 text-xs shrink-0" aria-label="Cerrar ventana de pendientes">X</button>
+      </div>
+
+      <div id="startupTodosList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+
+      <div class="flex flex-wrap justify-between gap-2 pt-2 border-t-2 border-[var(--border)]">
+        <button id="startupGoToTodosBtn" type="button" class="neo-btn neo-btn-purple px-3.5 py-1.5 text-xs uppercase">Abrir Pendientes</button>
+        <button id="startupDismissBtn" type="button" class="neo-btn neo-btn-lime px-4 py-1.5 text-xs uppercase">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GESTIONAR CATEGORÍAS -->
+  <div id="categoriesModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
+    <div class="neo-card w-full max-w-lg max-h-[88vh] flex flex-col p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-2">
+        <h2 class="font-display text-lg uppercase">Gestionar Categorías</h2>
+        <button id="closeCategoriesModalBtn" type="button" class="neo-btn neo-btn-pink px-2.5 py-0.5 text-xs shrink-0">X</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 p-3 border-2 border-[var(--border)] bg-[var(--surface-alt)]">
+        <input type="text" id="newCatNameInput" placeholder="Nueva categoría..." class="neo-input flex-1 min-w-[9rem] px-2.5 py-1.5 text-xs" />
+        <input type="color" id="newCatColorInput" value="#BEF24B" class="w-9 h-8 border-2 border-[var(--border)] bg-white cursor-pointer p-0.5" title="Color de etiqueta" />
+        <button id="addCategoryBtn" type="button" class="neo-btn neo-btn-lime px-3 py-1.5 text-xs uppercase shrink-0">+ Agregar</button>
+      </div>
+
+      <div id="categoriesManagerList" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    </div>
+  </div>
+
   <!-- MODAL DE CUENTA / NUBE (FIREBASE) -->
   <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
     <div class="neo-card w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
@@ -324,19 +364,19 @@
         <button id="cancelEditBtn" type="button" class="neo-btn bg-white text-black px-3 py-1 text-xs uppercase shrink-0">Cancelar edición</button>
       </div>
 
-      <!-- Indicador de pasos adaptable al tamaño de fuente -->
+      <!-- Indicador de pasos (1. Momento -> 2. Diario -> 3. Emociones) -->
       <div class="flex flex-wrap gap-2 sm:gap-3">
         <button type="button" data-step="1" class="step-pill neo-btn neo-btn-lime flex-1 min-w-[7.2rem] py-2 px-2 neo-text-xs sm:text-xs uppercase leading-tight text-center">1. Momento</button>
-        <button type="button" data-step="2" class="step-pill neo-btn flex-1 min-w-[7.2rem] py-2 px-2 neo-text-xs sm:text-xs uppercase leading-tight text-center">2. Emociones</button>
-        <button type="button" data-step="3" class="step-pill neo-btn flex-1 min-w-[7.2rem] py-2 px-2 neo-text-xs sm:text-xs uppercase leading-tight text-center">3. Diario</button>
+        <button type="button" data-step="2" class="step-pill neo-btn flex-1 min-w-[7.2rem] py-2 px-2 neo-text-xs sm:text-xs uppercase leading-tight text-center">2. Diario</button>
+        <button type="button" data-step="3" class="step-pill neo-btn flex-1 min-w-[7.2rem] py-2 px-2 neo-text-xs sm:text-xs uppercase leading-tight text-center">3. Emociones</button>
       </div>
 
-      <!-- PASO 1: FECHA, HORA Y ENERGÍA -->
+      <!-- PASO 1: FECHA, HORA Y ENERGÍA (OBLIGATORIA) -->
       <div id="step-1" class="neo-card p-4 sm:p-6 space-y-6">
         <div class="border-b-2 border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 1: Tu Momento</h2>
-            <p class="text-xs text-[var(--muted)] mt-1">La fecha y hora se completan en automático, pero puedes cambiarlas.</p>
+            <p class="text-xs text-[var(--muted)] mt-1">Fecha y hora se completan solas. El nivel de energía es obligatorio para pasar al diario.</p>
           </div>
           <button id="setNowBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1.5 text-xs uppercase shrink-0">↻ Hora actual</button>
         </div>
@@ -354,10 +394,10 @@
 
         <div class="p-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="energySlider" class="text-xs font-bold uppercase">Nivel de energía (1 al 10)</label>
-            <span id="energyValueBadge" class="px-2.5 py-0.5 border-2 border-[var(--border)] bg-[var(--lime)] text-black text-xs font-bold shrink-0">6 / 10</span>
+            <span class="text-xs font-bold uppercase">Nivel de energía (obligatorio, 1 al 10) *</span>
+            <span id="energyValueBadge" class="px-2.5 py-0.5 border-2 border-black bg-[var(--pink)] text-black text-xs font-bold shrink-0">Sin elegir</span>
           </div>
-          <input type="range" id="energySlider" min="1" max="10" value="6" class="w-full accent-[#7C4DFF] cursor-pointer" />
+          <div id="energyButtonsGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
           <div class="flex flex-wrap justify-between gap-2 neo-text-2xs text-[var(--muted)] uppercase">
             <span>Agotado (1)</span>
             <span>Normal (5)</span>
@@ -366,61 +406,37 @@
         </div>
 
         <div class="flex justify-end">
-          <button type="button" data-goto="2" class="neo-btn neo-btn-lime px-5 py-2.5 text-xs uppercase">Siguiente: Emociones →</button>
+          <button type="button" data-goto="2" class="neo-btn neo-btn-lime px-5 py-2.5 text-xs uppercase">Siguiente: Escribir →</button>
         </div>
       </div>
 
-      <!-- PASO 2: RUEDA DE EMOCIONES -->
+      <!-- PASO 2: TÍTULO, CATEGORÍA, CRONÓMETRO Y DIARIO -->
       <div id="step-2" class="hidden neo-card p-4 sm:p-6 space-y-5">
         <div class="border-b-2 border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
-            <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 2: Rueda de Emociones</h2>
-            <p class="text-xs text-[var(--muted)] mt-1">Toca uno o varios sectores (opcional). Puedes seguir sin marcar ninguna.</p>
+            <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 2: Tu Diario</h2>
+            <p class="text-xs text-[var(--muted)] mt-1">El cronómetro arranca solo al empezar a escribir o dibujar.</p>
           </div>
-          <button id="clearEmotionsBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1 text-xs uppercase shrink-0">Limpiar</button>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div class="lg:col-span-8 flex justify-center overflow-x-auto py-1 min-w-0">
-            <div class="w-full max-w-[520px] aspect-square">
-              <svg id="emotionWheelSvg" viewBox="-360 -360 720 720" class="w-full h-full select-none"></svg>
-            </div>
-          </div>
-
-          <div class="lg:col-span-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] p-4 space-y-4 min-w-0">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase">Seleccionadas</span>
-              <span id="selectedCount" class="px-2 py-0.5 border-2 border-[var(--border)] bg-[var(--lime)] text-black text-xs font-bold">0</span>
-            </div>
-            <div id="selectedEmotionsList" class="flex flex-wrap gap-1.5 min-h-[3.375rem]">
-              <span class="text-xs italic text-[var(--muted)]">Ninguna seleccionada.</span>
-            </div>
-            <div class="pt-3 border-t-2 border-[var(--border)] space-y-2">
-              <label for="customEmotionInput" class="block neo-text-xs font-bold uppercase">Añadir otra emoción</label>
-              <div class="flex gap-1.5">
-                <input type="text" id="customEmotionInput" placeholder="Ej. Ilusionado..." class="neo-input flex-1 px-2.5 py-1.5 text-xs" />
-                <button id="addCustomEmotionBtn" type="button" class="neo-btn neo-btn-purple px-3 py-1.5 text-xs shrink-0">+</button>
-              </div>
-            </div>
+          <!-- Cronómetro -->
+          <div class="inline-flex items-center gap-1.5 p-1.5 border-2 border-[var(--border)] bg-[var(--surface-alt)] shrink-0">
+            <span class="neo-text-xs font-bold tabular-nums px-1.5" id="writingTimerDisplay">⏱ 00:00</span>
+            <button type="button" id="toggleTimerBtn" class="neo-btn px-2 py-0.5 neo-text-2xs uppercase" title="Pausar o reanudar cronómetro">Iniciar</button>
+            <button type="button" id="resetTimerBtn" class="neo-btn neo-btn-pink px-2 py-0.5 neo-text-2xs uppercase" title="Reiniciar cronómetro">↺</button>
           </div>
         </div>
 
-        <div class="flex flex-wrap justify-between gap-2 pt-2">
-          <button type="button" data-goto="1" class="neo-btn px-4 py-2 text-xs uppercase">← Volver</button>
-          <button type="button" data-goto="3" class="neo-btn neo-btn-lime px-5 py-2.5 text-xs uppercase">Siguiente: Escribir →</button>
-        </div>
-      </div>
-
-      <!-- PASO 3: CATEGORÍA + TEXTO / MANO ALZADA -->
-      <div id="step-3" class="hidden neo-card p-4 sm:p-6 space-y-5">
-        <div class="border-b-2 border-[var(--border)] pb-3">
-          <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 3: Tu Diario</h2>
-          <p class="text-xs text-[var(--muted)] mt-1">Elige una categoría y escribe con teclado o con tu Huawei M-Pencil.</p>
+        <!-- Título -->
+        <div class="space-y-1.5">
+          <label for="entryTitle" class="block text-xs font-bold uppercase">Título de la nota</label>
+          <input type="text" id="entryTitle" placeholder="Ej. Día tranquilo, idea para proyecto..." class="neo-input w-full px-3 py-2 text-sm font-bold" />
         </div>
 
         <!-- Categorías -->
         <div class="space-y-2">
-          <label class="block text-xs font-bold uppercase">Categoría de la nota</label>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="block text-xs font-bold uppercase">Categoría de la nota</label>
+            <button type="button" id="openCategoriesModalBtn" class="neo-btn px-2.5 py-1 neo-text-2xs uppercase">⚙ Gestionar categorías</button>
+          </div>
           <div id="categoryGrid" class="flex flex-wrap gap-1.5"></div>
         </div>
 
@@ -470,7 +486,48 @@
         </div>
 
         <div class="flex flex-wrap justify-between gap-2 pt-3 border-t-2 border-[var(--border)]">
-          <button type="button" data-goto="2" class="neo-btn px-4 py-2 text-xs uppercase">← Emociones</button>
+          <button type="button" data-goto="1" class="neo-btn px-4 py-2 text-xs uppercase">← Momento</button>
+          <button type="button" data-goto="3" class="neo-btn neo-btn-lime px-5 py-2.5 text-xs uppercase">Siguiente: Emociones →</button>
+        </div>
+      </div>
+
+      <!-- PASO 3: RUEDA DE EMOCIONES + GUARDAR -->
+      <div id="step-3" class="hidden neo-card p-4 sm:p-6 space-y-5">
+        <div class="border-b-2 border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 3: Rueda de Emociones</h2>
+            <p class="text-xs text-[var(--muted)] mt-1">Toca uno o varios sectores (opcional). Al terminar guarda tu registro.</p>
+          </div>
+          <button id="clearEmotionsBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1 text-xs uppercase shrink-0">Limpiar</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-8 flex justify-center overflow-x-auto py-1 min-w-0">
+            <div class="w-full max-w-[520px] aspect-square">
+              <svg id="emotionWheelSvg" viewBox="-360 -360 720 720" class="w-full h-full select-none"></svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] p-4 space-y-4 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase">Seleccionadas</span>
+              <span id="selectedCount" class="px-2 py-0.5 border-2 border-[var(--border)] bg-[var(--lime)] text-black text-xs font-bold">0</span>
+            </div>
+            <div id="selectedEmotionsList" class="flex flex-wrap gap-1.5 min-h-[3.375rem]">
+              <span class="text-xs italic text-[var(--muted)]">Ninguna seleccionada.</span>
+            </div>
+            <div class="pt-3 border-t-2 border-[var(--border)] space-y-2">
+              <label for="customEmotionInput" class="block neo-text-xs font-bold uppercase">Añadir otra emoción</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="customEmotionInput" placeholder="Ej. Ilusionado..." class="neo-input flex-1 px-2.5 py-1.5 text-xs" />
+                <button id="addCustomEmotionBtn" type="button" class="neo-btn neo-btn-purple px-3 py-1.5 text-xs shrink-0">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 pt-3 border-t-2 border-[var(--border)]">
+          <button type="button" data-goto="2" class="neo-btn px-4 py-2 text-xs uppercase">← Volver al diario</button>
           <button type="button" id="saveEntryBtn" class="neo-btn neo-btn-lime px-6 py-2.5 text-xs uppercase">Guardar en mi diario</button>
         </div>
       </div>
@@ -489,7 +546,7 @@
 
         <!-- Filtros de búsqueda -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-          <input type="text" id="filterSearch" placeholder="Buscar palabra, emoción..." class="neo-input lg:col-span-2 px-3 py-1.5 text-xs" />
+          <input type="text" id="filterSearch" placeholder="Buscar título, palabra, emoción..." class="neo-input lg:col-span-2 px-3 py-1.5 text-xs" />
           <input type="date" id="filterDateStart" class="neo-input px-2.5 py-1.5 text-xs" title="Desde fecha" />
           <input type="date" id="filterDateEnd" class="neo-input px-2.5 py-1.5 text-xs" title="Hasta fecha" />
         </div>
@@ -545,19 +602,23 @@
         <div class="border-b-2 border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <h2 class="font-display text-xl uppercase">Pendientes y Tareas</h2>
-            <p class="text-xs text-[var(--muted)] mt-1">Se llena al subrayar frases en tus notas o al agregar tareas manualmente.</p>
+            <p class="text-xs text-[var(--muted)] mt-1">Registra lo de hoy, edita cualquier tarea o subraya frases desde tus notas.</p>
           </div>
           <button id="clearDoneTodosBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1 neo-text-xs uppercase shrink-0">Borrar completadas</button>
         </div>
 
         <div class="flex flex-wrap gap-2">
           <input type="text" id="newTodoInput" placeholder="Nueva tarea o pendiente..." class="neo-input flex-1 min-w-[12rem] px-3 py-2 text-xs" />
-          <input type="date" id="newTodoDueDate" class="neo-input px-2.5 py-2 text-xs" title="Fecha objetivo (opcional)" />
+          <div class="flex items-center gap-1.5">
+            <input type="date" id="newTodoDueDate" class="neo-input px-2.5 py-2 text-xs" title="Fecha objetivo (opcional)" />
+            <button id="setTodoTodayBtn" type="button" class="neo-btn px-2.5 py-2 neo-text-xs uppercase shrink-0" title="Asignar fecha de hoy">Hoy</button>
+          </div>
           <button id="addTodoBtn" type="button" class="neo-btn neo-btn-lime px-4 py-2 text-xs uppercase shrink-0">+ Agregar</button>
         </div>
 
         <div class="flex flex-wrap gap-1.5">
           <button type="button" data-todo-filter="pending" class="todo-filter-btn neo-btn neo-btn-lime px-3 py-1 neo-text-xs uppercase">Por hacer</button>
+          <button type="button" data-todo-filter="today" class="todo-filter-btn neo-btn px-3 py-1 neo-text-xs uppercase">Hoy</button>
           <button type="button" data-todo-filter="all" class="todo-filter-btn neo-btn px-3 py-1 neo-text-xs uppercase">Todas</button>
           <button type="button" data-todo-filter="done" class="todo-filter-btn neo-btn px-3 py-1 neo-text-xs uppercase">Completadas</button>
         </div>
@@ -615,6 +676,16 @@
       return `${y}-${m}-${d}`;
     }
 
+    function formatDuration(totalSeconds) {
+      const s = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      const mm = String(m).padStart(2, "0");
+      const ss = String(sec).padStart(2, "0");
+      return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
     function showToast(msg, color = "#BEF24B") {
       const container = document.getElementById("toastContainer");
       const el = document.createElement("div");
@@ -639,6 +710,7 @@
 
     const APP_ID = "diario-personal-v1";
     const LOCAL_KEY = "diario_exe_entries_v1";
+    const STARTUP_DISMISSED_KEY = "diario_exe_todos_popup_dismissed";
 
     let app = null;
     let auth = null;
@@ -646,9 +718,11 @@
     let currentUser = null;
     let unsubscribeSnapshot = null;
     let unsubscribeTodosSnapshot = null;
+    let unsubscribeCategoriesSnapshot = null;
     let entriesCache = [];
     let todosCache = [];
     let draftEntryId = null;
+    let startupPopupChecked = false;
 
     try {
       app = initializeApp(firebaseConfig);
@@ -690,6 +764,7 @@
 
         if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
         if (unsubscribeTodosSnapshot) { unsubscribeTodosSnapshot(); unsubscribeTodosSnapshot = null; }
+        if (unsubscribeCategoriesSnapshot) { unsubscribeCategoriesSnapshot(); unsubscribeCategoriesSnapshot = null; }
 
         if (user) {
           outView.classList.add("hidden");
@@ -698,6 +773,7 @@
           document.getElementById("authUserId").textContent = user.uid;
           updateCloudBadge("syncing", "Sync");
           startTodosSync(user.uid);
+          startCategoriesSync(user.uid);
 
           const colRef = collection(db, "artifacts", APP_ID, "users", user.uid, "entries");
           unsubscribeSnapshot = onSnapshot(colRef, snap => {
@@ -718,9 +794,13 @@
           inView.classList.add("hidden");
           entriesCache = [];
           todosCache = [];
+          categories = loadLocalCategories();
           updateCloudBadge("local", "Local");
+          renderCategoryGrid();
+          renderHistoryCategoryFilters();
           renderHistory();
           renderTodos();
+          maybeShowStartupTodos();
         }
       });
     }
@@ -807,15 +887,9 @@
       }
     }
 
-    document.getElementById("fontDecBtn").addEventListener("click", () => {
-      applyFontScale(currentFontScale - FONT_STEP);
-    });
-    document.getElementById("fontIncBtn").addEventListener("click", () => {
-      applyFontScale(currentFontScale + FONT_STEP);
-    });
-    document.getElementById("fontResetBtn").addEventListener("click", () => {
-      applyFontScale(FONT_DEFAULT);
-    });
+    document.getElementById("fontDecBtn").addEventListener("click", () => applyFontScale(currentFontScale - FONT_STEP));
+    document.getElementById("fontIncBtn").addEventListener("click", () => applyFontScale(currentFontScale + FONT_STEP));
+    document.getElementById("fontResetBtn").addEventListener("click", () => applyFontScale(FONT_DEFAULT));
 
     // =========================================================
     // 3. MODO OSCURO
@@ -834,9 +908,10 @@
     });
 
     // =========================================================
-    // 4. CATEGORÍAS
+    // 4. CATEGORÍAS CONFIGURABLES (AGREGAR, EDITAR, BORRAR)
     // =========================================================
-    const CATEGORIES = [
+    const LOCAL_CATEGORIES_KEY = "diario_exe_categories_v1";
+    const DEFAULT_CATEGORIES = [
       { id: "pensamiento", label: "Pensamiento", color: "#BEF24B" },
       { id: "recuerdo", label: "Recuerdo", color: "#FADBA6" },
       { id: "idea", label: "Idea", color: "#FCF6A8" },
@@ -852,18 +927,70 @@
       { id: "inspiracion", label: "Inspiración", color: "#E5DBFF" }
     ];
 
-    let selectedCategory = "pensamiento";
+    function loadLocalCategories() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_CATEGORIES_KEY));
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch {}
+      return DEFAULT_CATEGORIES.map(c => ({ ...c }));
+    }
+
+    let categories = loadLocalCategories();
+    let selectedCategory = categories[0]?.id || "pensamiento";
     let activeHistoryCategory = "todas";
     let editingEntryId = null;
 
+    function persistCategories() {
+      try { localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories)); } catch {}
+      if (currentUser && db) {
+        const ref = doc(db, "artifacts", APP_ID, "users", currentUser.uid, "settings", "categories");
+        setDoc(ref, { items: categories }).catch(err => {
+          console.error("Error guardando categorías:", err);
+        });
+      }
+      if (!categories.some(c => c.id === selectedCategory)) {
+        selectedCategory = categories[0]?.id || "pensamiento";
+      }
+      if (activeHistoryCategory !== "todas" && !categories.some(c => c.id === activeHistoryCategory)) {
+        activeHistoryCategory = "todas";
+      }
+      renderCategoryGrid();
+      renderHistoryCategoryFilters();
+      renderCategoriesManager();
+      renderHistory();
+    }
+
+    function startCategoriesSync(uid) {
+      if (unsubscribeCategoriesSnapshot) {
+        unsubscribeCategoriesSnapshot();
+        unsubscribeCategoriesSnapshot = null;
+      }
+      const ref = doc(db, "artifacts", APP_ID, "users", uid, "settings", "categories");
+      unsubscribeCategoriesSnapshot = onSnapshot(ref, snap => {
+        if (snap.exists() && Array.isArray(snap.data().items) && snap.data().items.length) {
+          categories = snap.data().items;
+          try { localStorage.setItem(LOCAL_CATEGORIES_KEY, JSON.stringify(categories)); } catch {}
+          if (!categories.some(c => c.id === selectedCategory)) {
+            selectedCategory = categories[0].id;
+          }
+          renderCategoryGrid();
+          renderHistoryCategoryFilters();
+          renderCategoriesManager();
+          renderHistory();
+        }
+      }, err => {
+        console.error("Error leyendo categorías:", err);
+      });
+    }
+
     function getCategoryMeta(id) {
-      return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+      return categories.find(c => c.id === id) || categories[0] || { id: id || "general", label: id || "General", color: "#E0E1E0" };
     }
 
     function renderCategoryGrid() {
       const grid = document.getElementById("categoryGrid");
       grid.innerHTML = "";
-      CATEGORIES.forEach(cat => {
+      categories.forEach(cat => {
         const btn = document.createElement("button");
         btn.type = "button";
         const active = selectedCategory === cat.id;
@@ -893,7 +1020,7 @@
       });
       wrap.appendChild(allBtn);
 
-      CATEGORIES.forEach(cat => {
+      categories.forEach(cat => {
         const btn = document.createElement("button");
         btn.type = "button";
         const active = activeHistoryCategory === cat.id;
@@ -908,6 +1035,66 @@
         wrap.appendChild(btn);
       });
     }
+
+    function renderCategoriesManager() {
+      const list = document.getElementById("categoriesManagerList");
+      if (!list) return;
+      list.innerHTML = categories.map(cat => `
+        <div class="flex flex-wrap items-center gap-2 p-2 border-2 border-[var(--border)] bg-[var(--surface-alt)]" data-cat-row="${escapeHtml(cat.id)}">
+          <input type="color" data-cat-field="color" value="${escapeHtml(cat.color)}" class="w-8 h-7 border-2 border-[var(--border)] bg-white cursor-pointer p-0.5 shrink-0" />
+          <input type="text" data-cat-field="label" value="${escapeHtml(cat.label)}" class="neo-input flex-1 min-w-[8rem] px-2 py-1 text-xs font-bold" />
+          <button type="button" data-cat-action="save" data-id="${escapeHtml(cat.id)}" class="neo-btn neo-btn-lime px-2 py-1 neo-text-2xs uppercase shrink-0">Guardar</button>
+          <button type="button" data-cat-action="delete" data-id="${escapeHtml(cat.id)}" class="neo-btn neo-btn-pink px-2 py-1 neo-text-2xs uppercase shrink-0">Borrar</button>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("openCategoriesModalBtn").addEventListener("click", () => {
+      renderCategoriesManager();
+      document.getElementById("categoriesModal").classList.remove("hidden");
+    });
+    document.getElementById("closeCategoriesModalBtn").addEventListener("click", () => {
+      document.getElementById("categoriesModal").classList.add("hidden");
+    });
+
+    function addCategory() {
+      const nameEl = document.getElementById("newCatNameInput");
+      const colorEl = document.getElementById("newCatColorInput");
+      const label = nameEl.value.trim();
+      if (!label) return showToast("Escribe un nombre para la categoría", "#FF88A9");
+      const baseSlug = label.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "cat";
+      const id = categories.some(c => c.id === baseSlug) ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug;
+      categories.push({ id, label, color: colorEl.value || "#BEF24B" });
+      nameEl.value = "";
+      persistCategories();
+      showToast("Categoría agregada");
+    }
+
+    document.getElementById("addCategoryBtn").addEventListener("click", addCategory);
+    document.getElementById("newCatNameInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); addCategory(); }
+    });
+
+    document.getElementById("categoriesManagerList").addEventListener("click", e => {
+      const btn = e.target.closest("button[data-cat-action]");
+      if (!btn) return;
+      const { catAction, id } = btn.dataset;
+      const row = btn.closest("[data-cat-row]");
+      if (catAction === "save") {
+        const newLabel = row.querySelector('[data-cat-field="label"]').value.trim();
+        const newColor = row.querySelector('[data-cat-field="color"]').value;
+        if (!newLabel) return showToast("El nombre no puede estar vacío", "#FF88A9");
+        categories = categories.map(c => c.id === id ? { ...c, label: newLabel, color: newColor } : c);
+        persistCategories();
+        showToast("Categoría actualizada");
+      } else if (catAction === "delete") {
+        if (categories.length <= 1) return showToast("Debes conservar al menos 1 categoría", "#FCF6A8");
+        if (!confirm("¿Eliminar esta categoría?")) return;
+        categories = categories.filter(c => c.id !== id);
+        persistCategories();
+        showToast("Categoría eliminada", "#FF88A9");
+      }
+    });
 
     // =========================================================
     // 5. RUEDA DE EMOCIONES (3 NIVELES)
@@ -1115,20 +1302,47 @@
 
     document.getElementById("addCustomEmotionBtn").addEventListener("click", addCustomEmotion);
     document.getElementById("customEmotionInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addCustomEmotion();
-      }
+      if (e.key === "Enter") { e.preventDefault(); addCustomEmotion(); }
     });
-
     document.getElementById("clearEmotionsBtn").addEventListener("click", () => {
       selectedEmotions.clear();
       renderSelectedEmotions();
     });
 
     // =========================================================
-    // 6. WIZARD (PASOS) Y FECHA/HORA LOCAL
+    // 6. WIZARD (1. MOMENTO -> 2. DIARIO -> 3. EMOCIONES) + ENERGÍA + CRONÓMETRO
     // =========================================================
+    let selectedEnergy = null;
+
+    function buildEnergyButtons() {
+      const grid = document.getElementById("energyButtonsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "energy-btn neo-btn py-2 text-xs font-bold";
+        btn.dataset.energy = String(i);
+        btn.textContent = String(i);
+        btn.addEventListener("click", () => setEnergy(i));
+        grid.appendChild(btn);
+      }
+    }
+
+    function setEnergy(val) {
+      selectedEnergy = val === null ? null : Number(val);
+      const badge = document.getElementById("energyValueBadge");
+      if (selectedEnergy === null) {
+        badge.textContent = "Sin elegir";
+        badge.style.backgroundColor = "var(--pink)";
+      } else {
+        badge.textContent = `${selectedEnergy} / 10`;
+        badge.style.backgroundColor = "var(--lime)";
+      }
+      document.querySelectorAll(".energy-btn").forEach(btn => {
+        btn.classList.toggle("active", selectedEnergy !== null && Number(btn.dataset.energy) === selectedEnergy);
+      });
+    }
+
     function setNowDefaults() {
       const now = new Date();
       document.getElementById("entryDate").value = formatLocalDate(now);
@@ -1139,18 +1353,62 @@
 
     document.getElementById("setNowBtn").addEventListener("click", setNowDefaults);
 
-    document.getElementById("energySlider").addEventListener("input", e => {
-      document.getElementById("energyValueBadge").textContent = `${e.currentTarget.value} / 10`;
+    // Cronómetro de escritura
+    let timerInterval = null;
+    let timerElapsedSec = 0;
+    let timerRunning = false;
+
+    function renderTimer() {
+      document.getElementById("writingTimerDisplay").textContent = `⏱ ${formatDuration(timerElapsedSec)}`;
+      document.getElementById("toggleTimerBtn").textContent = timerRunning ? "Pausar" : (timerElapsedSec > 0 ? "Seguir" : "Iniciar");
+    }
+
+    function startWritingTimer() {
+      if (timerRunning) return;
+      timerRunning = true;
+      renderTimer();
+      timerInterval = setInterval(() => {
+        timerElapsedSec += 1;
+        document.getElementById("writingTimerDisplay").textContent = `⏱ ${formatDuration(timerElapsedSec)}`;
+      }, 1000);
+    }
+
+    function pauseWritingTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRunning = false;
+      renderTimer();
+    }
+
+    function resetWritingTimer(initialSec = 0) {
+      pauseWritingTimer();
+      timerElapsedSec = Math.max(0, Math.floor(Number(initialSec) || 0));
+      renderTimer();
+    }
+
+    document.getElementById("toggleTimerBtn").addEventListener("click", () => {
+      if (timerRunning) pauseWritingTimer();
+      else startWritingTimer();
+    });
+
+    document.getElementById("resetTimerBtn").addEventListener("click", () => {
+      resetWritingTimer(0);
     });
 
     function goToStep(step) {
+      if (step > 1 && selectedEnergy === null) {
+        showToast("Elige tu nivel de energía (1–10) para pasar al diario", "#FF88A9");
+        return;
+      }
       [1, 2, 3].forEach(n => {
         document.getElementById(`step-${n}`).classList.toggle("hidden", n !== step);
       });
       document.querySelectorAll(".step-pill").forEach(btn => {
         btn.classList.toggle("neo-btn-lime", Number(btn.dataset.step) === step);
       });
-      if (step === 3 && !document.getElementById("handModePanel").classList.contains("hidden")) {
+      if (step === 2 && !document.getElementById("handModePanel").classList.contains("hidden")) {
         requestAnimationFrame(() => resizeCanvas(false));
       }
     }
@@ -1248,23 +1506,15 @@
     function drawFullStroke(s) {
       const pts = s.points;
       if (!pts || !pts.length) return;
-      if (pts.length === 1) {
-        drawDot(pts[0], s.color, s.eraser);
-        return;
-      }
-      if (pts.length === 2) {
-        drawLineSegment(pts[0], pts[1], pts[1].p, s.color, s.eraser);
-        return;
-      }
+      if (pts.length === 1) { drawDot(pts[0], s.color, s.eraser); return; }
+      if (pts.length === 2) { drawLineSegment(pts[0], pts[1], pts[1].p, s.color, s.eraser); return; }
       const firstMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
       drawLineSegment(pts[0], firstMid, pts[1].p, s.color, s.eraser);
-
       for (let i = 1; i < pts.length - 1; i++) {
         const prevMid = { x: (pts[i - 1].x + pts[i].x) / 2, y: (pts[i - 1].y + pts[i].y) / 2 };
         const nextMid = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 };
         drawQuadSegment(prevMid, pts[i], nextMid, pts[i].p, s.color, s.eraser);
       }
-
       const last = pts[pts.length - 1];
       const prev = pts[pts.length - 2];
       const lastMid = { x: (prev.x + last.x) / 2, y: (prev.y + last.y) / 2 };
@@ -1303,17 +1553,14 @@
 
     function getPointerPoint(e) {
       const rect = canvas.getBoundingClientRect();
-      return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        p: e.pressure || 0.5
-      };
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top, p: e.pressure || 0.5 };
     }
 
     canvas.addEventListener("pointerdown", e => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       if (penOnly && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
       e.preventDefault();
+      startWritingTimer();
       canvas.setPointerCapture(e.pointerId);
       const pt = getPointerPoint(e);
       currentStroke = { color: penColor, eraser: isEraser, points: [pt] };
@@ -1358,39 +1605,17 @@
     canvas.addEventListener("pointercancel", finishStroke);
 
     document.querySelectorAll(".pen-color").forEach(btn => {
-      btn.addEventListener("click", () => {
-        isEraser = false;
-        penColor = btn.dataset.color;
-        updateActivePenUI();
-      });
+      btn.addEventListener("click", () => { isEraser = false; penColor = btn.dataset.color; updateActivePenUI(); });
     });
-
-    document.getElementById("eraserBtn").addEventListener("click", () => {
-      isEraser = !isEraser;
-      updateActivePenUI();
-    });
-
+    document.getElementById("eraserBtn").addEventListener("click", () => { isEraser = !isEraser; updateActivePenUI(); });
     document.getElementById("penOnlyBtn").addEventListener("click", e => {
       penOnly = !penOnly;
       e.currentTarget.textContent = penOnly ? "Solo lápiz: SÍ" : "Solo lápiz: NO";
       e.currentTarget.classList.toggle("neo-btn-lime", penOnly);
     });
-
-    document.getElementById("addLinesBtn").addEventListener("click", () => {
-      canvasHeight += 160;
-      resizeCanvas(true);
-    });
-
-    document.getElementById("undoStrokeBtn").addEventListener("click", () => {
-      strokes.pop();
-      redrawCanvas();
-    });
-
-    document.getElementById("clearCanvasBtn").addEventListener("click", () => {
-      strokes = [];
-      redrawCanvas();
-    });
-
+    document.getElementById("addLinesBtn").addEventListener("click", () => { canvasHeight += 160; resizeCanvas(true); });
+    document.getElementById("undoStrokeBtn").addEventListener("click", () => { strokes.pop(); redrawCanvas(); });
+    document.getElementById("clearCanvasBtn").addEventListener("click", () => { strokes = []; redrawCanvas(); });
     document.getElementById("toggleCanvasFullscreenBtn").addEventListener("click", e => {
       const panel = document.getElementById("handModePanel");
       const active = panel.classList.toggle("fullscreen-panel");
@@ -1402,20 +1627,17 @@
     // 8. CENSURA PARCIAL (ÚLTIMAS 2 PALABRAS VISIBLES)
     // =========================================================
     let isCensored = false;
+    const entryTitleEl = document.getElementById("entryTitle");
     const entryTextEl = document.getElementById("entryText");
     const entryPreviewEl = document.getElementById("entryTextCensoredPreview");
 
     function formatCensoredText(text) {
-      if (!text || !text.trim()) {
-        return `<span class="italic text-[var(--muted)]">Modo censura activo...</span>`;
-      }
+      if (!text || !text.trim()) return `<span class="italic text-[var(--muted)]">Modo censura activo...</span>`;
       const match = text.match(/^([\s\S]*?)(\S+(?:\s+\S+){0,1}\s*)$/);
       if (!match) return escapeHtml(text);
       const hiddenPart = escapeHtml(match[1]);
       const visiblePart = escapeHtml(match[2]);
-      return hiddenPart
-        ? `<span class="censored-text">${hiddenPart}</span><span>${visiblePart}</span>`
-        : `<span>${visiblePart}</span>`;
+      return hiddenPart ? `<span class="censored-text">${hiddenPart}</span><span>${visiblePart}</span>` : `<span>${visiblePart}</span>`;
     }
 
     function updateCensoredPreview() {
@@ -1430,7 +1652,11 @@
       entryPreviewEl.scrollTop = entryTextEl.scrollTop;
     }
 
-    entryTextEl.addEventListener("input", updateCensoredPreview);
+    entryTitleEl.addEventListener("input", () => startWritingTimer());
+    entryTextEl.addEventListener("input", () => {
+      startWritingTimer();
+      updateCensoredPreview();
+    });
     entryTextEl.addEventListener("scroll", () => {
       entryPreviewEl.scrollTop = entryTextEl.scrollTop;
     });
@@ -1454,9 +1680,10 @@
       lastTextareaSelection = { start: 0, end: 0, snapshot: "" };
       document.getElementById("editingBanner").classList.add("hidden");
       document.getElementById("saveEntryBtn").textContent = "Guardar en mi diario";
-      document.getElementById("energySlider").value = "6";
-      document.getElementById("energyValueBadge").textContent = "6 / 10";
-      document.getElementById("entryText").value = "";
+      setEnergy(null);
+      resetWritingTimer(0);
+      entryTitleEl.value = "";
+      entryTextEl.value = "";
       updateCensoredPreview();
       selectedEmotions.clear();
       renderSelectedEmotions();
@@ -1464,7 +1691,7 @@
       canvasHeight = DEFAULT_CANVAS_HEIGHT;
       lastCanvasHeight = 0;
       redrawCanvas();
-      selectedCategory = "pensamiento";
+      selectedCategory = categories[0]?.id || "pensamiento";
       renderCategoryGrid();
       setNowDefaults();
       goToStep(1);
@@ -1475,19 +1702,26 @@
     document.getElementById("saveEntryBtn").addEventListener("click", () => {
       const date = document.getElementById("entryDate").value;
       const time = document.getElementById("entryTime").value;
-      const energy = Number(document.getElementById("energySlider").value);
-      const text = document.getElementById("entryText").value.trim();
+      const title = entryTitleEl.value.trim();
+      const text = entryTextEl.value.trim();
       const emotions = Array.from(selectedEmotions.values());
 
       if (!date || !time) return showToast("Falta fecha u hora", "#FF88A9");
+      if (selectedEnergy === null) {
+        goToStep(1);
+        return showToast("Elige tu nivel de energía (1–10)", "#FF88A9");
+      }
 
+      pauseWritingTimer();
       const wasEditing = Boolean(editingEntryId);
       const id = editingEntryId || draftEntryId || Date.now().toString();
       const entry = {
         id,
         date,
         time,
-        energy,
+        title,
+        energy: selectedEnergy,
+        durationSec: timerElapsedSec,
         category: selectedCategory,
         emotions,
         text,
@@ -1528,18 +1762,18 @@
 
       document.getElementById("entryDate").value = e.date;
       document.getElementById("entryTime").value = e.time;
-      const energyVal = e.energy || 6;
-      document.getElementById("energySlider").value = String(energyVal);
-      document.getElementById("energyValueBadge").textContent = `${energyVal} / 10`;
+      setEnergy(e.energy ?? null);
+      resetWritingTimer(e.durationSec || 0);
 
-      selectedCategory = e.category || "pensamiento";
+      entryTitleEl.value = e.title || "";
+      selectedCategory = e.category || categories[0]?.id || "pensamiento";
       renderCategoryGrid();
 
       selectedEmotions.clear();
       (e.emotions || []).forEach(em => selectedEmotions.set(em.label, em));
       renderSelectedEmotions();
 
-      document.getElementById("entryText").value = e.text || "";
+      entryTextEl.value = e.text || "";
       updateCensoredPreview();
 
       strokes = e.strokes ? JSON.parse(JSON.stringify(e.strokes)) : [];
@@ -1552,7 +1786,7 @@
       else setInputMode("text");
 
       switchTab("write");
-      goToStep(1);
+      goToStep(selectedEnergy === null ? 1 : 2);
     }
 
     function deleteEntry(id) {
@@ -1594,7 +1828,7 @@
         entries = entries.filter(e => {
           const emStr = (e.emotions || []).map(x => x.label).join(" ");
           const catStr = getCategoryMeta(e.category).label;
-          return `${e.text || ""} ${emStr} ${catStr}`.toLowerCase().includes(q);
+          return `${e.title || ""} ${e.text || ""} ${emStr} ${catStr}`.toLowerCase().includes(q);
         });
       }
 
@@ -1616,6 +1850,7 @@
             const isOpen = expandedIds.has(e.id);
             const safeId = escapeHtml(e.id);
             const preview = e.text ? e.text.slice(0, 75) + (e.text.length > 75 ? "..." : "") : "(Sin texto)";
+            const durBadge = e.durationSec > 0 ? `<span class="px-1.5 py-0.5 border border-[var(--border)] bg-[var(--surface-alt)] font-bold">⏱ ${formatDuration(e.durationSec)}</span>` : "";
             return `
               <article data-entry-card="${safeId}" class="neo-card p-3 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1623,6 +1858,7 @@
                     <span class="font-bold">${escapeHtml(e.time)}</span>
                     <span class="px-1.5 py-0.5 border border-black text-black font-bold" style="background:${escapeHtml(cat.color)}">${escapeHtml(cat.label)}</span>
                     <span class="px-1.5 py-0.5 border border-black bg-[var(--lime)] text-black font-bold">⚡ ${escapeHtml(e.energy)}/10</span>
+                    ${durBadge}
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 neo-text-2xs">
                     <button type="button" data-action="toggle" data-id="${safeId}" class="neo-btn px-2 py-0.5 uppercase">${isOpen ? "Contraer" : "Expandir"}</button>
@@ -1630,6 +1866,7 @@
                     <button type="button" data-action="delete" data-id="${safeId}" class="neo-btn neo-btn-pink px-2 py-0.5 uppercase">Borrar</button>
                   </div>
                 </div>
+                ${e.title ? `<h4 class="font-display text-sm uppercase break-words">${escapeHtml(e.title)}</h4>` : ""}
                 ${isOpen ? `
                   <div class="pt-2 border-t-2 border-[var(--border)] space-y-2">
                     ${(e.emotions || []).length ? `<div class="flex flex-wrap gap-1">${e.emotions.map(em => `<span class="px-2 py-0.5 neo-text-2xs font-bold border border-black text-black break-all" style="background:${escapeHtml(em.color || "#BEF24B")}">${escapeHtml(em.label)}</span>`).join("")}</div>` : ""}
@@ -1713,6 +1950,10 @@
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
       document.getElementById("cloudModal").classList.add("hidden");
+      document.getElementById("categoriesModal").classList.add("hidden");
+      if (!document.getElementById("todosStartupModal").classList.contains("hidden")) {
+        dismissStartupTodos();
+      }
       const textPanel = document.getElementById("textModePanel");
       if (textPanel.classList.contains("fullscreen-panel")) {
         textPanel.classList.remove("fullscreen-panel");
@@ -1757,9 +1998,11 @@
           grouped[date].forEach(e => {
             const cat = escapeHtml(getCategoryMeta(e.category).label);
             const ems = (e.emotions || []).map(x => escapeHtml(x.label)).join(" · ");
+            const dur = e.durationSec > 0 ? ` | Tiempo ${formatDuration(e.durationSec)}` : "";
             html += `
               <div class="mb-5">
-                <p class="text-xs font-bold mb-1">${escapeHtml(e.time)} | ${cat} | Energía ${escapeHtml(e.energy)}/10 ${ems ? `| ${ems}` : ""}</p>
+                ${e.title ? `<h3 class="font-display text-base uppercase mb-0.5">${escapeHtml(e.title)}</h3>` : ""}
+                <p class="text-xs font-bold mb-1">${escapeHtml(e.time)} | ${cat} | Energía ${escapeHtml(e.energy)}/10${dur}${ems ? ` | ${ems}` : ""}</p>
                 <p class="text-sm leading-relaxed whitespace-pre-wrap break-words">${e.text ? renderMarkedText(e.text) : "<i>(Sin texto)</i>"}</p>
               </div>
             `;
@@ -1805,7 +2048,6 @@
       const clone = sheet.cloneNode(true);
       const hasImages = clone.querySelectorAll("img").length > 0;
 
-      // Convierte <mark> en <span> con estilo en línea para compatibilidad con Word
       clone.querySelectorAll("mark.neo-highlight").forEach(m => {
         const span = document.createElement("span");
         span.style.backgroundColor = "#BEF24B";
@@ -1815,7 +2057,6 @@
         m.replaceWith(span);
       });
 
-      // Convierte saltos de línea en <br> porque Word ignora white-space: pre-wrap
       clone.querySelectorAll(".whitespace-pre-wrap").forEach(el => {
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         const nodes = [];
@@ -1848,6 +2089,7 @@
     body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #000000; }
     h1 { font-size: 20pt; margin: 0 0 6pt 0; border-bottom: 2pt solid #000000; padding-bottom: 4pt; }
     h2 { font-size: 14pt; margin: 14pt 0 6pt 0; border-bottom: 1pt solid #000000; padding-bottom: 2pt; }
+    h3 { font-size: 12pt; margin: 8pt 0 2pt 0; }
     p { margin: 0 0 6pt 0; }
   </style>
 </head>
@@ -1872,10 +2114,11 @@
     });
 
     // =========================================================
-    // 13. SUBRAYADO MANUAL (==texto==) Y PESTAÑA DE PENDIENTES
+    // 13. SUBRAYADO MANUAL, PENDIENTES EDITABLES Y POPUP INICIAL
     // =========================================================
     const LOCAL_TODOS_KEY = "diario_exe_todos_v1";
     let activeTodoFilter = "pending";
+    let editingTodoId = null;
     let lastTextareaSelection = { start: 0, end: 0, snapshot: "" };
     let lastHistorySelection = { entryId: "", text: "" };
     const todosContainer = document.getElementById("todosContainer");
@@ -1902,6 +2145,7 @@
       unsubscribeTodosSnapshot = onSnapshot(todosCol, snap => {
         todosCache = snap.docs.map(d => ({ ...d.data(), id: d.id }));
         renderTodos();
+        maybeShowStartupTodos();
       }, err => {
         console.error("Error leyendo pendientes:", err);
       });
@@ -2048,7 +2292,6 @@
 
       const core = chosen.replace(/^==|==$/g, "").trim();
       if (!core) return;
-
       if (!addTodoItem({ text: core, sourceEntryId: entry.id, sourceDate: entry.date })) return;
 
       if (!entry.text.includes(`==${core}==`) && entry.text.includes(core)) {
@@ -2066,13 +2309,80 @@
       if (sel) sel.removeAllRanges();
     }
 
+    // Ventana emergente de pendientes al abrir
+    function dismissStartupTodos() {
+      document.getElementById("todosStartupModal").classList.add("hidden");
+      try { sessionStorage.setItem(STARTUP_DISMISSED_KEY, "1"); } catch {}
+    }
+
+    function maybeShowStartupTodos() {
+      if (startupPopupChecked) return;
+      let dismissed = false;
+      try { dismissed = sessionStorage.getItem(STARTUP_DISMISSED_KEY) === "1"; } catch {}
+      if (dismissed) { startupPopupChecked = true; return; }
+
+      const pending = getAllTodos().filter(t => !t.done);
+      startupPopupChecked = true;
+      if (!pending.length) return;
+
+      const today = formatLocalDate();
+      const sorted = pending.slice().sort((a, b) => {
+        if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+        if (a.dueDate && !b.dueDate) return -1;
+        if (!a.dueDate && b.dueDate) return 1;
+        return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
+      });
+
+      const todayCount = sorted.filter(t => t.dueDate === today).length;
+      const overdueCount = sorted.filter(t => t.dueDate && t.dueDate < today).length;
+      document.getElementById("startupTodosSubtitle").textContent =
+        `${sorted.length} pendiente(s)` +
+        (todayCount ? ` · ${todayCount} para hoy` : "") +
+        (overdueCount ? ` · ${overdueCount} vencida(s)` : "");
+
+      const listEl = document.getElementById("startupTodosList");
+      listEl.innerHTML = sorted.map(t => {
+        const overdue = t.dueDate && t.dueDate < today;
+        const isToday = t.dueDate === today;
+        const badgeHtml = t.dueDate
+          ? `<span class="px-1.5 py-0.5 border border-black text-black font-bold neo-text-2xs" style="background:${overdue ? "#FF88A9" : (isToday ? "#BEF24B" : "#FCF6A8")}">${overdue ? "Vencida: " : (isToday ? "Hoy" : escapeHtml(t.dueDate))}</span>`
+          : "";
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 border-2 border-[var(--border)] bg-[var(--surface-alt)] cursor-pointer">
+            <input type="checkbox" data-startup-toggle="${escapeHtml(t.id)}" class="mt-0.5 w-4 h-4 accent-[#7C4DFF] shrink-0 cursor-pointer" />
+            <span class="min-w-0 space-y-1">
+              <span class="block text-xs font-bold leading-snug break-words">${escapeHtml(t.text)}</span>
+              ${badgeHtml}
+            </span>
+          </label>
+        `;
+      }).join("");
+
+      document.getElementById("todosStartupModal").classList.remove("hidden");
+    }
+
+    document.getElementById("closeStartupTodosBtn").addEventListener("click", dismissStartupTodos);
+    document.getElementById("startupDismissBtn").addEventListener("click", dismissStartupTodos);
+    document.getElementById("startupGoToTodosBtn").addEventListener("click", () => {
+      dismissStartupTodos();
+      switchTab("todos");
+    });
+    document.getElementById("startupTodosList").addEventListener("change", e => {
+      const cb = e.target.closest("input[data-startup-toggle]");
+      if (!cb) return;
+      const item = getAllTodos().find(t => t.id === cb.dataset.startupToggle);
+      if (item) upsertTodo({ ...item, done: cb.checked });
+    });
+
     function renderTodos() {
       const all = getAllTodos();
+      const today = formatLocalDate();
       const badge = document.getElementById("pendingCountBadge");
       if (badge) badge.textContent = String(all.filter(t => !t.done).length);
 
       let items = all.slice();
       if (activeTodoFilter === "pending") items = items.filter(t => !t.done);
+      else if (activeTodoFilter === "today") items = items.filter(t => !t.done && t.dueDate === today);
       else if (activeTodoFilter === "done") items = items.filter(t => t.done);
 
       items.sort((a, b) => {
@@ -2086,16 +2396,38 @@
       if (!items.length) {
         const msg = activeTodoFilter === "done"
           ? "Aún no tienes tareas completadas."
-          : "Sin pendientes aquí. Subraya una frase en tus notas o agrega una arriba.";
+          : activeTodoFilter === "today"
+            ? "No tienes tareas programadas para hoy."
+            : "Sin pendientes aquí. Subraya una frase en tus notas o agrega una arriba.";
         todosContainer.innerHTML = `<div class="neo-card p-6 text-center text-xs text-[var(--muted)]">${msg}</div>`;
         return;
       }
 
-      const today = formatLocalDate();
       todosContainer.innerHTML = items.map(t => {
         const safeId = escapeHtml(t.id);
         const overdue = !t.done && t.dueDate && t.dueDate < today;
+        const isToday = !t.done && t.dueDate === today;
         const hasSource = Boolean(t.sourceEntryId && getAllEntries().some(e => e.id === t.sourceEntryId));
+
+        if (editingTodoId === t.id) {
+          return `
+            <article class="neo-card p-3 space-y-2.5 bg-[var(--surface-alt)]" data-todo-edit-row="${safeId}">
+              <input type="text" data-todo-field="text" value="${escapeHtml(t.text)}" class="neo-input w-full px-2.5 py-1.5 text-xs font-bold" />
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <input type="date" data-todo-field="dueDate" value="${escapeHtml(t.dueDate || "")}" class="neo-input px-2 py-1 text-xs" />
+                  <button type="button" data-todo-action="set-edit-today" class="neo-btn px-2 py-1 neo-text-2xs uppercase">Hoy</button>
+                  <button type="button" data-todo-action="clear-edit-date" class="neo-btn px-2 py-1 neo-text-2xs uppercase">Sin fecha</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-todo-action="save-edit" data-id="${safeId}" class="neo-btn neo-btn-lime px-3 py-1 neo-text-2xs uppercase">Guardar</button>
+                  <button type="button" data-todo-action="cancel-edit" class="neo-btn px-2.5 py-1 neo-text-2xs uppercase">Cancelar</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
         return `
           <article class="neo-card p-3 flex flex-wrap items-start justify-between gap-2 ${t.done ? "opacity-65" : ""}">
             <label class="flex items-start gap-2.5 flex-1 min-w-[12rem] cursor-pointer">
@@ -2103,13 +2435,14 @@
               <span class="min-w-0 space-y-1">
                 <span class="block text-xs font-bold leading-relaxed break-words ${t.done ? "line-through text-[var(--muted)]" : ""}">${escapeHtml(t.text)}</span>
                 <span class="flex flex-wrap gap-1.5 neo-text-2xs">
-                  ${t.dueDate ? `<span class="px-1.5 py-0.5 border border-black text-black font-bold" style="background:${overdue ? "#FF88A9" : "#FCF6A8"}">${overdue ? "Vencida: " : "Para: "}${escapeHtml(t.dueDate)}</span>` : ""}
+                  ${t.dueDate ? `<span class="px-1.5 py-0.5 border border-black text-black font-bold" style="background:${overdue ? "#FF88A9" : (isToday ? "#BEF24B" : "#FCF6A8")}">${overdue ? "Vencida: " : (isToday ? "Hoy: " : "Para: ")}${escapeHtml(t.dueDate)}</span>` : ""}
                   ${t.sourceDate ? `<span class="px-1.5 py-0.5 border border-[var(--border)] text-[var(--muted)]">Nota: ${escapeHtml(t.sourceDate)}</span>` : ""}
                 </span>
               </span>
             </label>
             <div class="flex flex-wrap items-center gap-1.5 neo-text-2xs shrink-0">
-              ${hasSource ? `<button type="button" data-todo-action="jump" data-entry-id="${escapeHtml(t.sourceEntryId)}" class="neo-btn neo-btn-purple px-2 py-0.5 uppercase">Ver nota</button>` : ""}
+              ${hasSource ? `<button type="button" data-todo-action="jump" data-entry-id="${escapeHtml(t.sourceEntryId)}" class="neo-btn px-2 py-0.5 uppercase">Ver nota</button>` : ""}
+              <button type="button" data-todo-action="edit" data-id="${safeId}" class="neo-btn neo-btn-purple px-2 py-0.5 uppercase">Editar</button>
               <button type="button" data-todo-action="delete" data-id="${safeId}" class="neo-btn neo-btn-pink px-2 py-0.5 uppercase">Borrar</button>
             </div>
           </article>
@@ -2126,6 +2459,9 @@
       }
     }
 
+    document.getElementById("setTodoTodayBtn").addEventListener("click", () => {
+      document.getElementById("newTodoDueDate").value = formatLocalDate();
+    });
     document.getElementById("addTodoBtn").addEventListener("click", submitManualTodo);
     document.getElementById("newTodoInput").addEventListener("keydown", e => {
       if (e.key === "Enter") { e.preventDefault(); submitManualTodo(); }
@@ -2160,11 +2496,35 @@
     todosContainer.addEventListener("click", e => {
       const btn = e.target.closest("button[data-todo-action]");
       if (!btn) return;
-      if (btn.dataset.todoAction === "delete") {
-        removeTodoById(btn.dataset.id);
+      const { todoAction, id, entryId } = btn.dataset;
+
+      if (todoAction === "edit") {
+        editingTodoId = id;
+        renderTodos();
+      } else if (todoAction === "cancel-edit") {
+        editingTodoId = null;
+        renderTodos();
+      } else if (todoAction === "set-edit-today") {
+        const row = btn.closest("[data-todo-edit-row]");
+        if (row) row.querySelector('[data-todo-field="dueDate"]').value = formatLocalDate();
+      } else if (todoAction === "clear-edit-date") {
+        const row = btn.closest("[data-todo-edit-row]");
+        if (row) row.querySelector('[data-todo-field="dueDate"]').value = "";
+      } else if (todoAction === "save-edit") {
+        const row = btn.closest("[data-todo-edit-row]");
+        const item = getAllTodos().find(t => t.id === id);
+        if (!row || !item) return;
+        const newText = row.querySelector('[data-todo-field="text"]').value.trim();
+        const newDate = row.querySelector('[data-todo-field="dueDate"]').value;
+        if (!newText) return showToast("El texto no puede quedar vacío", "#FF88A9");
+        editingTodoId = null;
+        upsertTodo({ ...item, text: newText, dueDate: newDate });
+        showToast("Tarea actualizada");
+      } else if (todoAction === "delete") {
+        if (editingTodoId === id) editingTodoId = null;
+        removeTodoById(id);
         showToast("Pendiente eliminado", "#FF88A9");
-      } else if (btn.dataset.todoAction === "jump") {
-        const entryId = btn.dataset.entryId;
+      } else if (todoAction === "jump") {
         expandedIds.add(entryId);
         switchTab("history");
         requestAnimationFrame(() => {
@@ -2182,6 +2542,9 @@
     let savedTheme = false;
     try { savedTheme = localStorage.getItem(THEME_KEY) === "dark"; } catch {}
     applyTheme(savedTheme);
+    buildEnergyButtons();
+    setEnergy(null);
+    resetWritingTimer(0);
     setNowDefaults();
     renderCategoryGrid();
     renderHistoryCategoryFilters();
@@ -2189,6 +2552,7 @@
     goToStep(1);
     renderHistory();
     renderTodos();
+    if (!auth) maybeShowStartupTodos();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
