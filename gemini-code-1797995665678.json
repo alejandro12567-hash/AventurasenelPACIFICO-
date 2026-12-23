@@ -1,0 +1,19 @@
+{
+  "name": "DIARIO.EXE — Diario Personal",
+  "short_name": "DIARIO.EXE",
+  "description": "Diario personal minimalista con rueda de emociones, lápiz y sincronización en la nube.",
+  "start_url": "./diario.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F9F9F9",
+  "theme_color": "#BEF24B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
