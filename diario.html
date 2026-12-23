@@ -16,7 +16,7 @@
     (function () {
       try {
         var saved = Number(localStorage.getItem("diario_exe_font_scale"));
-        if (saved >= 85 && saved <= 140) {
+        if (saved >= 80 && saved <= 140) {
           document.documentElement.style.fontSize = ((16 * saved) / 100) + "px";
         }
       } catch (e) {}
@@ -105,6 +105,21 @@
     .neo-btn-lime { background-color: var(--lime); color: #000000; }
     .neo-btn-pink { background-color: var(--pink); color: #000000; }
     .neo-btn-purple { background-color: var(--purple); color: #FFFFFF; }
+
+    /* Control agrupado para tamaño de fuente */
+    .neo-group {
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+    .neo-group button {
+      cursor: pointer;
+      transition: background-color 0.08s ease, opacity 0.08s ease;
+    }
+    .neo-group button:disabled {
+      cursor: not-allowed;
+    }
 
     .neo-input {
       background-color: var(--surface);
@@ -218,9 +233,12 @@
 
       <!-- Controles derechos -->
       <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
-        <button id="toggleFontSizeBtn" type="button" class="neo-btn px-2 py-1 neo-text-xs uppercase" title="Ajustar tamaño de fuente" aria-expanded="false" aria-controls="fontSizeBar">
-          Aa <span id="fontSizeBadge">100%</span>
-        </button>
+        <!-- Botones directos de tamaño de fuente -->
+        <div class="neo-group inline-flex items-center shrink-0" role="group" aria-label="Cambiar tamaño de fuente">
+          <button id="fontDecBtn" type="button" class="px-2 py-1 neo-text-xs font-bold uppercase" title="Reducir letra" aria-label="Reducir letra">A−</button>
+          <button id="fontResetBtn" type="button" class="px-2 py-1 neo-text-xs font-bold border-x-2 border-[var(--border)] bg-[var(--lime)] text-black tabular-nums" title="Volver a 100%" aria-label="Restablecer tamaño de letra a 100%"><span id="fontSizeBadge">100%</span></button>
+          <button id="fontIncBtn" type="button" class="px-2 py-1 neo-text-xs font-bold uppercase" title="Aumentar letra" aria-label="Aumentar letra">A+</button>
+        </div>
 
         <button id="toggleSoundBtn" type="button" class="neo-btn px-2 py-1 neo-text-xs uppercase" title="Activar o silenciar sonidos">
           🔊 <span class="hidden sm:inline">Sonido</span>
@@ -237,27 +255,6 @@
         <button id="openCloudModalBtn" type="button" class="neo-btn neo-btn-purple px-2 py-1 neo-text-xs uppercase">
           <span id="cloudStatusDot">⚪</span> <span id="cloudStatusLabel">Local</span>
         </button>
-      </div>
-    </div>
-
-    <!-- Barra desplegable de tamaño de fuente -->
-    <div id="fontSizeBar" class="hidden border-t-2 border-[var(--border)] bg-[var(--surface)]">
-      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
-          <span class="neo-text-xs font-bold uppercase whitespace-nowrap">Tamaño texto:</span>
-          <button id="fontDecBtn" type="button" class="neo-btn px-2 py-0.5 neo-text-xs uppercase" title="Reducir fuente">A−</button>
-          <input type="range" id="fontSizeSlider" min="85" max="140" step="5" value="100" class="flex-1 min-w-[7rem] max-w-[14rem] accent-[#7C4DFF] cursor-pointer" aria-label="Porcentaje de tamaño de fuente" />
-          <button id="fontIncBtn" type="button" class="neo-btn px-2 py-0.5 neo-text-xs uppercase" title="Aumentar fuente">A+</button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" data-scale="85" class="font-preset neo-btn px-2 py-0.5 neo-text-2xs">85%</button>
-          <button type="button" data-scale="100" class="font-preset neo-btn px-2 py-0.5 neo-text-2xs">100%</button>
-          <button type="button" data-scale="115" class="font-preset neo-btn px-2 py-0.5 neo-text-2xs">115%</button>
-          <button type="button" data-scale="130" class="font-preset neo-btn px-2 py-0.5 neo-text-2xs">130%</button>
-          <button id="fontResetBtn" type="button" class="neo-btn neo-btn-pink px-2 py-0.5 neo-text-2xs uppercase">Restablecer</button>
-          <button id="closeFontSizeBarBtn" type="button" class="neo-btn px-2 py-0.5 neo-text-2xs uppercase" aria-label="Cerrar control de fuente">✕</button>
-        </div>
       </div>
     </div>
 
@@ -724,53 +721,50 @@
     });
 
     // =========================================================
-    // 2. TAMAÑO DE FUENTE ADAPTABLE (85% – 140%)
+    // 2. TAMAÑO DE FUENTE DIRECTO (80% – 140%)
     // =========================================================
     const FONT_SCALE_KEY = "diario_exe_font_scale";
-    const FONT_MIN = 85;
+    const FONT_MIN = 80;
     const FONT_MAX = 140;
-    const FONT_STEP = 5;
+    const FONT_STEP = 10;
     const FONT_DEFAULT = 100;
 
-    let currentFontScale = Number(localStorage.getItem(FONT_SCALE_KEY)) || FONT_DEFAULT;
+    let currentFontScale = FONT_DEFAULT;
+    try {
+      const savedScale = Number(localStorage.getItem(FONT_SCALE_KEY));
+      if (savedScale >= FONT_MIN && savedScale <= FONT_MAX) currentFontScale = savedScale;
+    } catch {}
 
     function applyFontScale(scale, persist = true) {
       const clamped = Math.min(FONT_MAX, Math.max(FONT_MIN, Number(scale) || FONT_DEFAULT));
       currentFontScale = clamped;
       document.documentElement.style.fontSize = `${(16 * clamped) / 100}px`;
       document.getElementById("fontSizeBadge").textContent = `${clamped}%`;
-      document.getElementById("fontSizeSlider").value = String(clamped);
 
-      document.querySelectorAll(".font-preset").forEach(btn => {
-        btn.classList.toggle("neo-btn-lime", Number(btn.dataset.scale) === clamped);
-      });
+      const decBtn = document.getElementById("fontDecBtn");
+      const incBtn = document.getElementById("fontIncBtn");
+      decBtn.disabled = clamped <= FONT_MIN;
+      incBtn.disabled = clamped >= FONT_MAX;
+      decBtn.classList.toggle("opacity-40", clamped <= FONT_MIN);
+      incBtn.classList.toggle("opacity-40", clamped >= FONT_MAX);
 
       if (persist) {
         try { localStorage.setItem(FONT_SCALE_KEY, String(clamped)); } catch {}
       }
 
       if (!document.getElementById("handModePanel").classList.contains("hidden")) {
-        requestAnimationFrame(resizeCanvas);
+        requestAnimationFrame(() => resizeCanvas(false));
       }
     }
 
-    function toggleFontBar(force) {
-      const bar = document.getElementById("fontSizeBar");
-      const btn = document.getElementById("toggleFontSizeBtn");
-      const willOpen = typeof force === "boolean" ? force : bar.classList.contains("hidden");
-      bar.classList.toggle("hidden", !willOpen);
-      btn.setAttribute("aria-expanded", String(willOpen));
-      btn.classList.toggle("neo-btn-lime", willOpen);
-    }
-
-    document.getElementById("toggleFontSizeBtn").addEventListener("click", () => toggleFontBar());
-    document.getElementById("closeFontSizeBarBtn").addEventListener("click", () => toggleFontBar(false));
-    document.getElementById("fontSizeSlider").addEventListener("input", e => applyFontScale(e.currentTarget.value));
-    document.getElementById("fontDecBtn").addEventListener("click", () => applyFontScale(currentFontScale - FONT_STEP));
-    document.getElementById("fontIncBtn").addEventListener("click", () => applyFontScale(currentFontScale + FONT_STEP));
-    document.getElementById("fontResetBtn").addEventListener("click", () => applyFontScale(FONT_DEFAULT));
-    document.querySelectorAll(".font-preset").forEach(btn => {
-      btn.addEventListener("click", () => applyFontScale(btn.dataset.scale));
+    document.getElementById("fontDecBtn").addEventListener("click", () => {
+      applyFontScale(currentFontScale - FONT_STEP);
+    });
+    document.getElementById("fontIncBtn").addEventListener("click", () => {
+      applyFontScale(currentFontScale + FONT_STEP);
+    });
+    document.getElementById("fontResetBtn").addEventListener("click", () => {
+      applyFontScale(FONT_DEFAULT);
     });
 
     // =========================================================
@@ -1192,7 +1186,7 @@
         btn.classList.toggle("neo-btn-lime", Number(btn.dataset.step) === step);
       });
       if (step === 3 && !document.getElementById("handModePanel").classList.contains("hidden")) {
-        requestAnimationFrame(resizeCanvas);
+        requestAnimationFrame(() => resizeCanvas(false));
       }
     }
 
@@ -1209,7 +1203,7 @@
       document.querySelectorAll(".mode-btn").forEach(b => {
         b.classList.toggle("neo-btn-purple", b.dataset.mode === mode);
       });
-      if (mode === "hand") requestAnimationFrame(resizeCanvas);
+      if (mode === "hand") requestAnimationFrame(() => resizeCanvas(false));
     }
 
     document.querySelectorAll(".mode-btn").forEach(btn => {
@@ -1541,7 +1535,6 @@
 
       if (currentUser && db) {
         const ref = doc(db, "artifacts", APP_ID, "users", currentUser.uid, "entries", id);
-        // No bloquea la UI si no hay conexión; persistentLocalCache encola y dispara onSnapshot
         setDoc(ref, entry).catch(err => {
           console.error("Error sincronizando nota:", err);
           showToast("Error al sincronizar: " + err.message, "#FF88A9");
@@ -1743,7 +1736,6 @@
     document.addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
       document.getElementById("cloudModal").classList.add("hidden");
-      toggleFontBar(false);
       const textPanel = document.getElementById("textModePanel");
       if (textPanel.classList.contains("fullscreen-panel")) {
         textPanel.classList.remove("fullscreen-panel");
@@ -1834,7 +1826,9 @@
     // =========================================================
     window.addEventListener("resize", () => resizeCanvas(false));
     applyFontScale(currentFontScale, false);
-    applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+    let savedTheme = false;
+    try { savedTheme = localStorage.getItem(THEME_KEY) === "dark"; } catch {}
+    applyTheme(savedTheme);
     setNowDefaults();
     renderCategoryGrid();
     renderHistoryCategoryFilters();
