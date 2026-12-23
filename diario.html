@@ -1,20 +1,34 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/svg+xml" href="./icon.svg" />
-<link rel="apple-touch-icon" href="./icon.svg" />
-<meta name="theme-color" content="#BEF24B" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="DIARIO.EXE" />
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DIARIO.EXE — Diario Personal</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="theme-color" content="#BEF24B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="DIARIO.EXE" />
+
+  <!-- Aplica la escala de fuente antes de renderizar para evitar saltos visuales -->
+  <script>
+    (function () {
+      try {
+        var saved = Number(localStorage.getItem("diario_exe_font_scale"));
+        if (saved >= 85 && saved <= 140) {
+          document.documentElement.style.fontSize = ((16 * saved) / 100) + "px";
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
   <style>
     :root {
       --bg-grid: #F9F9F9;
@@ -55,11 +69,18 @@
       background-size: 28px 28px;
       margin: 0;
       min-height: 100vh;
+      overflow-x: clip;
+      overflow-wrap: break-word;
     }
+
+    /* Escalas micro proporcionales con mínimo legible */
+    .neo-text-2xs { font-size: max(10px, 0.625rem); line-height: 1.3; }
+    .neo-text-xs  { font-size: max(11px, 0.6875rem); line-height: 1.3; }
 
     .font-display {
       font-family: 'Archivo Black', sans-serif;
       letter-spacing: -0.02em;
+      line-height: 1.15;
     }
 
     .neo-card {
@@ -89,13 +110,20 @@
       background-color: var(--surface);
       color: var(--ink);
       border: 2px solid var(--border);
+      min-width: 0;
     }
     .neo-input:focus {
       outline: none;
       box-shadow: 3px 3px 0px var(--purple);
     }
 
-    /* Censura visual */
+    /* Censura visual y alineación exacta entre textarea y capa borrosa */
+    #entryText,
+    #entryTextCensoredPreview {
+      font-family: 'Space Mono', monospace;
+      scrollbar-gutter: stable;
+      overflow-wrap: break-word;
+    }
     .censored-text {
       filter: blur(7px);
       user-select: none;
@@ -103,8 +131,12 @@
     }
     .censored-text:hover { filter: blur(3px); }
     .textarea-masked {
+      background-color: transparent !important;
       color: transparent !important;
       caret-color: var(--ink);
+    }
+    .textarea-masked::placeholder {
+      color: transparent !important;
     }
 
     /* Rueda de emociones */
@@ -125,7 +157,7 @@
       font-weight: 700;
     }
 
-    /* Lienzo stylus */
+    /* Lienzo stylus (renglones fijos en px para no desalinear trazos al cambiar fuente) */
     #handCanvas {
       touch-action: none;
       background-color: #FFFFFF;
@@ -138,16 +170,25 @@
       background-image: linear-gradient(to bottom, transparent 31px, #333333 32px);
     }
 
+    /* Indicador visual del color de pluma activo */
+    .pen-color.active-color {
+      outline: 3px solid var(--purple);
+      outline-offset: 2px;
+    }
+
     /* Pantalla completa (texto y lienzo) */
     .fullscreen-panel {
       position: fixed !important;
       inset: 0 !important;
       z-index: 9999 !important;
       background-color: var(--surface) !important;
-      padding: 16px !important;
+      padding: 1rem !important;
       display: flex !important;
       flex-direction: column !important;
       overflow-y: auto !important;
+    }
+    .fullscreen-panel textarea {
+      resize: none;
     }
 
     /* Scroll */
@@ -163,54 +204,79 @@
 <body class="flex flex-col">
 
   <!-- Notificaciones flotantes -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-[10000] flex flex-col gap-2 pointer-events-none no-print"></div>
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[10000] flex flex-col gap-2 max-w-[calc(100vw-2rem)] pointer-events-none no-print"></div>
 
   <!-- BARRA SUPERIOR -->
   <header class="sticky top-0 z-40 border-b-[3px] border-[var(--border)] bg-[var(--surface)] no-print">
-    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
       <!-- Marca -->
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <span class="px-2.5 py-1 text-xs font-display uppercase border-2 border-[var(--border)] bg-[var(--lime)] text-black">
           DIARIO.EXE
         </span>
       </div>
 
       <!-- Controles derechos -->
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <button id="toggleSoundBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase" title="Activar o silenciar sonidos">
-          🔊 <span class="hidden sm:inline" id="soundLabel">Sonido</span>
+      <div class="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+        <button id="toggleFontSizeBtn" type="button" class="neo-btn px-2 py-1 neo-text-xs uppercase" title="Ajustar tamaño de fuente" aria-expanded="false" aria-controls="fontSizeBar">
+          Aa <span id="fontSizeBadge">100%</span>
         </button>
 
-        <button id="toggleThemeBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase" title="Cambiar tema claro/oscuro">
-          🌙 <span class="hidden sm:inline" id="themeLabel">Oscuro</span>
+        <button id="toggleSoundBtn" type="button" class="neo-btn px-2 py-1 neo-text-xs uppercase" title="Activar o silenciar sonidos">
+          🔊 <span class="hidden sm:inline">Sonido</span>
         </button>
 
-        <button id="togglePrivacyBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase" title="Censurar texto dejando visibles las últimas 2 palabras">
+        <button id="toggleThemeBtn" type="button" class="neo-btn px-2 py-1 neo-text-xs uppercase" title="Cambiar tema claro/oscuro">
+          🌙 <span class="hidden sm:inline">Oscuro</span>
+        </button>
+
+        <button id="togglePrivacyBtn" type="button" class="neo-btn px-2 py-1 neo-text-xs uppercase" title="Censurar texto dejando visibles las últimas 2 palabras">
           <span id="privacyIcon">👁️</span> <span class="hidden sm:inline" id="privacyLabel">Censurar</span>
         </button>
 
-        <button id="openCloudModalBtn" type="button" class="neo-btn neo-btn-purple px-2.5 py-1 text-[11px] uppercase">
-          <span id="cloudStatusDot">⚪</span> <span id="cloudStatusLabel">Nube</span>
+        <button id="openCloudModalBtn" type="button" class="neo-btn neo-btn-purple px-2 py-1 neo-text-xs uppercase">
+          <span id="cloudStatusDot">⚪</span> <span id="cloudStatusLabel">Local</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Barra desplegable de tamaño de fuente -->
+    <div id="fontSizeBar" class="hidden border-t-2 border-[var(--border)] bg-[var(--surface)]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+          <span class="neo-text-xs font-bold uppercase whitespace-nowrap">Tamaño texto:</span>
+          <button id="fontDecBtn" type="button" class="neo-btn px-2 py-0.5 neo-text-xs uppercase" title="Reducir fuente">A−</button>
+          <input type="range" id="fontSizeSlider" min="85" max="140" step="5" value="100" class="flex-1 min-w-[7rem] max-w-[14rem] accent-[#7C4DFF] cursor-pointer" aria-label="Porcentaje de tamaño de fuente" />
+          <button id="fontIncBtn" type="button" class="neo-btn px-2 py-0.5 neo-text-xs uppercase" title="Aumentar fuente">A+</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-scale="85" class="font-preset neo-btn px-2 py-0.5 neo-text-2xs">85%</button>
+          <button type="button" data-scale="100" class="font-preset neo-btn px-2 py-0.5 neo-text-2xs">100%</button>
+          <button type="button" data-scale="115" class="font-preset neo-btn px-2 py-0.5 neo-text-2xs">115%</button>
+          <button type="button" data-scale="130" class="font-preset neo-btn px-2 py-0.5 neo-text-2xs">130%</button>
+          <button id="fontResetBtn" type="button" class="neo-btn neo-btn-pink px-2 py-0.5 neo-text-2xs uppercase">Restablecer</button>
+          <button id="closeFontSizeBarBtn" type="button" class="neo-btn px-2 py-0.5 neo-text-2xs uppercase" aria-label="Cerrar control de fuente">✕</button>
+        </div>
       </div>
     </div>
 
     <!-- Navegación principal -->
     <nav class="border-t-2 border-[var(--border)] bg-[var(--surface-alt)]">
       <div class="max-w-6xl mx-auto px-3 sm:px-5 py-1.5 flex gap-2 overflow-x-auto">
-        <button data-tab="write" class="tab-btn neo-btn neo-btn-lime px-3 py-1 text-xs uppercase whitespace-nowrap">1. Nuevo Registro</button>
-        <button data-tab="history" class="tab-btn neo-btn px-3 py-1 text-xs uppercase whitespace-nowrap">2. Historial</button>
-        <button data-tab="pdf" class="tab-btn neo-btn px-3 py-1 text-xs uppercase whitespace-nowrap">3. Editor PDF</button>
+        <button type="button" data-tab="write" class="tab-btn neo-btn neo-btn-lime px-3 py-1 text-xs uppercase whitespace-nowrap shrink-0">1. Nuevo Registro</button>
+        <button type="button" data-tab="history" class="tab-btn neo-btn px-3 py-1 text-xs uppercase whitespace-nowrap shrink-0">2. Historial</button>
+        <button type="button" data-tab="pdf" class="tab-btn neo-btn px-3 py-1 text-xs uppercase whitespace-nowrap shrink-0">3. Editor PDF</button>
       </div>
     </nav>
   </header>
 
   <!-- MODAL DE CUENTA / NUBE (FIREBASE) -->
   <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
-    <div class="neo-card w-full max-w-md p-5 space-y-4">
-      <div class="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
+    <div class="neo-card w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-2">
         <h2 class="font-display text-lg uppercase">Cuenta y Sincronización</h2>
-        <button id="closeCloudModalBtn" type="button" class="neo-btn neo-btn-pink px-2.5 py-0.5 text-xs">X</button>
+        <button id="closeCloudModalBtn" type="button" class="neo-btn neo-btn-pink px-2.5 py-0.5 text-xs shrink-0">X</button>
       </div>
 
       <p class="text-xs leading-relaxed text-[var(--muted)]">
@@ -219,16 +285,16 @@
 
       <div id="authLoggedOutView" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold uppercase mb-1">Correo electrónico</label>
+          <label for="authEmail" class="block text-xs font-bold uppercase mb-1">Correo electrónico</label>
           <input type="email" id="authEmail" placeholder="tu@correo.com" class="neo-input w-full px-3 py-2 text-xs" />
         </div>
         <div>
-          <label class="block text-xs font-bold uppercase mb-1">Contraseña</label>
+          <label for="authPassword" class="block text-xs font-bold uppercase mb-1">Contraseña</label>
           <input type="password" id="authPassword" placeholder="Mínimo 6 caracteres" class="neo-input w-full px-3 py-2 text-xs" />
         </div>
-        <div class="flex gap-2 pt-1">
-          <button id="authLoginBtn" type="button" class="neo-btn neo-btn-lime flex-1 py-2 text-xs uppercase">Entrar</button>
-          <button id="authSignupBtn" type="button" class="neo-btn neo-btn-purple flex-1 py-2 text-xs uppercase">Crear cuenta</button>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="authLoginBtn" type="button" class="neo-btn neo-btn-lime flex-1 min-w-[7rem] py-2 text-xs uppercase">Entrar</button>
+          <button id="authSignupBtn" type="button" class="neo-btn neo-btn-purple flex-1 min-w-[7rem] py-2 text-xs uppercase">Crear cuenta</button>
         </div>
       </div>
 
@@ -236,7 +302,7 @@
         <div class="p-3 border-2 border-[var(--border)] bg-[var(--surface-alt)] text-xs space-y-1">
           <p class="font-bold uppercase">Sesión activa:</p>
           <p id="authUserEmail" class="break-all"></p>
-          <p class="text-[10px] text-[var(--muted)] pt-1">ID: <span id="authUserId"></span></p>
+          <p class="neo-text-2xs text-[var(--muted)] pt-1 break-all">ID: <span id="authUserId"></span></p>
         </div>
         <button id="authLogoutBtn" type="button" class="neo-btn neo-btn-pink w-full py-2 text-xs uppercase">Cerrar sesión</button>
       </div>
@@ -249,47 +315,47 @@
     <!-- ==================== PESTAÑA 1: WIZARD DE REGISTRO ==================== -->
     <section id="tab-write" class="space-y-5">
 
-      <!-- Banner de edición (solo visible al editar una nota pasada) -->
+      <!-- Banner de edición -->
       <div id="editingBanner" class="hidden neo-card bg-[var(--pink)] text-black p-3 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-bold uppercase">✏️ Editando nota guardada (<span id="editingDateLabel"></span>)</span>
-        <button id="cancelEditBtn" type="button" class="neo-btn bg-white text-black px-3 py-1 text-xs uppercase">Cancelar edición</button>
+        <span class="text-xs font-bold uppercase break-words min-w-0">✏️ Editando nota guardada (<span id="editingDateLabel"></span>)</span>
+        <button id="cancelEditBtn" type="button" class="neo-btn bg-white text-black px-3 py-1 text-xs uppercase shrink-0">Cancelar edición</button>
       </div>
 
-      <!-- Indicador de pasos -->
-      <div class="grid grid-cols-3 gap-2 sm:gap-3">
-        <button type="button" data-step="1" class="step-pill neo-btn neo-btn-lime py-2 px-2 text-[11px] sm:text-xs uppercase">1. Momento</button>
-        <button type="button" data-step="2" class="step-pill neo-btn py-2 px-2 text-[11px] sm:text-xs uppercase">2. Emociones</button>
-        <button type="button" data-step="3" class="step-pill neo-btn py-2 px-2 text-[11px] sm:text-xs uppercase">3. Diario</button>
+      <!-- Indicador de pasos adaptable al tamaño de fuente -->
+      <div class="flex flex-wrap gap-2 sm:gap-3">
+        <button type="button" data-step="1" class="step-pill neo-btn neo-btn-lime flex-1 min-w-[7.2rem] py-2 px-2 neo-text-xs sm:text-xs uppercase leading-tight text-center">1. Momento</button>
+        <button type="button" data-step="2" class="step-pill neo-btn flex-1 min-w-[7.2rem] py-2 px-2 neo-text-xs sm:text-xs uppercase leading-tight text-center">2. Emociones</button>
+        <button type="button" data-step="3" class="step-pill neo-btn flex-1 min-w-[7.2rem] py-2 px-2 neo-text-xs sm:text-xs uppercase leading-tight text-center">3. Diario</button>
       </div>
 
       <!-- PASO 1: FECHA, HORA Y ENERGÍA -->
       <div id="step-1" class="neo-card p-4 sm:p-6 space-y-6">
         <div class="border-b-2 border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 1: Tu Momento</h2>
-            <p class="text-xs text-[var(--muted)]">La fecha y hora se completan en automático, pero puedes cambiarlas.</p>
+            <p class="text-xs text-[var(--muted)] mt-1">La fecha y hora se completan en automático, pero puedes cambiarlas.</p>
           </div>
-          <button id="setNowBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1.5 text-xs uppercase">↻ Hora actual</button>
+          <button id="setNowBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1.5 text-xs uppercase shrink-0">↻ Hora actual</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
+          <div class="min-w-0">
             <label for="entryDate" class="block text-xs font-bold uppercase mb-1.5">Fecha</label>
             <input type="date" id="entryDate" class="neo-input w-full px-3 py-2.5 text-sm" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="entryTime" class="block text-xs font-bold uppercase mb-1.5">Hora</label>
             <input type="time" id="entryTime" class="neo-input w-full px-3 py-2.5 text-sm" />
           </div>
         </div>
 
         <div class="p-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <label for="energySlider" class="text-xs font-bold uppercase">Nivel de energía (1 al 10)</label>
-            <span id="energyValueBadge" class="px-2.5 py-0.5 border-2 border-[var(--border)] bg-[var(--lime)] text-black text-xs font-bold">6 / 10</span>
+            <span id="energyValueBadge" class="px-2.5 py-0.5 border-2 border-[var(--border)] bg-[var(--lime)] text-black text-xs font-bold shrink-0">6 / 10</span>
           </div>
           <input type="range" id="energySlider" min="1" max="10" value="6" class="w-full accent-[#7C4DFF] cursor-pointer" />
-          <div class="flex justify-between text-[10px] text-[var(--muted)] uppercase">
+          <div class="flex flex-wrap justify-between gap-2 neo-text-2xs text-[var(--muted)] uppercase">
             <span>Agotado (1)</span>
             <span>Normal (5)</span>
             <span>A tope (10)</span>
@@ -304,33 +370,33 @@
       <!-- PASO 2: RUEDA DE EMOCIONES -->
       <div id="step-2" class="hidden neo-card p-4 sm:p-6 space-y-5">
         <div class="border-b-2 border-[var(--border)] pb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 2: Rueda de Emociones</h2>
-            <p class="text-xs text-[var(--muted)]">Toca uno o varios sectores (opcional). Puedes seguir sin marcar ninguna.</p>
+            <p class="text-xs text-[var(--muted)] mt-1">Toca uno o varios sectores (opcional). Puedes seguir sin marcar ninguna.</p>
           </div>
-          <button id="clearEmotionsBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1 text-xs uppercase">Limpiar</button>
+          <button id="clearEmotionsBtn" type="button" class="neo-btn neo-btn-pink px-3 py-1 text-xs uppercase shrink-0">Limpiar</button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div class="lg:col-span-8 flex justify-center overflow-x-auto py-1">
+          <div class="lg:col-span-8 flex justify-center overflow-x-auto py-1 min-w-0">
             <div class="w-full max-w-[520px] aspect-square">
               <svg id="emotionWheelSvg" viewBox="-360 -360 720 720" class="w-full h-full select-none"></svg>
             </div>
           </div>
 
-          <div class="lg:col-span-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] p-4 space-y-4">
-            <div class="flex items-center justify-between">
+          <div class="lg:col-span-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] p-4 space-y-4 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase">Seleccionadas</span>
               <span id="selectedCount" class="px-2 py-0.5 border-2 border-[var(--border)] bg-[var(--lime)] text-black text-xs font-bold">0</span>
             </div>
-            <div id="selectedEmotionsList" class="flex flex-wrap gap-1.5 min-h-[54px]">
+            <div id="selectedEmotionsList" class="flex flex-wrap gap-1.5 min-h-[3.375rem]">
               <span class="text-xs italic text-[var(--muted)]">Ninguna seleccionada.</span>
             </div>
             <div class="pt-3 border-t-2 border-[var(--border)] space-y-2">
-              <label for="customEmotionInput" class="block text-[11px] font-bold uppercase">Añadir otra emoción</label>
+              <label for="customEmotionInput" class="block neo-text-xs font-bold uppercase">Añadir otra emoción</label>
               <div class="flex gap-1.5">
                 <input type="text" id="customEmotionInput" placeholder="Ej. Ilusionado..." class="neo-input flex-1 px-2.5 py-1.5 text-xs" />
-                <button id="addCustomEmotionBtn" type="button" class="neo-btn neo-btn-purple px-3 py-1.5 text-xs">+</button>
+                <button id="addCustomEmotionBtn" type="button" class="neo-btn neo-btn-purple px-3 py-1.5 text-xs shrink-0">+</button>
               </div>
             </div>
           </div>
@@ -346,7 +412,7 @@
       <div id="step-3" class="hidden neo-card p-4 sm:p-6 space-y-5">
         <div class="border-b-2 border-[var(--border)] pb-3">
           <h2 class="font-display text-xl sm:text-2xl uppercase">Paso 3: Tu Diario</h2>
-          <p class="text-xs text-[var(--muted)]">Elige una categoría y escribe con teclado o con tu Huawei M-Pencil.</p>
+          <p class="text-xs text-[var(--muted)] mt-1">Elige una categoría y escribe con teclado o con tu Huawei M-Pencil.</p>
         </div>
 
         <!-- Categorías -->
@@ -364,35 +430,35 @@
         <!-- MODO TEXTO -->
         <div id="textModePanel" class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] text-[var(--muted)]">Con "Censurar" activo se ven solo tus últimas 2 palabras.</span>
-            <button id="toggleTextFullscreenBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase">⛶ Pantalla completa</button>
+            <span class="neo-text-xs text-[var(--muted)]">Con "Censurar" activo se ven solo tus últimas 2 palabras.</span>
+            <button id="toggleTextFullscreenBtn" type="button" class="neo-btn px-2.5 py-1 neo-text-xs uppercase shrink-0">⛶ Pantalla completa</button>
           </div>
-          <div class="relative flex-1 flex flex-col">
-            <textarea id="entryText" rows="7" placeholder="Escribe libremente..." class="neo-input w-full flex-1 p-4 text-sm leading-relaxed resize-y min-h-[200px]"></textarea>
-            <div id="entryTextCensoredPreview" class="hidden absolute inset-0 p-4 border-2 border-[var(--border)] bg-[var(--surface)] text-sm leading-relaxed overflow-y-auto whitespace-pre-wrap pointer-events-none"></div>
+          <div class="relative flex-1 flex flex-col min-h-[12.5rem]">
+            <div id="entryTextCensoredPreview" aria-hidden="true" class="hidden absolute inset-0 z-0 p-4 border-2 border-[var(--border)] bg-[var(--surface)] text-sm leading-relaxed overflow-y-auto whitespace-pre-wrap break-words pointer-events-none"></div>
+            <textarea id="entryText" rows="7" placeholder="Escribe libremente..." class="neo-input relative z-10 w-full flex-1 p-4 text-sm leading-relaxed resize-y min-h-[12.5rem] break-words"></textarea>
           </div>
         </div>
 
         <!-- MODO MANO ALZADA (M-PENCIL) -->
         <div id="handModePanel" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 border-2 border-[var(--border)] bg-[var(--surface-alt)]">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" class="pen-color w-6 h-6 border-2 border-black bg-black" data-color="#000000" title="Negro"></button>
-              <button type="button" class="pen-color w-6 h-6 border-2 border-black bg-[#7C4DFF]" data-color="#7C4DFF" title="Morado"></button>
-              <button type="button" class="pen-color w-6 h-6 border-2 border-black bg-[#D6336C]" data-color="#D6336C" title="Magenta"></button>
-              <button type="button" class="pen-color w-6 h-6 border-2 border-black bg-[#2B8A3E]" data-color="#2B8A3E" title="Verde"></button>
-              <button type="button" id="eraserBtn" class="neo-btn px-2.5 py-1 text-[11px] uppercase">Borrador</button>
-              <button type="button" id="penOnlyBtn" class="neo-btn neo-btn-lime px-2.5 py-1 text-[11px] uppercase" title="Evita dibujar con los dedos o la palma">Solo lápiz: SÍ</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="pen-color active-color w-6 h-6 border-2 border-[var(--border)] bg-black" data-color="#000000" title="Negro" aria-label="Color negro"></button>
+              <button type="button" class="pen-color w-6 h-6 border-2 border-[var(--border)] bg-[#7C4DFF]" data-color="#7C4DFF" title="Morado" aria-label="Color morado"></button>
+              <button type="button" class="pen-color w-6 h-6 border-2 border-[var(--border)] bg-[#D6336C]" data-color="#D6336C" title="Magenta" aria-label="Color magenta"></button>
+              <button type="button" class="pen-color w-6 h-6 border-2 border-[var(--border)] bg-[#2B8A3E]" data-color="#2B8A3E" title="Verde" aria-label="Color verde"></button>
+              <button type="button" id="eraserBtn" class="neo-btn px-2.5 py-1 neo-text-xs uppercase">Borrador</button>
+              <button type="button" id="penOnlyBtn" class="neo-btn neo-btn-lime px-2.5 py-1 neo-text-xs uppercase" title="Evita dibujar con los dedos o la palma">Solo lápiz: SÍ</button>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" id="addLinesBtn" class="neo-btn px-2.5 py-1 text-[11px] uppercase">+ Renglones</button>
-              <button type="button" id="undoStrokeBtn" class="neo-btn px-2.5 py-1 text-[11px] uppercase">Deshacer</button>
-              <button type="button" id="clearCanvasBtn" class="neo-btn neo-btn-pink px-2.5 py-1 text-[11px] uppercase">Limpiar</button>
-              <button type="button" id="toggleCanvasFullscreenBtn" class="neo-btn neo-btn-purple px-2.5 py-1 text-[11px] uppercase">⛶ Pantalla completa</button>
+              <button type="button" id="addLinesBtn" class="neo-btn px-2.5 py-1 neo-text-xs uppercase">+ Renglones</button>
+              <button type="button" id="undoStrokeBtn" class="neo-btn px-2.5 py-1 neo-text-xs uppercase">Deshacer</button>
+              <button type="button" id="clearCanvasBtn" class="neo-btn neo-btn-pink px-2.5 py-1 neo-text-xs uppercase">Limpiar</button>
+              <button type="button" id="toggleCanvasFullscreenBtn" class="neo-btn neo-btn-purple px-2.5 py-1 neo-text-xs uppercase">⛶ Pantalla completa</button>
             </div>
           </div>
 
-          <div class="border-2 border-[var(--border)] overflow-auto max-h-[68vh] privacy-target">
+          <div class="border-2 border-[var(--border)] overflow-auto max-h-[68vh] flex-1 privacy-target">
             <canvas id="handCanvas" class="w-full block" style="height: 320px;"></canvas>
           </div>
         </div>
@@ -410,21 +476,21 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-display text-xl uppercase">Historial</h2>
           <div class="flex flex-wrap gap-1.5">
-            <button id="expandAllBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase">Expandir todo</button>
-            <button id="collapseAllBtn" type="button" class="neo-btn px-2.5 py-1 text-[11px] uppercase">Contraer todo</button>
+            <button id="expandAllBtn" type="button" class="neo-btn px-2.5 py-1 neo-text-xs uppercase">Expandir todo</button>
+            <button id="collapseAllBtn" type="button" class="neo-btn px-2.5 py-1 neo-text-xs uppercase">Contraer todo</button>
           </div>
         </div>
 
         <!-- Filtros de búsqueda -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-          <input type="text" id="filterSearch" placeholder="Buscar palabra, emoción..." class="neo-input sm:col-span-2 px-3 py-1.5 text-xs" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+          <input type="text" id="filterSearch" placeholder="Buscar palabra, emoción..." class="neo-input lg:col-span-2 px-3 py-1.5 text-xs" />
           <input type="date" id="filterDateStart" class="neo-input px-2.5 py-1.5 text-xs" title="Desde fecha" />
           <input type="date" id="filterDateEnd" class="neo-input px-2.5 py-1.5 text-xs" title="Hasta fecha" />
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="historyCategoryFilters" class="flex flex-wrap gap-1"></div>
-          <button id="clearFiltersBtn" type="button" class="neo-btn neo-btn-pink px-2.5 py-1 text-[11px] uppercase">Limpiar filtros</button>
+          <div id="historyCategoryFilters" class="flex flex-wrap gap-1 min-w-0"></div>
+          <button id="clearFiltersBtn" type="button" class="neo-btn neo-btn-pink px-2.5 py-1 neo-text-xs uppercase shrink-0">Limpiar filtros</button>
         </div>
       </div>
 
@@ -436,11 +502,11 @@
       <div class="neo-card p-4 flex flex-wrap items-end justify-between gap-3 no-print">
         <div class="flex flex-wrap items-end gap-2">
           <div>
-            <label class="block text-[10px] font-bold uppercase mb-1">Desde</label>
+            <label for="pdfStart" class="block neo-text-2xs font-bold uppercase mb-1">Desde</label>
             <input type="date" id="pdfStart" class="neo-input px-2.5 py-1.5 text-xs" />
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase mb-1">Hasta</label>
+            <label for="pdfEnd" class="block neo-text-2xs font-bold uppercase mb-1">Hasta</label>
             <input type="date" id="pdfEnd" class="neo-input px-2.5 py-1.5 text-xs" />
           </div>
           <button id="buildPdfPreviewBtn" type="button" class="neo-btn neo-btn-purple px-3.5 py-1.5 text-xs uppercase">Cargar registros</button>
@@ -456,7 +522,7 @@
       </div>
 
       <div class="overflow-x-auto pb-8">
-        <div id="pdfDocumentSheet" contenteditable="true" class="mx-auto max-w-[780px] min-h-[900px] bg-white text-black border-[3px] border-black shadow-[6px_6px_0_#000] p-8 sm:p-12 leading-relaxed focus:outline-none">
+        <div id="pdfDocumentSheet" contenteditable="true" class="mx-auto w-full max-w-[780px] min-h-[56rem] bg-white text-black border-[3px] border-black shadow-[6px_6px_0_#000] p-6 sm:p-10 leading-relaxed focus:outline-none break-words">
           <div class="border-b-4 border-black pb-3 mb-6">
             <h1 class="font-display text-3xl uppercase">DIARIO.EXE</h1>
             <p class="text-xs text-neutral-600 mt-1">Hoja editable — carga tus registros arriba y agrega imágenes locales (no se suben a la nube).</p>
@@ -489,7 +555,39 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================
-    // 1. CONFIGURACIÓN DE FIREBASE
+    // 0. UTILIDADES GENERALES
+    // =========================================================
+    const HTML_ESCAPE_MAP = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => HTML_ESCAPE_MAP[ch]);
+    }
+
+    function formatLocalDate(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function showToast(msg, color = "#BEF24B") {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = "px-4 py-2 text-xs font-bold uppercase border-2 border-black text-black shadow-[3px_3px_0_#000] break-words";
+      el.style.backgroundColor = color;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    // =========================================================
+    // 1. CONFIGURACIÓN DE FIREBASE Y ALMACENAMIENTO
     // =========================================================
     const firebaseConfig = {
       apiKey: "AIzaSyAbaEAZp43yscfnftOeh3BI-9Y_Q84JHI0",
@@ -523,8 +621,8 @@
     function updateCloudBadge(status, label) {
       const dot = document.getElementById("cloudStatusDot");
       const text = document.getElementById("cloudStatusLabel");
-      if (status === "online") { dot.textContent = "🟢"; text.textContent = label || "Nube"; }
-      else if (status === "syncing") { dot.textContent = "🟡"; text.textContent = label || "Sync"; }
+      if (status === "online") { dot.textContent = "🟢"; text.textContent = label || "Sincronizado"; }
+      else if (status === "syncing") { dot.textContent = "🟡"; text.textContent = label || "Pendiente"; }
       else { dot.textContent = "⚪"; text.textContent = label || "Local"; }
     }
 
@@ -541,18 +639,8 @@
       return currentUser ? entriesCache : loadLocalEntries();
     }
 
-    function showToast(msg, color = "#BEF24B") {
-      const container = document.getElementById("toastContainer");
-      const el = document.createElement("div");
-      el.className = "px-4 py-2 text-xs font-bold uppercase border-2 border-black text-black shadow-[3px_3px_0_#000]";
-      el.style.backgroundColor = color;
-      el.textContent = msg;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 2600);
-    }
-
     // Autenticación y sincronización en tiempo real
-    if (auth) {
+    if (auth && db) {
       onAuthStateChanged(auth, user => {
         currentUser = user;
         const outView = document.getElementById("authLoggedOutView");
@@ -569,8 +657,12 @@
 
           const colRef = collection(db, "artifacts", APP_ID, "users", user.uid, "entries");
           unsubscribeSnapshot = onSnapshot(colRef, snap => {
-            entriesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            updateCloudBadge("online", "Sincronizado");
+            entriesCache = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+            if (snap.metadata.hasPendingWrites) {
+              updateCloudBadge("syncing", "Pendiente");
+            } else {
+              updateCloudBadge("online", "Sincronizado");
+            }
             renderHistory();
           }, err => {
             console.error("Error leyendo Firestore:", err);
@@ -594,11 +686,14 @@
     });
 
     document.getElementById("authLoginBtn").addEventListener("click", async () => {
+      if (!auth) return showToast("Firebase no disponible", "#FF88A9");
       const email = document.getElementById("authEmail").value.trim();
-      const pass = document.getElementById("authPassword").value;
+      const passEl = document.getElementById("authPassword");
+      const pass = passEl.value;
       if (!email || !pass) return showToast("Completa correo y contraseña", "#FF88A9");
       try {
         await signInWithEmailAndPassword(auth, email, pass);
+        passEl.value = "";
         showToast("Sesión iniciada");
         document.getElementById("cloudModal").classList.add("hidden");
       } catch (e) {
@@ -607,11 +702,14 @@
     });
 
     document.getElementById("authSignupBtn").addEventListener("click", async () => {
+      if (!auth) return showToast("Firebase no disponible", "#FF88A9");
       const email = document.getElementById("authEmail").value.trim();
-      const pass = document.getElementById("authPassword").value;
+      const passEl = document.getElementById("authPassword");
+      const pass = passEl.value;
       if (!email || pass.length < 6) return showToast("Contraseña mínima de 6 caracteres", "#FF88A9");
       try {
         await createUserWithEmailAndPassword(auth, email, pass);
+        passEl.value = "";
         showToast("Cuenta creada y conectada");
         document.getElementById("cloudModal").classList.add("hidden");
       } catch (e) {
@@ -620,12 +718,63 @@
     });
 
     document.getElementById("authLogoutBtn").addEventListener("click", async () => {
+      if (!auth) return;
       await signOut(auth);
       showToast("Sesión cerrada", "#FF88A9");
     });
 
     // =========================================================
-    // 2. SONIDOS (MÁQUINA DE ESCRIBIR CLÁSICA + CLIC DE BOTÓN)
+    // 2. TAMAÑO DE FUENTE ADAPTABLE (85% – 140%)
+    // =========================================================
+    const FONT_SCALE_KEY = "diario_exe_font_scale";
+    const FONT_MIN = 85;
+    const FONT_MAX = 140;
+    const FONT_STEP = 5;
+    const FONT_DEFAULT = 100;
+
+    let currentFontScale = Number(localStorage.getItem(FONT_SCALE_KEY)) || FONT_DEFAULT;
+
+    function applyFontScale(scale, persist = true) {
+      const clamped = Math.min(FONT_MAX, Math.max(FONT_MIN, Number(scale) || FONT_DEFAULT));
+      currentFontScale = clamped;
+      document.documentElement.style.fontSize = `${(16 * clamped) / 100}px`;
+      document.getElementById("fontSizeBadge").textContent = `${clamped}%`;
+      document.getElementById("fontSizeSlider").value = String(clamped);
+
+      document.querySelectorAll(".font-preset").forEach(btn => {
+        btn.classList.toggle("neo-btn-lime", Number(btn.dataset.scale) === clamped);
+      });
+
+      if (persist) {
+        try { localStorage.setItem(FONT_SCALE_KEY, String(clamped)); } catch {}
+      }
+
+      if (!document.getElementById("handModePanel").classList.contains("hidden")) {
+        requestAnimationFrame(resizeCanvas);
+      }
+    }
+
+    function toggleFontBar(force) {
+      const bar = document.getElementById("fontSizeBar");
+      const btn = document.getElementById("toggleFontSizeBtn");
+      const willOpen = typeof force === "boolean" ? force : bar.classList.contains("hidden");
+      bar.classList.toggle("hidden", !willOpen);
+      btn.setAttribute("aria-expanded", String(willOpen));
+      btn.classList.toggle("neo-btn-lime", willOpen);
+    }
+
+    document.getElementById("toggleFontSizeBtn").addEventListener("click", () => toggleFontBar());
+    document.getElementById("closeFontSizeBarBtn").addEventListener("click", () => toggleFontBar(false));
+    document.getElementById("fontSizeSlider").addEventListener("input", e => applyFontScale(e.currentTarget.value));
+    document.getElementById("fontDecBtn").addEventListener("click", () => applyFontScale(currentFontScale - FONT_STEP));
+    document.getElementById("fontIncBtn").addEventListener("click", () => applyFontScale(currentFontScale + FONT_STEP));
+    document.getElementById("fontResetBtn").addEventListener("click", () => applyFontScale(FONT_DEFAULT));
+    document.querySelectorAll(".font-preset").forEach(btn => {
+      btn.addEventListener("click", () => applyFontScale(btn.dataset.scale));
+    });
+
+    // =========================================================
+    // 3. SONIDOS (MÁQUINA DE ESCRIBIR + CLIC DE BOTÓN)
     // =========================================================
     let soundEnabled = true;
     let audioCtx = null;
@@ -674,10 +823,12 @@
           return;
         }
 
-        const bufferSize = ctx.sampleRate * 0.03;
+        const bufferSize = Math.floor(ctx.sampleRate * 0.03);
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+        }
 
         const noise = ctx.createBufferSource();
         noise.buffer = buffer;
@@ -697,9 +848,9 @@
       } catch {}
     }
 
-    document.getElementById("toggleSoundBtn").addEventListener("click", () => {
+    document.getElementById("toggleSoundBtn").addEventListener("click", e => {
       soundEnabled = !soundEnabled;
-      document.getElementById("toggleSoundBtn").innerHTML = `${soundEnabled ? "🔊" : "🔇"} <span class="hidden sm:inline">${soundEnabled ? "Sonido" : "Silencio"}</span>`;
+      e.currentTarget.innerHTML = `${soundEnabled ? "🔊" : "🔇"} <span class="hidden sm:inline">${soundEnabled ? "Sonido" : "Silencio"}</span>`;
     });
 
     document.addEventListener("click", e => {
@@ -707,22 +858,23 @@
     });
 
     // =========================================================
-    // 3. MODO OSCURO
+    // 4. MODO OSCURO
     // =========================================================
     const THEME_KEY = "diario_exe_theme";
+
     function applyTheme(dark) {
       document.body.classList.toggle("dark-mode", dark);
       document.getElementById("toggleThemeBtn").innerHTML = `${dark ? "☀️" : "🌙"} <span class="hidden sm:inline">${dark ? "Claro" : "Oscuro"}</span>`;
-      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+      try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {}
+      redrawCanvas();
     }
-    applyTheme(localStorage.getItem(THEME_KEY) === "dark");
 
     document.getElementById("toggleThemeBtn").addEventListener("click", () => {
       applyTheme(!document.body.classList.contains("dark-mode"));
     });
 
     // =========================================================
-    // 4. CATEGORÍAS
+    // 5. CATEGORÍAS
     // =========================================================
     const CATEGORIES = [
       { id: "pensamiento", label: "Pensamiento", color: "#BEF24B" },
@@ -755,7 +907,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         const active = selectedCategory === cat.id;
-        btn.className = `neo-btn px-2.5 py-1 text-[11px] uppercase ${active ? "ring-2 ring-offset-1 ring-[var(--border)]" : "opacity-75"}`;
+        btn.className = `neo-btn px-2.5 py-1 neo-text-xs uppercase ${active ? "ring-2 ring-offset-1 ring-[var(--border)]" : "opacity-75"}`;
         btn.style.backgroundColor = active ? cat.color : "var(--surface)";
         btn.style.color = active ? "#000000" : "var(--ink)";
         btn.textContent = cat.label;
@@ -772,25 +924,33 @@
       wrap.innerHTML = "";
       const allBtn = document.createElement("button");
       allBtn.type = "button";
-      allBtn.className = `neo-btn px-2 py-0.5 text-[10px] uppercase ${activeHistoryCategory === "todas" ? "neo-btn-lime" : ""}`;
+      allBtn.className = `neo-btn px-2 py-0.5 neo-text-2xs uppercase ${activeHistoryCategory === "todas" ? "neo-btn-lime" : ""}`;
       allBtn.textContent = "Todas";
-      allBtn.addEventListener("click", () => { activeHistoryCategory = "todas"; renderHistory(); renderHistoryCategoryFilters(); });
+      allBtn.addEventListener("click", () => {
+        activeHistoryCategory = "todas";
+        renderHistoryCategoryFilters();
+        renderHistory();
+      });
       wrap.appendChild(allBtn);
 
       CATEGORIES.forEach(cat => {
         const btn = document.createElement("button");
         btn.type = "button";
         const active = activeHistoryCategory === cat.id;
-        btn.className = `neo-btn px-2 py-0.5 text-[10px] uppercase ${active ? "" : "opacity-75"}`;
+        btn.className = `neo-btn px-2 py-0.5 neo-text-2xs uppercase ${active ? "" : "opacity-75"}`;
         if (active) { btn.style.backgroundColor = cat.color; btn.style.color = "#000000"; }
         btn.textContent = cat.label;
-        btn.addEventListener("click", () => { activeHistoryCategory = cat.id; renderHistory(); renderHistoryCategoryFilters(); });
+        btn.addEventListener("click", () => {
+          activeHistoryCategory = cat.id;
+          renderHistoryCategoryFilters();
+          renderHistory();
+        });
         wrap.appendChild(btn);
       });
     }
 
     // =========================================================
-    // 5. RUEDA DE EMOCIONES (3 NIVELES)
+    // 6. RUEDA DE EMOCIONES (3 NIVELES)
     // =========================================================
     const WHEEL_DATA = [
       {
@@ -968,24 +1128,38 @@
       list.innerHTML = "";
       selectedEmotions.forEach(em => {
         const chip = document.createElement("span");
-        chip.className = "inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold border-2 border-black text-black";
+        chip.className = "inline-flex items-center gap-1 px-2 py-0.5 neo-text-xs font-bold border-2 border-black text-black break-all";
         chip.style.backgroundColor = em.color || "#BEF24B";
-        chip.innerHTML = `${em.label} <button type="button" class="font-black">×</button>`;
-        chip.querySelector("button").addEventListener("click", () => {
+        chip.appendChild(document.createTextNode(em.label + " "));
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "font-black";
+        removeBtn.textContent = "×";
+        removeBtn.setAttribute("aria-label", `Quitar ${em.label}`);
+        removeBtn.addEventListener("click", () => {
           selectedEmotions.delete(em.label);
           renderSelectedEmotions();
         });
+        chip.appendChild(removeBtn);
         list.appendChild(chip);
       });
     }
 
-    document.getElementById("addCustomEmotionBtn").addEventListener("click", () => {
+    function addCustomEmotion() {
       const input = document.getElementById("customEmotionInput");
       const val = input.value.trim().toUpperCase();
       if (!val) return;
       selectedEmotions.set(val, { label: val, color: "#BEF24B" });
       input.value = "";
       renderSelectedEmotions();
+    }
+
+    document.getElementById("addCustomEmotionBtn").addEventListener("click", addCustomEmotion);
+    document.getElementById("customEmotionInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addCustomEmotion();
+      }
     });
 
     document.getElementById("clearEmotionsBtn").addEventListener("click", () => {
@@ -994,11 +1168,11 @@
     });
 
     // =========================================================
-    // 6. WIZARD (PASOS) Y FECHA/HORA AUTOMÁTICAS
+    // 7. WIZARD (PASOS) Y FECHA/HORA LOCAL
     // =========================================================
     function setNowDefaults() {
       const now = new Date();
-      document.getElementById("entryDate").value = now.toISOString().split("T")[0];
+      document.getElementById("entryDate").value = formatLocalDate(now);
       const hh = String(now.getHours()).padStart(2, "0");
       const mm = String(now.getMinutes()).padStart(2, "0");
       document.getElementById("entryTime").value = `${hh}:${mm}`;
@@ -1007,7 +1181,7 @@
     document.getElementById("setNowBtn").addEventListener("click", setNowDefaults);
 
     document.getElementById("energySlider").addEventListener("input", e => {
-      document.getElementById("energyValueBadge").textContent = `${e.target.value} / 10`;
+      document.getElementById("energyValueBadge").textContent = `${e.currentTarget.value} / 10`;
     });
 
     function goToStep(step) {
@@ -1018,7 +1192,7 @@
         btn.classList.toggle("neo-btn-lime", Number(btn.dataset.step) === step);
       });
       if (step === 3 && !document.getElementById("handModePanel").classList.contains("hidden")) {
-        setTimeout(resizeCanvas, 50);
+        requestAnimationFrame(resizeCanvas);
       }
     }
 
@@ -1029,137 +1203,260 @@
       btn.addEventListener("click", () => goToStep(Number(btn.dataset.goto)));
     });
 
-    // Modo texto vs Mano alzada
-    document.querySelectorAll(".mode-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const mode = btn.dataset.mode;
-        document.getElementById("textModePanel").classList.toggle("hidden", mode !== "text");
-        document.getElementById("handModePanel").classList.toggle("hidden", mode !== "hand");
-        document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("neo-btn-purple", b.dataset.mode === mode));
-        if (mode === "hand") setTimeout(resizeCanvas, 40);
+    function setInputMode(mode) {
+      document.getElementById("textModePanel").classList.toggle("hidden", mode !== "text");
+      document.getElementById("handModePanel").classList.toggle("hidden", mode !== "hand");
+      document.querySelectorAll(".mode-btn").forEach(b => {
+        b.classList.toggle("neo-btn-purple", b.dataset.mode === mode);
       });
+      if (mode === "hand") requestAnimationFrame(resizeCanvas);
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => setInputMode(btn.dataset.mode));
     });
 
-    // Pantalla completa modo texto
     document.getElementById("toggleTextFullscreenBtn").addEventListener("click", e => {
       const panel = document.getElementById("textModePanel");
       const active = panel.classList.toggle("fullscreen-panel");
-      e.target.textContent = active ? "✕ Salir pantalla completa" : "⛶ Pantalla completa";
+      e.currentTarget.textContent = active ? "✕ Salir pantalla completa" : "⛶ Pantalla completa";
     });
 
     // =========================================================
-    // 7. LIENZO HUAWEI M-PENCIL (RECHAZO DE PALMA + RENGLONES)
+    // 8. LIENZO HUAWEI M-PENCIL (PRESIÓN REAL + TRAZO INCREMENTAL)
     // =========================================================
     const canvas = document.getElementById("handCanvas");
     const ctx = canvas.getContext("2d");
+    const DEFAULT_CANVAS_HEIGHT = 320;
     let strokes = [];
     let currentStroke = null;
     let penColor = "#000000";
     let isEraser = false;
     let penOnly = true;
-    let canvasHeight = 320;
+    let canvasHeight = DEFAULT_CANVAS_HEIGHT;
+    let lastCanvasWidth = 0;
+    let lastCanvasHeight = 0;
+    let lastDpr = 0;
 
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width) return;
-      const dpr = window.devicePixelRatio || 1;
-      canvas.style.height = `${canvasHeight}px`;
-      canvas.width = rect.width * dpr;
-      canvas.height = canvasHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      redrawCanvas();
+    function getDisplayColor(color) {
+      const isDark = document.body.classList.contains("dark-mode");
+      return isDark && color.toLowerCase() === "#000000" ? "#F5F5F5" : color;
+    }
+
+    function getLineWidth(pressure, eraser) {
+      return eraser ? 20 : Math.max(1.4, (pressure || 0.5) * 4.5);
+    }
+
+    function drawDot(p, color, eraser) {
+      const r = getLineWidth(p.p, eraser) / 2;
+      ctx.save();
+      ctx.globalCompositeOperation = eraser ? "destination-out" : "source-over";
+      ctx.fillStyle = getDisplayColor(color);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLineSegment(p0, p1, pressure, color, eraser) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.globalCompositeOperation = eraser ? "destination-out" : "source-over";
+      ctx.strokeStyle = getDisplayColor(color);
+      ctx.lineWidth = getLineWidth(pressure, eraser);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawQuadSegment(from, ctrl, to, pressure, color, eraser) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.globalCompositeOperation = eraser ? "destination-out" : "source-over";
+      ctx.strokeStyle = getDisplayColor(color);
+      ctx.lineWidth = getLineWidth(pressure, eraser);
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.quadraticCurveTo(ctrl.x, ctrl.y, to.x, to.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFullStroke(s) {
+      const pts = s.points;
+      if (!pts || !pts.length) return;
+      if (pts.length === 1) {
+        drawDot(pts[0], s.color, s.eraser);
+        return;
+      }
+      if (pts.length === 2) {
+        drawLineSegment(pts[0], pts[1], pts[1].p, s.color, s.eraser);
+        return;
+      }
+      const firstMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      drawLineSegment(pts[0], firstMid, pts[1].p, s.color, s.eraser);
+
+      for (let i = 1; i < pts.length - 1; i++) {
+        const prevMid = { x: (pts[i - 1].x + pts[i].x) / 2, y: (pts[i - 1].y + pts[i].y) / 2 };
+        const nextMid = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 };
+        drawQuadSegment(prevMid, pts[i], nextMid, pts[i].p, s.color, s.eraser);
+      }
+
+      const last = pts[pts.length - 1];
+      const prev = pts[pts.length - 2];
+      const lastMid = { x: (prev.x + last.x) / 2, y: (prev.y + last.y) / 2 };
+      drawLineSegment(lastMid, last, last.p, s.color, s.eraser);
     }
 
     function redrawCanvas() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      strokes.forEach(s => {
-        if (s.points.length < 2) return;
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.globalCompositeOperation = s.eraser ? "destination-out" : "source-over";
-        ctx.strokeStyle = s.color;
-        ctx.beginPath();
-        ctx.moveTo(s.points[0].x, s.points[0].y);
-        for (let i = 1; i < s.points.length - 1; i++) {
-          const xc = (s.points[i].x + s.points[i + 1].x) / 2;
-          const yc = (s.points[i].y + s.points[i + 1].y) / 2;
-          ctx.lineWidth = s.eraser ? 20 : Math.max(1.4, (s.points[i].p || 0.5) * 4.5);
-          ctx.quadraticCurveTo(s.points[i].x, s.points[i].y, xc, yc);
-        }
-        ctx.stroke();
-        ctx.restore();
+      strokes.forEach(drawFullStroke);
+    }
+
+    function resizeCanvas(force = false) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.round(rect.width);
+      const h = Math.round(canvasHeight);
+      if (!force && w === lastCanvasWidth && h === lastCanvasHeight && dpr === lastDpr) return;
+
+      lastCanvasWidth = w;
+      lastCanvasHeight = h;
+      lastDpr = dpr;
+      canvas.style.height = `${h}px`;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawCanvas();
+    }
+
+    function updateActivePenUI() {
+      document.querySelectorAll(".pen-color").forEach(btn => {
+        btn.classList.toggle("active-color", !isEraser && btn.dataset.color === penColor);
       });
+      document.getElementById("eraserBtn").classList.toggle("neo-btn-pink", isEraser);
+    }
+
+    function getPointerPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        p: e.pressure || 0.5
+      };
     }
 
     canvas.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       if (penOnly && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
-      const rect = canvas.getBoundingClientRect();
-      currentStroke = {
-        color: penColor,
-        eraser: isEraser,
-        points: [{ x: e.clientX - rect.left, y: e.clientY - rect.top, p: e.pressure || 0.5 }]
-      };
+      const pt = getPointerPoint(e);
+      currentStroke = { color: penColor, eraser: isEraser, points: [pt] };
       strokes.push(currentStroke);
+      drawDot(pt, currentStroke.color, currentStroke.eraser);
     });
 
     canvas.addEventListener("pointermove", e => {
       if (!currentStroke) return;
       if (penOnly && e.pointerType !== "pen" && e.pointerType !== "mouse") return;
       e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
-      currentStroke.points.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, p: e.pressure || 0.5 });
+      const pt = getPointerPoint(e);
+      const pts = currentStroke.points;
+      pts.push(pt);
+      const n = pts.length;
+      if (n === 2) {
+        const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+        drawLineSegment(pts[0], mid, pts[1].p, currentStroke.color, currentStroke.eraser);
+      } else if (n >= 3) {
+        const pA = pts[n - 3];
+        const pB = pts[n - 2];
+        const pC = pts[n - 1];
+        const prevMid = { x: (pA.x + pB.x) / 2, y: (pA.y + pB.y) / 2 };
+        const nextMid = { x: (pB.x + pC.x) / 2, y: (pB.y + pC.y) / 2 };
+        drawQuadSegment(prevMid, pB, nextMid, pB.p, currentStroke.color, currentStroke.eraser);
+      }
+    });
+
+    function finishStroke() {
+      if (!currentStroke) return;
+      const pts = currentStroke.points;
+      if (pts.length >= 2) {
+        const last = pts[pts.length - 1];
+        const prev = pts[pts.length - 2];
+        const lastMid = { x: (prev.x + last.x) / 2, y: (prev.y + last.y) / 2 };
+        drawLineSegment(lastMid, last, last.p, currentStroke.color, currentStroke.eraser);
+      }
+      currentStroke = null;
+    }
+
+    canvas.addEventListener("pointerup", finishStroke);
+    canvas.addEventListener("pointercancel", finishStroke);
+
+    document.querySelectorAll(".pen-color").forEach(btn => {
+      btn.addEventListener("click", () => {
+        isEraser = false;
+        penColor = btn.dataset.color;
+        updateActivePenUI();
+      });
+    });
+
+    document.getElementById("eraserBtn").addEventListener("click", () => {
+      isEraser = !isEraser;
+      updateActivePenUI();
+    });
+
+    document.getElementById("penOnlyBtn").addEventListener("click", e => {
+      penOnly = !penOnly;
+      e.currentTarget.textContent = penOnly ? "Solo lápiz: SÍ" : "Solo lápiz: NO";
+      e.currentTarget.classList.toggle("neo-btn-lime", penOnly);
+    });
+
+    document.getElementById("addLinesBtn").addEventListener("click", () => {
+      canvasHeight += 160;
+      resizeCanvas(true);
+    });
+
+    document.getElementById("undoStrokeBtn").addEventListener("click", () => {
+      strokes.pop();
       redrawCanvas();
     });
 
-    canvas.addEventListener("pointerup", () => { currentStroke = null; });
-    canvas.addEventListener("pointercancel", () => { currentStroke = null; });
+    document.getElementById("clearCanvasBtn").addEventListener("click", () => {
+      strokes = [];
+      redrawCanvas();
+    });
 
-    document.querySelectorAll(".pen-color").forEach(btn => {
-      btn.addEventListener("click", () => { isEraser = false; penColor = btn.dataset.color; });
-    });
-    document.getElementById("eraserBtn").addEventListener("click", e => {
-      isEraser = !isEraser;
-      e.target.classList.toggle("neo-btn-pink", isEraser);
-    });
-    document.getElementById("penOnlyBtn").addEventListener("click", e => {
-      penOnly = !penOnly;
-      e.target.textContent = penOnly ? "Solo lápiz: SÍ" : "Solo lápiz: NO";
-      e.target.classList.toggle("neo-btn-lime", penOnly);
-    });
-    document.getElementById("addLinesBtn").addEventListener("click", () => {
-      canvasHeight += 160;
-      resizeCanvas();
-    });
-    document.getElementById("undoStrokeBtn").addEventListener("click", () => { strokes.pop(); redrawCanvas(); });
-    document.getElementById("clearCanvasBtn").addEventListener("click", () => { strokes = []; redrawCanvas(); });
     document.getElementById("toggleCanvasFullscreenBtn").addEventListener("click", e => {
       const panel = document.getElementById("handModePanel");
       const active = panel.classList.toggle("fullscreen-panel");
-      e.target.textContent = active ? "✕ Salir" : "⛶ Pantalla completa";
-      setTimeout(resizeCanvas, 50);
+      e.currentTarget.textContent = active ? "✕ Salir" : "⛶ Pantalla completa";
+      requestAnimationFrame(() => resizeCanvas(true));
     });
 
     // =========================================================
-    // 8. CENSURA PARCIAL (ÚLTIMAS 2 PALABRAS VISIBLES)
+    // 9. CENSURA PARCIAL (ÚLTIMAS 2 PALABRAS VISIBLES)
     // =========================================================
     let isCensored = false;
     const entryTextEl = document.getElementById("entryText");
     const entryPreviewEl = document.getElementById("entryTextCensoredPreview");
 
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
-
     function formatCensoredText(text) {
-      if (!text || !text.trim()) return `<span class="italic text-[var(--muted)]">Modo censura activo...</span>`;
+      if (!text || !text.trim()) {
+        return `<span class="italic text-[var(--muted)]">Modo censura activo...</span>`;
+      }
       const match = text.match(/^([\s\S]*?)(\S+(?:\s+\S+){0,1}\s*)$/);
       if (!match) return escapeHtml(text);
       const hiddenPart = escapeHtml(match[1]);
       const visiblePart = escapeHtml(match[2]);
-      return hiddenPart ? `<span class="censored-text">${hiddenPart}</span><span>${visiblePart}</span>` : `<span>${visiblePart}</span>`;
+      return hiddenPart
+        ? `<span class="censored-text">${hiddenPart}</span><span>${visiblePart}</span>`
+        : `<span>${visiblePart}</span>`;
     }
 
     function updateCensoredPreview() {
@@ -1180,28 +1477,36 @@
       else if (e.key.length === 1 || e.key === "Backspace") playTypewriterSound("key");
     });
     entryTextEl.addEventListener("input", updateCensoredPreview);
-    entryTextEl.addEventListener("scroll", () => { entryPreviewEl.scrollTop = entryTextEl.scrollTop; });
+    entryTextEl.addEventListener("scroll", () => {
+      entryPreviewEl.scrollTop = entryTextEl.scrollTop;
+    });
 
     document.getElementById("togglePrivacyBtn").addEventListener("click", () => {
       isCensored = !isCensored;
       document.getElementById("privacyIcon").textContent = isCensored ? "🔒" : "👁️";
       document.getElementById("privacyLabel").textContent = isCensored ? "Mostrar" : "Censurar";
       updateCensoredPreview();
-      document.querySelectorAll(".privacy-target").forEach(el => el.classList.toggle("censored-text", isCensored));
+      document.querySelectorAll(".privacy-target").forEach(el => {
+        el.classList.toggle("censored-text", isCensored);
+      });
     });
 
     // =========================================================
-    // 9. GUARDAR, EDITAR Y ELIMINAR NOTAS
+    // 10. GUARDAR, EDITAR Y ELIMINAR NOTAS
     // =========================================================
     function resetForm() {
       editingEntryId = null;
       document.getElementById("editingBanner").classList.add("hidden");
       document.getElementById("saveEntryBtn").textContent = "Guardar en mi diario";
+      document.getElementById("energySlider").value = "6";
+      document.getElementById("energyValueBadge").textContent = "6 / 10";
       document.getElementById("entryText").value = "";
       updateCensoredPreview();
       selectedEmotions.clear();
       renderSelectedEmotions();
       strokes = [];
+      canvasHeight = DEFAULT_CANVAS_HEIGHT;
+      lastCanvasHeight = 0;
       redrawCanvas();
       selectedCategory = "pensamiento";
       renderCategoryGrid();
@@ -1211,7 +1516,7 @@
 
     document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
 
-    document.getElementById("saveEntryBtn").addEventListener("click", async () => {
+    document.getElementById("saveEntryBtn").addEventListener("click", () => {
       const date = document.getElementById("entryDate").value;
       const time = document.getElementById("entryTime").value;
       const energy = Number(document.getElementById("energySlider").value);
@@ -1220,6 +1525,7 @@
 
       if (!date || !time) return showToast("Falta fecha u hora", "#FF88A9");
 
+      const wasEditing = Boolean(editingEntryId);
       const id = editingEntryId || Date.now().toString();
       const entry = {
         id,
@@ -1229,29 +1535,33 @@
         category: selectedCategory,
         emotions,
         text,
-        strokes: strokes.length ? JSON.parse(JSON.stringify(strokes)) : []
+        strokes: strokes.length ? JSON.parse(JSON.stringify(strokes)) : [],
+        canvasHeight: strokes.length ? canvasHeight : DEFAULT_CANVAS_HEIGHT
       };
 
       if (currentUser && db) {
-        try {
-          await setDoc(doc(db, "artifacts", APP_ID, "users", currentUser.uid, "entries", id), entry);
-          showToast(editingEntryId ? "Nota actualizada en la nube" : "Guardado en la nube");
-        } catch (err) {
-          showToast("Error al guardar: " + err.message, "#FF88A9");
-          return;
-        }
+        const ref = doc(db, "artifacts", APP_ID, "users", currentUser.uid, "entries", id);
+        // No bloquea la UI si no hay conexión; persistentLocalCache encola y dispara onSnapshot
+        setDoc(ref, entry).catch(err => {
+          console.error("Error sincronizando nota:", err);
+          showToast("Error al sincronizar: " + err.message, "#FF88A9");
+        });
+        const msg = navigator.onLine
+          ? (wasEditing ? "Nota actualizada en la nube" : "Guardado en la nube")
+          : (wasEditing ? "Actualizado local (pendiente sync)" : "Guardado local (pendiente sync)");
+        showToast(msg);
       } else {
         const list = loadLocalEntries().filter(e => e.id !== id);
         list.push(entry);
         saveLocalEntries(list);
-        showToast(editingEntryId ? "Nota actualizada (local)" : "Guardado en modo local");
+        showToast(wasEditing ? "Nota actualizada (local)" : "Guardado en modo local");
       }
 
       resetForm();
       renderHistory();
     });
 
-    window.editEntry = id => {
+    function editEntry(id) {
       const e = getAllEntries().find(item => item.id === id);
       if (!e) return;
       editingEntryId = e.id;
@@ -1261,8 +1571,9 @@
 
       document.getElementById("entryDate").value = e.date;
       document.getElementById("entryTime").value = e.time;
-      document.getElementById("energySlider").value = e.energy || 6;
-      document.getElementById("energyValueBadge").textContent = `${e.energy || 6} / 10`;
+      const energyVal = e.energy || 6;
+      document.getElementById("energySlider").value = String(energyVal);
+      document.getElementById("energyValueBadge").textContent = `${energyVal} / 10`;
 
       selectedCategory = e.category || "pensamiento";
       renderCategoryGrid();
@@ -1273,32 +1584,45 @@
 
       document.getElementById("entryText").value = e.text || "";
       updateCensoredPreview();
+
       strokes = e.strokes ? JSON.parse(JSON.stringify(e.strokes)) : [];
-      redrawCanvas();
+      let maxY = 0;
+      strokes.forEach(s => (s.points || []).forEach(p => { if (p.y > maxY) maxY = p.y; }));
+      canvasHeight = Math.max(DEFAULT_CANVAS_HEIGHT, e.canvasHeight || 0, Math.ceil(maxY + 48));
+      lastCanvasHeight = 0;
+
+      if (!e.text && strokes.length) setInputMode("hand");
+      else setInputMode("text");
 
       switchTab("write");
       goToStep(1);
-    };
+    }
 
-    window.deleteEntry = async id => {
+    function deleteEntry(id) {
       if (!confirm("¿Eliminar esta nota?")) return;
+      if (editingEntryId === id) resetForm();
+
       if (currentUser && db) {
-        await deleteDoc(doc(db, "artifacts", APP_ID, "users", currentUser.uid, "entries", id));
-        showToast("Nota eliminada de la nube", "#FF88A9");
+        const ref = doc(db, "artifacts", APP_ID, "users", currentUser.uid, "entries", id);
+        deleteDoc(ref).catch(err => {
+          console.error("Error al borrar nota:", err);
+          showToast("Error al borrar: " + err.message, "#FF88A9");
+        });
+        showToast(navigator.onLine ? "Nota eliminada de la nube" : "Eliminada local (pendiente sync)", "#FF88A9");
       } else {
         saveLocalEntries(loadLocalEntries().filter(e => e.id !== id));
         renderHistory();
         showToast("Nota eliminada", "#FF88A9");
       }
-    };
+    }
 
     // =========================================================
-    // 10. HISTORIAL COMPACTO Y FILTROS
+    // 11. HISTORIAL COMPACTO Y FILTROS
     // =========================================================
     const expandedIds = new Set();
+    const historyContainer = document.getElementById("historyContainer");
 
     function renderHistory() {
-      const container = document.getElementById("historyContainer");
       const q = document.getElementById("filterSearch").value.trim().toLowerCase();
       const dStart = document.getElementById("filterDateStart").value;
       const dEnd = document.getElementById("filterDateEnd").value;
@@ -1317,7 +1641,7 @@
       }
 
       if (!entries.length) {
-        container.innerHTML = `<div class="neo-card p-8 text-center text-xs text-[var(--muted)]">No hay notas que coincidan con tus filtros.</div>`;
+        historyContainer.innerHTML = `<div class="neo-card p-8 text-center text-xs text-[var(--muted)]">No hay notas que coincidan con tus filtros.</div>`;
         return;
       }
 
@@ -1326,34 +1650,35 @@
         return acc;
       }, {});
 
-      container.innerHTML = Object.keys(grouped).map(date => `
+      historyContainer.innerHTML = Object.keys(grouped).map(date => `
         <div class="space-y-2">
-          <h3 class="font-display text-base uppercase border-b-2 border-[var(--border)] pb-1">${date}</h3>
+          <h3 class="font-display text-base uppercase border-b-2 border-[var(--border)] pb-1">${escapeHtml(date)}</h3>
           ${grouped[date].map(e => {
             const cat = getCategoryMeta(e.category);
             const isOpen = expandedIds.has(e.id);
+            const safeId = escapeHtml(e.id);
             const preview = e.text ? e.text.slice(0, 75) + (e.text.length > 75 ? "..." : "") : "(Sin texto)";
             return `
               <article class="neo-card p-3 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span class="font-bold">${e.time}</span>
-                    <span class="px-1.5 py-0.5 border border-black text-black font-bold" style="background:${cat.color}">${cat.label}</span>
-                    <span class="px-1.5 py-0.5 border border-black bg-[var(--lime)] text-black font-bold">⚡ ${e.energy}/10</span>
+                  <div class="flex flex-wrap items-center gap-1.5 neo-text-xs min-w-0">
+                    <span class="font-bold">${escapeHtml(e.time)}</span>
+                    <span class="px-1.5 py-0.5 border border-black text-black font-bold" style="background:${escapeHtml(cat.color)}">${escapeHtml(cat.label)}</span>
+                    <span class="px-1.5 py-0.5 border border-black bg-[var(--lime)] text-black font-bold">⚡ ${escapeHtml(e.energy)}/10</span>
                   </div>
-                  <div class="flex items-center gap-1.5 text-[10px]">
-                    <button onclick="toggleExpand('${e.id}')" class="neo-btn px-2 py-0.5 uppercase">${isOpen ? "Contraer" : "Expandir"}</button>
-                    <button onclick="editEntry('${e.id}')" class="neo-btn neo-btn-purple px-2 py-0.5 uppercase">Editar</button>
-                    <button onclick="deleteEntry('${e.id}')" class="neo-btn neo-btn-pink px-2 py-0.5 uppercase">Borrar</button>
+                  <div class="flex flex-wrap items-center gap-1.5 neo-text-2xs">
+                    <button type="button" data-action="toggle" data-id="${safeId}" class="neo-btn px-2 py-0.5 uppercase">${isOpen ? "Contraer" : "Expandir"}</button>
+                    <button type="button" data-action="edit" data-id="${safeId}" class="neo-btn neo-btn-purple px-2 py-0.5 uppercase">Editar</button>
+                    <button type="button" data-action="delete" data-id="${safeId}" class="neo-btn neo-btn-pink px-2 py-0.5 uppercase">Borrar</button>
                   </div>
                 </div>
                 ${isOpen ? `
                   <div class="pt-2 border-t-2 border-[var(--border)] space-y-2">
-                    ${(e.emotions || []).length ? `<div class="flex flex-wrap gap-1">${e.emotions.map(em => `<span class="px-2 py-0.5 text-[10px] font-bold border border-black text-black" style="background:${em.color || '#BEF24B'}">${em.label}</span>`).join("")}</div>` : ""}
-                    ${e.text ? `<p class="text-xs leading-relaxed whitespace-pre-wrap privacy-target ${isCensored ? 'censored-text' : ''}">${escapeHtml(e.text)}</p>` : ""}
-                    ${(e.strokes || []).length ? `<p class="text-[10px] italic text-[var(--muted)]">Incluye nota manuscrita (${e.strokes.length} trazos).</p>` : ""}
+                    ${(e.emotions || []).length ? `<div class="flex flex-wrap gap-1">${e.emotions.map(em => `<span class="px-2 py-0.5 neo-text-2xs font-bold border border-black text-black break-all" style="background:${escapeHtml(em.color || "#BEF24B")}">${escapeHtml(em.label)}</span>`).join("")}</div>` : ""}
+                    ${e.text ? `<p class="text-xs leading-relaxed whitespace-pre-wrap break-words privacy-target ${isCensored ? "censored-text" : ""}">${escapeHtml(e.text)}</p>` : ""}
+                    ${(e.strokes || []).length ? `<p class="neo-text-2xs italic text-[var(--muted)]">Incluye nota manuscrita (${e.strokes.length} trazos).</p>` : ""}
                   </div>
-                ` : `<p class="text-xs truncate text-[var(--muted)] privacy-target ${isCensored ? 'censored-text' : ''}">${escapeHtml(preview)}</p>`}
+                ` : `<p class="text-xs truncate text-[var(--muted)] privacy-target ${isCensored ? "censored-text" : ""}">${escapeHtml(preview)}</p>`}
               </article>
             `;
           }).join("")}
@@ -1361,11 +1686,20 @@
       `).join("");
     }
 
-    window.toggleExpand = id => {
-      if (expandedIds.has(id)) expandedIds.delete(id);
-      else expandedIds.add(id);
-      renderHistory();
-    };
+    historyContainer.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      if (action === "toggle") {
+        if (expandedIds.has(id)) expandedIds.delete(id);
+        else expandedIds.add(id);
+        renderHistory();
+      } else if (action === "edit") {
+        editEntry(id);
+      } else if (action === "delete") {
+        deleteEntry(id);
+      }
+    });
 
     document.getElementById("expandAllBtn").addEventListener("click", () => {
       getAllEntries().forEach(e => expandedIds.add(e.id));
@@ -1388,7 +1722,7 @@
     });
 
     // =========================================================
-    // 11. PESTAÑAS
+    // 12. PESTAÑAS Y TECLA ESCAPE
     // =========================================================
     function switchTab(target) {
       document.querySelectorAll("main > section").forEach(sec => sec.classList.add("hidden"));
@@ -1396,15 +1730,35 @@
       document.querySelectorAll(".tab-btn").forEach(b => {
         b.classList.toggle("neo-btn-lime", b.dataset.tab === target);
       });
-      if (target === "history") { renderHistoryCategoryFilters(); renderHistory(); }
+      if (target === "history") {
+        renderHistoryCategoryFilters();
+        renderHistory();
+      }
     }
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      document.getElementById("cloudModal").classList.add("hidden");
+      toggleFontBar(false);
+      const textPanel = document.getElementById("textModePanel");
+      if (textPanel.classList.contains("fullscreen-panel")) {
+        textPanel.classList.remove("fullscreen-panel");
+        document.getElementById("toggleTextFullscreenBtn").textContent = "⛶ Pantalla completa";
+      }
+      const handPanel = document.getElementById("handModePanel");
+      if (handPanel.classList.contains("fullscreen-panel")) {
+        handPanel.classList.remove("fullscreen-panel");
+        document.getElementById("toggleCanvasFullscreenBtn").textContent = "⛶ Pantalla completa";
+        requestAnimationFrame(() => resizeCanvas(true));
+      }
+    });
+
     // =========================================================
-    // 12. EDITOR Y EXPORTADOR PDF
+    // 13. EDITOR Y EXPORTADOR PDF
     // =========================================================
     document.getElementById("buildPdfPreviewBtn").addEventListener("click", () => {
       const start = document.getElementById("pdfStart").value;
@@ -1422,7 +1776,7 @@
       let html = `
         <div class="border-b-4 border-black pb-3 mb-6">
           <h1 class="font-display text-3xl uppercase">DIARIO.EXE</h1>
-          <p class="text-xs text-neutral-600 mt-1">Exportación editable: ${start || "Inicio"} — ${end || "Actual"}</p>
+          <p class="text-xs text-neutral-600 mt-1">Exportación editable: ${escapeHtml(start || "Inicio")} — ${escapeHtml(end || "Actual")}</p>
         </div>
       `;
 
@@ -1430,14 +1784,14 @@
         html += `<p class="text-sm italic text-neutral-500">No hay registros en este rango.</p>`;
       } else {
         Object.keys(grouped).forEach(date => {
-          html += `<h2 class="font-display text-xl uppercase mt-6 mb-3 border-b-2 border-black pb-1">${date}</h2>`;
+          html += `<h2 class="font-display text-xl uppercase mt-6 mb-3 border-b-2 border-black pb-1">${escapeHtml(date)}</h2>`;
           grouped[date].forEach(e => {
-            const cat = getCategoryMeta(e.category).label;
-            const ems = (e.emotions || []).map(x => x.label).join(" · ");
+            const cat = escapeHtml(getCategoryMeta(e.category).label);
+            const ems = (e.emotions || []).map(x => escapeHtml(x.label)).join(" · ");
             html += `
               <div class="mb-5">
-                <p class="text-xs font-bold mb-1">${e.time} | ${cat} | Energía ${e.energy}/10 ${ems ? `| ${ems}` : ""}</p>
-                <p class="text-sm leading-relaxed whitespace-pre-wrap">${e.text ? escapeHtml(e.text) : "<i>(Sin texto)</i>"}</p>
+                <p class="text-xs font-bold mb-1">${escapeHtml(e.time)} | ${cat} | Energía ${escapeHtml(e.energy)}/10 ${ems ? `| ${ems}` : ""}</p>
+                <p class="text-sm leading-relaxed whitespace-pre-wrap break-words">${e.text ? escapeHtml(e.text) : "<i>(Sin texto)</i>"}</p>
               </div>
             `;
           });
@@ -1447,7 +1801,7 @@
     });
 
     document.getElementById("pdfImageInput").addEventListener("change", e => {
-      const file = e.target.files[0];
+      const file = e.currentTarget.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
@@ -1457,14 +1811,18 @@
         document.getElementById("pdfDocumentSheet").appendChild(img);
       };
       reader.readAsDataURL(file);
-      e.target.value = "";
+      e.currentTarget.value = "";
     });
 
     document.getElementById("downloadPdfBtn").addEventListener("click", () => {
+      if (typeof window.html2pdf !== "function") {
+        showToast("No se pudo cargar html2pdf (revisa tu conexión)", "#FF88A9");
+        return;
+      }
       const el = document.getElementById("pdfDocumentSheet");
-      html2pdf().set({
+      window.html2pdf().set({
         margin: 12,
-        filename: `diario-exe-${new Date().toISOString().split("T")[0]}.pdf`,
+        filename: `diario-exe-${formatLocalDate(new Date())}.pdf`,
         image: { type: "jpeg", quality: 0.96 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
@@ -1472,16 +1830,17 @@
     });
 
     // =========================================================
-    // 13. INICIALIZACIÓN
+    // 14. INICIALIZACIÓN
     // =========================================================
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", () => resizeCanvas(false));
+    applyFontScale(currentFontScale, false);
+    applyTheme(localStorage.getItem(THEME_KEY) === "dark");
     setNowDefaults();
     renderCategoryGrid();
     renderHistoryCategoryFilters();
     buildEmotionWheel();
     goToStep(1);
     renderHistory();
-  renderHistory();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -1493,4 +1852,3 @@
   </script>
 </body>
 </html>
-
