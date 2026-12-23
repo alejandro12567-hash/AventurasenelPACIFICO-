@@ -1,4 +1,4 @@
-const CACHE_NAME = "diario-exe-v3";
+const CACHE_NAME = "diario-exe-v5";
 const ASSETS = [
   "./diario.html",
   "./manifest.json",
